@@ -21,6 +21,7 @@ import { useOutletStore } from "@/store/useOutletStore";
 import { useCartStore } from "@/store/useCartStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
+import LoginModal from "@/components/auth/LoginModal";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -37,6 +38,7 @@ export default function Header() {
   const { user, isAuthenticated, logout } = useAuthStore();
 
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -230,16 +232,15 @@ export default function Header() {
                   )}
                 </div>
               ) : (
-                <Link href="/login">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    className="gap-1.5 text-xs font-semibold rounded-full px-4 h-9 shadow-2xs"
-                  >
-                    <User className="w-3.5 h-3.5" />
-                    <span>Sign In</span>
-                  </Button>
-                </Link>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setIsLoginModalOpen(true)}
+                  className="gap-1.5 text-xs font-semibold rounded-full px-4 h-9 shadow-2xs cursor-pointer"
+                >
+                  <User className="w-3.5 h-3.5" />
+                  <span>Sign In</span>
+                </Button>
               )}
 
               {/* Mobile Menu Toggle Button */}
@@ -314,6 +315,22 @@ export default function Header() {
               >
                 My Pickup Orders
               </Link>
+              {!isAuthenticated && (
+                <div className="pt-2">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setIsLoginModalOpen(true);
+                    }}
+                    className="w-full gap-2 text-xs font-semibold rounded-full h-10 shadow-2xs"
+                  >
+                    <User className="w-3.5 h-3.5" />
+                    <span>Sign In with Mobile</span>
+                  </Button>
+                </div>
+              )}
             </nav>
           </div>
         )}
@@ -323,6 +340,12 @@ export default function Header() {
       <OutletSelectorModal
         isOpen={isOutletModalOpen}
         onClose={() => setIsOutletModalOpen(false)}
+      />
+
+      {/* Login / Auth Popup Modal */}
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
       />
     </>
   );

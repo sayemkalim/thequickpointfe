@@ -18,16 +18,7 @@ export default function HeroBanner({ onOpenOutletModal }: HeroBannerProps) {
           {/* Left Column: Editorial Headline & Actions */}
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
             {/* Tagline Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFFCF5] border border-[#E8DCC8] shadow-2xs text-xs text-[#29231F]">
-              <Sparkles className="w-3.5 h-3.5 text-[#990000]" />
-              <span className="font-semibold uppercase tracking-[0.16em] text-[10px]">
-                Artisanal Bihar Dairy
-              </span>
-              <span className="w-1 h-1 rounded-full bg-[#990000]" />
-              <span className="text-[#990000] font-semibold text-[10px] uppercase tracking-wider">
-                100% Raw & Pure
-              </span>
-            </div>
+            
 
             {/* Main Luxury Headline */}
             <h1 className="font-serif font-normal text-4xl sm:text-5xl lg:text-6xl text-[#29231F] tracking-tight leading-[1.12]">

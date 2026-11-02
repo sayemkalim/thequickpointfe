@@ -76,20 +76,29 @@ export default function Header() {
 
   return (
     <>
-      {/* Top Editorial Ribbon */}
-      <div className="bg-[#29231F] text-[#F5EBD8] text-[9.5px] sm:text-[10.5px] tracking-[0.12em] sm:tracking-[0.18em] uppercase py-1.5 sm:py-2 px-3 sm:px-4 border-b border-[#3d342e]">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 truncate">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#FFF4B8] shrink-0" />
-            <span className="font-medium truncate">
-              Pure Farm-Fresh Dairy & A2 Bilona Ghee • Instant Counter Pickup Across Bihar
-            </span>
-          </div>
-          <div className="hidden md:flex items-center gap-6 text-[#A89E92] text-[10px]">
-            <span>100% Raw & Unadulterated</span>
-            <span>•</span>
-            <span>Chilled Counter Reservation</span>
-          </div>
+      {/* Top Editorial Ribbon - Infinite Marquee */}
+      <div className="bg-[#29231F] text-[#F5EBD8] text-[9.5px] sm:text-[10.5px] tracking-[0.16em] sm:tracking-[0.2em] uppercase py-1.5 sm:py-2 border-b border-[#3d342e] overflow-hidden select-none">
+        <div className="animate-marquee flex items-center">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="flex items-center gap-6 shrink-0 pr-6">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FFF4B8]" />
+              <span className="font-semibold text-[#FFF4B8]">
+                Pure Farm-Fresh Dairy & A2 Bilona Ghee
+              </span>
+              <span className="text-[#FFF4B8]/60 font-serif">•</span>
+              <span className="font-medium">
+                Instant Counter Pickup Across Bihar
+              </span>
+              <span className="text-[#FFF4B8]/60 font-serif">•</span>
+              <span className="text-[#A89E92]">
+                100% Raw & Unadulterated
+              </span>
+              <span className="text-[#FFF4B8]/60 font-serif">•</span>
+              <span className="text-[#A89E92]">
+                Traditional Wooden Bilona Churn
+              </span>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -267,7 +276,6 @@ export default function Header() {
                   className="gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold rounded-full px-2.5 sm:px-4 h-8 sm:h-9 shadow-2xs cursor-pointer shrink-0"
                 >
                   <User className="w-3.5 h-3.5" />
-                  <span>Sign In</span>
                 </Button>
               )}
             </div>

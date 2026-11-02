@@ -12,19 +12,24 @@ interface HeroBannerProps {
 
 export default function HeroBanner({ onOpenOutletModal }: HeroBannerProps) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF4B8]/30 via-[#F5EBD8] to-[#F5EBD8] pt-10 pb-16 sm:py-20 border-b border-[#E8DCC8]">
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF4B8]/30 via-[#F5EBD8] to-[#F5EBD8] pt-12 pb-16 sm:py-24 border-b border-[#E8DCC8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
           {/* Left Column: Editorial Headline & Actions */}
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
             {/* Tagline Badge */}
-            
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFFCF5] border border-[#E8DCC8] shadow-2xs text-xs text-[#29231F]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#990000]" />
+              <span className="font-semibold uppercase tracking-[0.22em] text-[10px] text-[#6F665C]">
+                Artisanal Bihar Dairy • 100% Raw & Pure
+              </span>
+            </div>
 
             {/* Main Luxury Headline */}
             <h1 className="font-serif font-normal text-4xl sm:text-5xl lg:text-6xl text-[#29231F] tracking-tight leading-[1.12]">
               Farm-Fresh Dairy,{" "}
               <span className="italic font-serif text-[#990000]">Handcrafted</span>{" "}
-              at Your Neighborhood Counter.
+              for the Daily Table.
             </h1>
 
             {/* Subheading */}
@@ -35,10 +40,10 @@ export default function HeroBanner({ onOpenOutletModal }: HeroBannerProps) {
             </p>
 
             {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
               <Link href="/shop" className="w-full sm:w-auto">
-                <Button variant="primary" size="lg" className="w-full sm:w-auto font-bold gap-2.5 shadow-sm">
-                  Shop Collection
+                <Button variant="primary" size="lg" className="w-full sm:w-auto font-semibold gap-2.5 rounded-full px-7 py-3.5 shadow-sm text-xs tracking-wider">
+                  <span>Shop Collection</span>
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
@@ -46,10 +51,10 @@ export default function HeroBanner({ onOpenOutletModal }: HeroBannerProps) {
                 variant="outline"
                 size="lg"
                 onClick={onOpenOutletModal}
-                className="w-full sm:w-auto font-semibold gap-2 border-[#29231F]"
+                className="w-full sm:w-auto font-semibold gap-2 rounded-full px-7 py-3.5 border-[#E8DCC8] bg-[#FFFCF5] hover:border-[#990000] hover:text-[#990000] text-[#29231F] text-xs tracking-wider shadow-2xs"
               >
                 <MapPin className="w-4 h-4 text-[#990000]" />
-                Select Bihar Outlet
+                <span>Select Bihar Outlet</span>
               </Button>
             </div>
 
@@ -74,7 +79,7 @@ export default function HeroBanner({ onOpenOutletModal }: HeroBannerProps) {
           <div className="lg:col-span-5 relative">
             <div className="relative mx-auto max-w-md lg:max-w-none">
               {/* Outer porcelain frame */}
-              <div className="relative rounded-3xl overflow-hidden border-2 border-[#E8DCC8] bg-[#FFFCF5] p-2 shadow-xl aspect-4/3 sm:aspect-5/4">
+              <div className="relative rounded-3xl overflow-hidden border-2 border-[#E8DCC8] bg-[#FFFCF5] p-2.5 shadow-xl aspect-4/3 sm:aspect-5/4">
                 <div className="relative w-full h-full rounded-2xl overflow-hidden">
                   <Image
                     src="/images/hero-dairy.jpg"
@@ -87,11 +92,11 @@ export default function HeroBanner({ onOpenOutletModal }: HeroBannerProps) {
 
                 {/* Floating Luxury Seal */}
                 <div className="absolute bottom-5 left-5 right-5 sm:left-auto sm:right-5 bg-[#FFFCF5]/95 backdrop-blur-md border border-[#E8DCC8] p-3.5 rounded-2xl shadow-md flex items-center gap-3.5">
-                  <div className="p-2.5 rounded-xl bg-[#FFF4B8] text-[#990000]">
+                  <div className="p-2.5 rounded-xl bg-[#FFF4B8] text-[#990000] border border-[#E8DCC8]">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="font-serif font-bold text-xs text-[#29231F]">
+                    <p className="font-serif font-medium text-xs text-[#29231F]">
                       Chilled Counter Pickup
                     </p>
                     <p className="text-[11px] text-[#6F665C]">

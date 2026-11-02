@@ -15,7 +15,6 @@ import {
   Clock,
   ArrowRight,
   Lock,
-  Sparkles,
 } from "lucide-react";
 import { Order } from "@/types";
 

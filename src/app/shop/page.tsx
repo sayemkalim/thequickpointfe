@@ -17,7 +17,6 @@ import {
   Milk,
   FilterX,
   X,
-  Sparkles,
 } from "lucide-react";
 
 // Catalog fallback products matching backend schema

@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/ui/button";
-import { ArrowRight, MapPin, Sparkles, ShieldCheck, CheckCircle } from "lucide-react";
+import { ArrowRight, MapPin, ShieldCheck, CheckCircle } from "lucide-react";
 
 interface HeroBannerProps {
   onOpenOutletModal: () => void;

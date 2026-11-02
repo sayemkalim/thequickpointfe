@@ -8,7 +8,7 @@ import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
 import { useProducts } from "@/hooks/useDairyData";
 import { useOutletStore } from "@/store/useOutletStore";
 import { Button } from "@/ui/button";
-import { ArrowLeft, MapPin, Sparkles } from "lucide-react";
+import { ArrowLeft, MapPin, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { Product } from "@/types";
 
@@ -141,7 +141,7 @@ function CategoryContent({
             ) : products.length === 0 ? (
               <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-12 text-center space-y-4 max-w-md mx-auto shadow-xs my-8">
                 <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
-                  <Sparkles className="w-6 h-6" />
+                  <ShoppingBag className="w-6 h-6" />
                 </div>
                 <h3 className="font-serif font-medium text-2xl text-[#29231F]">
                   No products in this category

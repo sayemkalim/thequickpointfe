@@ -27,7 +27,7 @@ import {
   User,
   Loader2,
   ArrowLeft,
-  Sparkles,
+  ShoppingBag,
 } from "lucide-react";
 
 declare global {
@@ -98,7 +98,7 @@ export default function CheckoutPage() {
         <div className="grow flex items-center justify-center p-4">
           <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-8 text-center max-w-sm space-y-4 shadow-xs">
             <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
-              <Sparkles className="w-6 h-6" />
+              <ShoppingBag className="w-6 h-6" />
             </div>
             <h2 className="font-serif font-medium text-2xl text-[#29231F]">
               Your Cart is Empty

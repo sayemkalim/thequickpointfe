@@ -16,9 +16,6 @@ import {
 } from "@/components/ui/carousel";
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Sparkles,
   ShoppingBag,
 } from "lucide-react";
 
@@ -164,54 +161,14 @@ export default function FeaturedProducts({
   return (
     <section className="py-14 sm:py-20 bg-[#FFF4B8]/20 border-y border-[#E8DCC8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header with Title, Slider Navigation Controls, and View More Button */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-5">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFCF5] border border-[#E8DCC8] text-[10px] font-bold uppercase tracking-[0.2em] text-[#990000] mb-2 shadow-2xs">
-              <Sparkles className="w-3 h-3 text-[#990000]" />
-              <span>Daily Signatures</span>
-            </div>
-            <h2 className="font-serif font-medium text-2xl sm:text-3xl text-[#29231F] tracking-tight">
-              Featured Dairy Essentials
-            </h2>
-            <p className="text-xs sm:text-sm text-[#6F665C] mt-1.5 leading-relaxed max-w-xl">
-              Handcrafted farm dairy reserved in cold chillers at your chosen Bihar branch.
-            </p>
-          </div>
-
-          {/* Right Action: View More Pill Button */}
-          <div className="flex items-center gap-3">
-            <Link href="/shop">
-              <Button
-                variant="outline"
-                size="default"
-                className="gap-2 font-semibold text-xs rounded-full px-5 h-9.5 border-[#E8DCC8] bg-[#FFFCF5] hover:border-[#990000] hover:text-[#990000] transition-all shadow-2xs"
-              >
-                <span>View More</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Button>
-            </Link>
-
-            {/* Header Mini Prev/Next Buttons using Embla API */}
-            <div className="hidden sm:flex items-center gap-1.5 pl-1">
-              <button
-                onClick={() => api?.scrollPrev()}
-                disabled={!api?.canScrollPrev()}
-                aria-label="Previous slide"
-                className="w-9 h-9 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[#29231F] hover:bg-[#990000] hover:text-white hover:border-[#990000] disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => api?.scrollNext()}
-                disabled={!api?.canScrollNext()}
-                aria-label="Next slide"
-                className="w-9 h-9 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[#29231F] hover:bg-[#990000] hover:text-white hover:border-[#990000] disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
+        {/* Clean Editorial Header */}
+        <div className="mb-8 max-w-2xl">
+          <h2 className="font-serif font-medium text-2xl sm:text-3xl text-[#29231F] tracking-tight">
+            Featured Dairy Essentials
+          </h2>
+          <p className="text-xs sm:text-sm text-[#6F665C] mt-1.5 leading-relaxed">
+            Handcrafted farm dairy reserved in cold chillers at your chosen Bihar branch.
+          </p>
         </div>
 
         {/* Shadcn UI Carousel Slider with Navigation Buttons */}

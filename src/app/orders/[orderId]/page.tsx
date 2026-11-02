@@ -24,7 +24,7 @@ import {
   ShieldCheck,
   Receipt,
   XCircle,
-  Sparkles,
+  ShoppingBag,
 } from "lucide-react";
 
 function OrderDetailsContent({
@@ -95,7 +95,7 @@ function OrderDetailsContent({
         <Header />
         <div className="grow max-w-md mx-auto px-4 py-24 text-center space-y-4">
           <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
-            <Sparkles className="w-6 h-6" />
+            <ShoppingBag className="w-6 h-6" />
           </div>
           <h2 className="font-serif font-medium text-2xl text-[#29231F]">
             Order Not Found

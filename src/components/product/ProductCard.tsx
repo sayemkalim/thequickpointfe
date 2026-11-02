@@ -8,7 +8,7 @@ import { useCartStore } from "@/store/useCartStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { formatPrice } from "@/lib/utils";
 import { Button } from "@/ui/button";
-import { Plus, Minus, ShoppingBag, Check, MapPin, Sparkles, ArrowRight } from "lucide-react";
+import { Plus, Minus, ShoppingBag, Check, MapPin, ArrowRight } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
@@ -119,8 +119,8 @@ export default function ProductCard({
               </span>
             )}
             {product.is_best_seller && (
-              <span className="text-[9px] uppercase font-semibold tracking-wider bg-[#29231F] text-[#FFF4B8] px-1.5 py-0.5 rounded-full shadow-2xs flex items-center gap-0.5">
-                <Sparkles className="w-2.5 h-2.5" /> Best
+              <span className="text-[9px] uppercase font-semibold tracking-wider bg-[#29231F] text-[#FFF4B8] px-2 py-0.5 rounded-full shadow-2xs">
+                Best
               </span>
             )}
           </div>

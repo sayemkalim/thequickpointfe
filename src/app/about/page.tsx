@@ -6,7 +6,7 @@ import Link from "next/link";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { Button } from "@/ui/button";
-import { ShieldCheck, HeartHandshake, MapPin, ArrowRight, Sparkles } from "lucide-react";
+import { ShieldCheck, HeartHandshake, MapPin, ArrowRight, Milk } from "lucide-react";
 
 export default function AboutPage() {
   return (
@@ -111,7 +111,7 @@ export default function AboutPage() {
           {/* CTA Box */}
           <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-8 sm:p-12 text-center space-y-4 shadow-xs">
             <div className="w-12 h-12 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
-              <Sparkles className="w-5 h-5" />
+              <Milk className="w-5 h-5" />
             </div>
             <h3 className="font-serif font-medium text-2xl sm:text-3xl text-[#29231F]">
               Taste Authentic Heritage Purity

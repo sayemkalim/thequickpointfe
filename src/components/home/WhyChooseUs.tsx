@@ -1,5 +1,5 @@
 import React from "react";
-import { ShieldCheck, Sparkles, HeartHandshake, Award, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, Milk, HeartHandshake, Award, CheckCircle2 } from "lucide-react";
 
 const PILLARS = [
   {
@@ -9,7 +9,7 @@ const PILLARS = [
       "Every single batch undergoes testing for fat content, SNF, and zero synthetic adulterants before reaching the counter.",
   },
   {
-    icon: Sparkles,
+    icon: Milk,
     title: "Traditional Bilona Method",
     description:
       "Our desi cow ghee is slow-crafted by hand from whole curd using traditional wooden churners, preserving vital nutrients.",

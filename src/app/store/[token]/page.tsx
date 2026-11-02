@@ -1,0 +1,238 @@
+"use client";
+
+import React, { useEffect, useState, use } from "react";
+import Link from "next/link";
+import Header from "@/components/common/Header";
+import Footer from "@/components/common/Footer";
+import ProductCard from "@/components/product/ProductCard";
+import { useOutletStore } from "@/store/useOutletStore";
+import { outletApi } from "@/lib/api/endpoints";
+import { useProducts } from "@/hooks/useDairyData";
+import { Outlet } from "@/types";
+import { Button } from "@/ui/button";
+import { Badge } from "@/ui/badge";
+import {
+  QrCode,
+  MapPin,
+  Lock,
+  Clock,
+  Phone,
+  CheckCircle2,
+  AlertCircle,
+  ArrowRight,
+  ShoppingBag,
+} from "lucide-react";
+
+function QrStoreContent({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}) {
+  const { token } = use(params);
+  const { setQrLock } = useOutletStore();
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [scannedOutlet, setScannedOutlet] = useState<Outlet | null>(null);
+
+  const { data: productsData } = useProducts({ per_page: 8 });
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadQrOutlet() {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const res = await outletApi.scanQrToken(token);
+        if (res.success && res.data?.outlet) {
+          if (isMounted) {
+            const outlet = res.data.outlet;
+            setScannedOutlet(outlet);
+            setQrLock(outlet, token);
+          }
+        } else {
+          if (isMounted) {
+            setError(res.message || "Invalid or expired store QR code.");
+          }
+        }
+      } catch (err: unknown) {
+        if (isMounted) {
+          const error = err as Error;
+          setError(
+            error.message ||
+              "Could not connect to this outlet. Please verify your connection."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    if (token) {
+      loadQrOutlet();
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, [token, setQrLock]);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+      <Header />
+
+      <main className="grow py-8 sm:py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          {isLoading ? (
+            <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-12 text-center space-y-4 max-w-sm mx-auto shadow-xs">
+              <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
+                <QrCode className="w-6 h-6 animate-pulse" />
+              </div>
+              <h2 className="font-serif font-medium text-2xl text-[#29231F]">
+                Connecting to Branch...
+              </h2>
+              <p className="text-xs text-[#6F665C] leading-relaxed">
+                Reading QR token and securing live chiller inventory.
+              </p>
+            </div>
+          ) : error ? (
+            <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-12 text-center space-y-4 max-w-md mx-auto shadow-xs">
+              <div className="w-14 h-14 rounded-full bg-red-50 border border-red-200 flex items-center justify-center mx-auto text-red-600">
+                <AlertCircle className="w-6 h-6" />
+              </div>
+              <h2 className="font-serif font-medium text-2xl text-[#29231F]">
+                QR Code Not Found
+              </h2>
+              <p className="text-xs text-[#6F665C] leading-relaxed">
+                {error}
+              </p>
+              <div className="pt-2">
+                <Link href="/shop">
+                  <Button variant="primary" size="sm" className="rounded-full px-6">
+                    Browse All Products
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          ) : scannedOutlet ? (
+            <>
+              {/* Connected Outlet Confirmation Banner */}
+              <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 sm:p-8 shadow-xs">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                  <div className="lg:col-span-8 space-y-3.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="primary" className="text-xs gap-1.5 rounded-full uppercase tracking-wider">
+                        <Lock className="w-3 h-3" /> Store QR Locked
+                      </Badge>
+                      <Badge variant="success" className="text-xs gap-1.5 rounded-full uppercase tracking-wider">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Connected
+                      </Badge>
+                      <span className="text-xs font-mono text-[#6F665C] bg-[#FFF4B8] px-2.5 py-0.5 rounded-full border border-[#E8DCC8]">
+                        {scannedOutlet.code}
+                      </span>
+                    </div>
+
+                    <h1 className="font-serif font-medium text-3xl sm:text-4xl text-[#29231F] tracking-tight">
+                      QuickPoint — {scannedOutlet.name}
+                    </h1>
+
+                    <p className="text-xs sm:text-sm text-[#6F665C] leading-relaxed max-w-xl">
+                      Your browsing session is connected to this local branch. Orders placed now are reserved immediately in this store&apos;s cold chillers for instant collection.
+                    </p>
+
+                    <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-[#6F665C]">
+                      <div className="flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#990000]" />
+                        <span>
+                          {scannedOutlet.address?.street}, {scannedOutlet.address?.locality},{" "}
+                          {scannedOutlet.address?.city}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#990000]" />
+                        <span>
+                          {scannedOutlet.operatingHours?.openingTime || "06:00"} –{" "}
+                          {scannedOutlet.operatingHours?.closingTime || "21:00"}
+                        </span>
+                      </div>
+                      {scannedOutlet.phone && (
+                        <div className="flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 text-[#6F665C]" />
+                          <span>{scannedOutlet.phone}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right: Quick Action Box */}
+                  <div className="lg:col-span-4 bg-[#FFF4B8]/40 border border-[#E8DCC8] rounded-2xl p-6 text-center space-y-3">
+                    <div className="w-10 h-10 rounded-full bg-[#FFFCF5] border border-[#E8DCC8] text-[#990000] flex items-center justify-center mx-auto shadow-xs">
+                      <ShoppingBag className="w-4 h-4" />
+                    </div>
+                    <h3 className="font-serif font-medium text-lg text-[#29231F]">
+                      Direct Pickup Ready
+                    </h3>
+                    <p className="text-xs text-[#6F665C] leading-relaxed">
+                      Collect items at the counter in under 3 minutes with your OTP.
+                    </p>
+                    <Link href="/shop" className="block pt-2">
+                      <Button variant="primary" size="sm" className="w-full gap-2 font-medium rounded-full py-2.5">
+                        Shop This Branch
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* Ready for Pickup at this Outlet */}
+              <div className="space-y-5">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-widest text-[#990000] block mb-1">
+                    Live Stock
+                  </span>
+                  <h2 className="font-serif font-medium text-2xl sm:text-3xl text-[#29231F] tracking-tight">
+                    In Stock at {scannedOutlet.name}
+                  </h2>
+                  <p className="text-xs text-[#6F665C] mt-1">
+                    Pure whole cow milk, handcrafted A2 bilona ghee, and fresh malai paneer ready for immediate pickup.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                  {productsData?.data?.slice(0, 8).map((product) => (
+                    <ProductCard key={product._id} product={product} />
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : null}
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
+
+export default function QrStorePage({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}) {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-xs text-[#6F665C]">
+          Connecting to outlet...
+        </div>
+      }
+    >
+      <QrStoreContent params={params} />
+    </React.Suspense>
+  );
+}

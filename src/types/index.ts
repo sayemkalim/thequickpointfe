@@ -1,0 +1,163 @@
+export interface Address {
+  street?: string;
+  locality?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+}
+
+export interface OperatingHours {
+  openingTime: string;
+  closingTime: string;
+  daysOpen: string[];
+}
+
+export interface Outlet {
+  _id: string;
+  name: string;
+  code: string;
+  slug?: string;
+  phone: string;
+  email?: string | null;
+  address: Address;
+  location: {
+    type: "Point";
+    coordinates: [number, number]; // [longitude, latitude]
+  };
+  radiusKm: number;
+  qrToken?: string;
+  qrCodeUrl?: string;
+  status: "active" | "inactive" | "temporary_closed";
+  operatingHours?: OperatingHours;
+  distanceKm?: number;
+  stockVerified?: boolean;
+}
+
+export interface PriceTier {
+  quantity: number;
+  price: number;
+}
+
+export interface ProductVariant {
+  sku: string;
+  name?: string;
+  price: number;
+  discounted_price?: number | null;
+  inventory?: number;
+  available_inventory?: number;
+  is_out_of_stock?: boolean;
+  images?: string[];
+  price_tiers?: PriceTier[];
+}
+
+export interface Product {
+  _id: string;
+  name: string;
+  sku: string;
+  small_description?: string;
+  full_description?: string;
+  price: number;
+  discounted_price?: number | null;
+  tags?: string[];
+  inventory: number;
+  base_available_inventory?: number;
+  available_inventory?: number;
+  is_out_of_stock?: boolean;
+  status?: string;
+  banner_image?: string;
+  images?: string[];
+  is_best_seller?: boolean;
+  isDairy?: boolean;
+  dairyCategory?: "milk" | "curd" | "ghee" | "paneer" | "butter" | "sweets" | "beverages" | "other" | null;
+  unit?: string | null;
+  category?: string | { _id: string; name: string };
+  variants?: ProductVariant[];
+  price_tiers?: PriceTier[];
+  createdAt?: string;
+}
+
+export interface Category {
+  _id: string;
+  name: string;
+  description?: string;
+  discount_label_text?: string;
+  images?: string[];
+  newly_launched?: boolean;
+  is_active?: boolean;
+}
+
+export interface Banner {
+  _id: string;
+  title?: string;
+  sub_title?: string;
+  banner_image?: string;
+  link?: string;
+  is_active?: boolean;
+}
+
+export interface User {
+  id: string;
+  name?: string;
+  phone: string;
+  email?: string;
+}
+
+export interface CartItem {
+  productId: string;
+  variantSku?: string | null;
+  name: string;
+  unit?: string | null;
+  price: number;
+  discountedPrice?: number | null;
+  image?: string | null;
+  quantity: number;
+  availableStock?: number;
+}
+
+export interface OrderItem {
+  type: string;
+  product: {
+    _id: string;
+    name: string;
+    price: number;
+    discounted_price?: number;
+    banner_image?: string;
+    image?: string;
+    images?: string[];
+    isDairy?: boolean;
+    unit?: string;
+  };
+  variant_sku?: string | null;
+  quantity: number;
+  total_amount: number;
+  discounted_total_amount: number;
+}
+
+export interface Order {
+  _id: string;
+  orderNumber?: number;
+  user?: string | User | null;
+  items: OrderItem[];
+  fulfillmentType: "pickup" | "delivery";
+  franchise?: Outlet | string | null;
+  pickupOtp?: string | null;
+  pickupOtpExpires?: string | null;
+  pickupStatus: "pending" | "ready_for_pickup" | "picked_up" | "cancelled";
+  pickedUpAt?: string | null;
+  totalAmount: number;
+  discountedTotalAmount: number;
+  finalTotalAmount: number;
+  status: "pending" | "confirmed" | "processing" | "shipped" | "out_for_delivery" | "delivered" | "cancelled";
+  paymentStatus: "pending" | "paid" | "failed" | "cancelled";
+  paymentMode?: "ONLINE" | "COD" | "UPI";
+  razorpayOrderId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ApiResponse<T> {
+  statusCode: number;
+  data: T;
+  message: string;
+  success: boolean;
+}

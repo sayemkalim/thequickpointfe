@@ -1,26 +1,73 @@
 @import "tailwindcss";
 
+@theme {
+  --color-primary: #990000;
+  --color-primary-hover: #800000;
+  --color-accent: #FFFF00;
+  --color-brand-bg: #F5EBD8;
+  --color-brand-soft-yellow: #FFF4B8;
+  --color-brand-card: #FFFCF5;
+  --color-brand-text: #29231F;
+  --color-brand-muted: #6F665C;
+  --color-brand-border: #E8DCC8;
+
+  --font-serif: "Playfair Display", "Cormorant Garamond", "Baskerville", "Georgia", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #F5EBD8;
+  --foreground: #29231F;
+  --card: #FFFCF5;
+  --card-foreground: #29231F;
+  --primary: #990000;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #800000;
+  --secondary: #FFF4B8;
+  --secondary-foreground: #29231F;
+  --accent: #FFFF00;
+  --accent-foreground: #29231F;
+  --muted: #EFE4D0;
+  --muted-foreground: #6F665C;
+  --border: #E8DCC8;
+  --input: #E8DCC8;
+  --ring: #990000;
+  --radius: 0.75rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  border-color: var(--border);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: #F5EBD8;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #F5EBD8;
+  color: #29231F;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Subtle luxury scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F5EBD8;
+}
+::-webkit-scrollbar-thumb {
+  background: #D9CBB3;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C2B095;
+}
+
+.transition-smooth {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }

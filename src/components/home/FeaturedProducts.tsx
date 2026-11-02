@@ -159,25 +159,25 @@ export default function FeaturedProducts({
   }, [api]);
 
   return (
-    <section className="py-14 sm:py-20 bg-[#FFF4B8]/20 border-y border-[#E8DCC8]">
+    <section className="py-10 sm:py-20 bg-[#FFF4B8]/20 border-y border-[#E8DCC8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Clean Editorial Header */}
-        <div className="mb-8 max-w-2xl">
-          <h2 className="font-serif font-medium text-2xl sm:text-3xl text-[#29231F] tracking-tight">
+        <div className="mb-6 sm:mb-8 max-w-2xl">
+          <h2 className="font-serif font-medium text-xl sm:text-3xl text-[#29231F] tracking-tight">
             Featured Dairy Essentials
           </h2>
-          <p className="text-xs sm:text-sm text-[#6F665C] mt-1.5 leading-relaxed">
+          <p className="text-[11px] sm:text-sm text-[#6F665C] mt-1 leading-relaxed">
             Handcrafted farm dairy reserved in cold chillers at your chosen Bihar branch.
           </p>
         </div>
 
         {/* Shadcn UI Carousel Slider with Navigation Buttons */}
         {isLoading ? (
-          <div className="flex gap-4 overflow-hidden">
+          <div className="flex gap-3 sm:gap-4 overflow-hidden">
             {[1, 2, 3, 4, 5].map((n) => (
               <div
                 key={n}
-                className="basis-[70%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 shrink-0 h-80 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8] animate-pulse p-3 flex flex-col justify-between"
+                className="basis-[48%] min-w-[150px] sm:basis-[36%] md:basis-1/3 lg:basis-1/4 xl:basis-1/5 shrink-0 h-72 sm:h-80 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8] animate-pulse p-2.5 sm:p-3 flex flex-col justify-between"
               >
                 <div className="w-full aspect-square bg-[#F5EBD8]/60 rounded-xl" />
                 <div className="space-y-2 pt-3">
@@ -194,13 +194,13 @@ export default function FeaturedProducts({
               align: "start",
               loop: false,
             }}
-            className="w-full relative px-1 sm:px-0"
+            className="w-full relative px-0 sm:px-0"
           >
-            <CarouselContent className="-ml-3 sm:-ml-4 py-2">
+            <CarouselContent className="-ml-2.5 sm:-ml-4 py-2">
               {products.map((product) => (
                 <CarouselItem
                   key={product._id}
-                  className="pl-3 sm:pl-4 basis-[68%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 shrink-0"
+                  className="pl-2.5 sm:pl-4 basis-[48%] min-w-[155px] sm:basis-[36%] md:basis-1/3 lg:basis-1/4 xl:basis-1/5 shrink-0"
                 >
                   <ProductCard
                     product={product}
@@ -210,19 +210,19 @@ export default function FeaturedProducts({
               ))}
 
               {/* Final Slide: Explore Full Catalog Compact Card */}
-              <CarouselItem className="pl-3 sm:pl-4 basis-[68%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 shrink-0 flex items-stretch">
-                <div className="w-full rounded-2xl border border-dashed border-[#C5A88B] bg-[#FAF5ED] p-5 flex flex-col items-center justify-center text-center space-y-3 shadow-2xs hover:border-[#990000] transition-colors">
-                  <div className="w-11 h-11 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center text-[#990000]">
-                    <ShoppingBag className="w-5 h-5" />
+              <CarouselItem className="pl-2.5 sm:pl-4 basis-[48%] min-w-[155px] sm:basis-[36%] md:basis-1/3 lg:basis-1/4 xl:basis-1/5 shrink-0 flex items-stretch">
+                <div className="w-full rounded-2xl border border-dashed border-[#C5A88B] bg-[#FAF5ED] p-4 sm:p-5 flex flex-col items-center justify-center text-center space-y-2.5 shadow-2xs hover:border-[#990000] transition-colors">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center text-[#990000]">
+                    <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <div className="space-y-1">
-                    <span className="text-[9px] uppercase font-semibold tracking-widest text-[#990000] block">
+                  <div className="space-y-0.5">
+                    <span className="text-[8px] sm:text-[9px] uppercase font-semibold tracking-widest text-[#990000] block">
                       More Items
                     </span>
-                    <h3 className="font-serif font-medium text-lg text-[#29231F]">
+                    <h3 className="font-serif font-medium text-sm sm:text-lg text-[#29231F]">
                       Full Catalog
                     </h3>
-                    <p className="text-[11px] text-[#6F665C] leading-snug">
+                    <p className="text-[10px] sm:text-[11px] text-[#6F665C] leading-tight line-clamp-2">
                       See all fresh milk, bilona ghee, curd & paneer.
                     </p>
                   </div>
@@ -231,7 +231,7 @@ export default function FeaturedProducts({
                       <Button
                         variant="primary"
                         size="sm"
-                        className="rounded-full px-4 text-[11px] font-semibold gap-1.5 h-8"
+                        className="rounded-full px-3 sm:px-4 text-[10px] sm:text-[11px] font-semibold gap-1 h-7 sm:h-8"
                       >
                         <span>View More</span>
                         <ArrowRight className="w-3 h-3" />

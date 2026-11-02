@@ -162,7 +162,7 @@ export default function LoginModal({
           </div>
 
           <span className="text-[10px] uppercase font-semibold tracking-[0.25em] text-[#6F665C] block">
-            QUICKPOINT • MEMBER ACCESS
+            QUICKPOINT 
           </span>
 
           <DialogTitle className="font-serif font-medium text-2xl sm:text-3xl text-[#29231F] tracking-tight">
@@ -310,3 +310,4 @@ export default function LoginModal({
     </Dialog>
   );
 }
+

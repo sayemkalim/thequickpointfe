@@ -34,13 +34,13 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-[#E8DCC8] bg-[#FFFCF5] p-6 sm:p-8 shadow-xl duration-300 rounded-3xl max-h-[90vh] overflow-y-auto",
+        "fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-[#E8DCC8] bg-[#FFFCF5] p-5 sm:p-8 shadow-xl duration-300 rounded-3xl max-h-[90vh] overflow-y-auto",
         className
       )}
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-full p-2 text-[#6F665C] hover:text-[#29231F] hover:bg-[#EFE4D0]/50 transition-colors focus:outline-none focus:ring-1 focus:ring-[#990000]">
+      <DialogPrimitive.Close className="absolute right-3.5 top-3.5 sm:right-4 sm:top-4 rounded-full p-2 text-[#6F665C] hover:text-[#29231F] hover:bg-[#EFE4D0]/50 transition-colors focus:outline-none focus:ring-1 focus:ring-[#990000] cursor-pointer">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>

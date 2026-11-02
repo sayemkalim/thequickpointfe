@@ -1,40 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
-import {
-  Mail,
-  ArrowRight,
-  ArrowUp,
-  MessageCircle,
-  Check,
-} from "lucide-react";
+import Image from "next/image";
 
 export default function Footer() {
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email || phone) {
-      setSubscribed(true);
-      setTimeout(() => {
-        setSubscribed(false);
-        setEmail("");
-        setPhone("");
-      }, 3000);
-    }
-  };
-
-  const scrollToTop = () => {
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
 
   return (
     <footer className="relative bg-[#F4ECE1] text-[#29231F] pt-16 pb-0 overflow-hidden mt-auto border-t border-[#E8DCC8]">
+      {/* Monochrome Red Engraved Pastoral Landscape Background Overlay */}
+      <div className="absolute inset-x-0 bottom-4 sm:bottom-8 md:bottom-10 -translate-y-[1px] pointer-events-none z-0 overflow-hidden h-82 sm:h-88 md:h-[500px] w-full opacity-25 sm:opacity-30 mix-blend-multiply select-none">
+        <Image
+          src="/images/Beige Rural Countryside Milk Harvest.webp"
+          alt="Monochrome Red Engraved Pastoral Landscape"
+          fill
+          className="object-cover object-[center_100%]"
+          sizes="100vw"
+        />
+        {/* Atmospheric soft fades for pristine text legibility */}
+        <div className="absolute inset-0 bg-gradient-to-t from-transparent via-[#F4ECE1]/30 to-[#F4ECE1]" />
+      </div>
+
       {/* Main Footer Directory */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-16">
@@ -173,59 +159,14 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Column 5: SUBSCRIBE TO OUR NEWSLETTER (3 cols) */}
-          <div className="lg:col-span-3 space-y-3.5">
+          {/* Column 5: Social Media & Download App (3 cols) */}
+          <div className="lg:col-span-3 space-y-4">
             <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-[#29231F] uppercase">
-              SUBSCRIBE TO OUR NEWSLETTER
+              FOLLOW US
             </h4>
 
-            <form onSubmit={handleSubscribe} className="space-y-2.5 max-w-xs">
-              {/* Phone Input */}
-              <div className="relative">
-                <input
-                  type="tel"
-                  placeholder="Enter your phone"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full bg-[#FAF5ED] border border-[#C5A88B] text-xs text-[#29231F] placeholder:text-[#8E8378] px-4 py-2.5 rounded-xl outline-none focus:border-[#990000] transition-colors"
-                />
-              </div>
-
-              {/* Email Input with Submit Arrow */}
-              <div className="relative flex items-center">
-                <div className="absolute left-3.5 text-[#8E8378] pointer-events-none">
-                  <Mail className="w-4 h-4" />
-                </div>
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className="w-full bg-[#FAF5ED] border border-[#C5A88B] text-xs text-[#29231F] placeholder:text-[#8E8378] pl-10 pr-10 py-2.5 rounded-xl outline-none focus:border-[#990000] transition-colors"
-                />
-                <button
-                  type="submit"
-                  aria-label="Subscribe"
-                  className="absolute right-2.5 p-1 text-[#8E8378] hover:text-[#990000] transition-colors cursor-pointer"
-                >
-                  {subscribed ? (
-                    <Check className="w-4 h-4 text-emerald-600" />
-                  ) : (
-                    <ArrowRight className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
-
-              {subscribed && (
-                <p className="text-[11px] text-emerald-700 font-medium">
-                  Thank you! You have been subscribed.
-                </p>
-              )}
-            </form>
-
             {/* Social Icons & Scroll to Top */}
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex items-center gap-3">
               {/* Facebook */}
               <a
                 href="https://facebook.com"
@@ -264,15 +205,59 @@ export default function Footer() {
                   <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                 </svg>
               </a>
+            </div>
 
-              {/* Scroll to top button in warm mustard/amber */}
-              <button
-                onClick={scrollToTop}
-                className="w-9 h-9 rounded-full bg-[#A6631E] hover:bg-[#8D5316] text-white flex items-center justify-center transition-colors shadow-xs ml-3 cursor-pointer"
-                aria-label="Back to top"
-              >
-                <ArrowUp className="w-4 h-4" />
-              </button>
+            {/* Download App Section */}
+            <div className="pt-4 space-y-2.5">
+              <h4 className="font-serif font-medium text-sm sm:text-[15px] text-[#29231F] tracking-tight">
+                Download App
+              </h4>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {/* Google Play */}
+                <a
+                  href="https://play.google.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Get it on Google Play"
+                  className="bg-black hover:bg-neutral-900 text-white px-4 py-2 rounded-none flex items-center gap-3 border border-neutral-700 shadow-sm transition-opacity hover:opacity-90"
+                >
+                  <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0">
+                    <path fill="#4285F4" d="M3.609 1.814L13.792 12 3.61 22.186c-.352-.33-.568-.824-.568-1.42V3.234c0-.596.216-1.09.568-1.42z"/>
+                    <path fill="#34A853" d="M17.156 8.636l-3.364 3.364 3.364 3.364 3.796-2.187c.725-.418.725-1.107 0-1.526l-3.796-2.015z"/>
+                    <path fill="#EA4335" d="M13.792 12L3.609 1.814c.31-.292.748-.445 1.254-.236l12.293 7.058-3.364 3.364z"/>
+                    <path fill="#FBBC04" d="M13.792 12l3.364 3.364-12.293 7.058c-.506.209-.944.056-1.254-.236L13.792 12z"/>
+                  </svg>
+                  <div className="flex flex-col text-left leading-tight">
+                    <span className="text-[9px] uppercase tracking-wider text-neutral-300 font-sans">
+                      GET IT ON
+                    </span>
+                    <span className="text-[13px] font-bold text-white tracking-tight">
+                      Google Play
+                    </span>
+                  </div>
+                </a>
+
+                {/* App Store */}
+                <a
+                  href="https://apple.com/app-store"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Download on the App Store"
+                  className="bg-black hover:bg-neutral-900 text-white px-4 py-2 rounded-none flex items-center gap-3 border border-neutral-700 shadow-sm transition-opacity hover:opacity-90"
+                >
+                  <svg viewBox="0 0 24 24" className="w-6 h-6 fill-white shrink-0">
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 0.92-2.85-.9.04-1.99.6-2.63 1.35-.57.65-1.06 1.73-.93 2.76.99.08 2.02-.51 2.64-1.26z"/>
+                  </svg>
+                  <div className="flex flex-col text-left leading-tight">
+                    <span className="text-[9px] tracking-tight text-neutral-300 font-sans">
+                      Download on the
+                    </span>
+                    <span className="text-[13px] font-bold text-white tracking-tight">
+                      App Store
+                    </span>
+                  </div>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -316,7 +301,13 @@ export default function Footer() {
         aria-label="Chat on WhatsApp"
         className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-50 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white flex items-center justify-center shadow-lg transition-transform hover:scale-105"
       >
-        <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 fill-current" />
+        <svg
+          viewBox="0 0 24 24"
+          className="w-6 h-6 sm:w-7 sm:h-7 fill-white"
+          aria-hidden="true"
+        >
+          <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
+        </svg>
       </a>
     </footer>
   );

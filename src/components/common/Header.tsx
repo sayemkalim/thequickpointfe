@@ -267,6 +267,7 @@ export default function Header() {
                   className="gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold rounded-full px-2.5 sm:px-4 h-8 sm:h-9 shadow-2xs cursor-pointer shrink-0"
                 >
                   <User className="w-3.5 h-3.5" />
+                  <span>Sign In</span>
                 </Button>
               )}
             </div>

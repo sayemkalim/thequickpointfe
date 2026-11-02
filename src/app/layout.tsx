@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { Suspense } from "react";
 import "./globals.css";
 import QueryProvider from "@/components/providers/QueryProvider";
 import BottomNav from "@/components/common/BottomNav";
@@ -36,7 +37,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col font-sans bg-[#F5EBD8] text-[#29231F] pb-16 lg:pb-0">
         <QueryProvider>
           {children}
-          <BottomNav />
+          <Suspense fallback={null}>
+            <BottomNav />
+          </Suspense>
         </QueryProvider>
         {/* Razorpay Standard Checkout SDK */}
         <Script

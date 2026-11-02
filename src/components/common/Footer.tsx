@@ -289,7 +289,7 @@ export default function Footer() {
 
         {/* Small copyright strip on the sand */}
         <div className="bg-[#CBB093] pb-4 pt-1 px-4 text-center text-[11px] text-[#29231F]/80">
-          © 2026 QuickPoint Dairy Foods Pvt. Ltd. • All rights reserved • Bihar, India
+          © 2026 TheQuickPoint • All rights reserved • India
         </div>
       </div>
 

@@ -31,7 +31,7 @@ const NAV_LINKS = [
   { label: "Contact Us", href: "/contact", icon: Phone },
 ];
 
-export default function Header() {
+function HeaderContent() {
   const router = useRouter();
   const pathname = usePathname();
   const { selectedOutlet } = useOutletStore();
@@ -125,9 +125,11 @@ export default function Header() {
             <nav className="hidden lg:flex items-center gap-9 text-xs font-semibold uppercase tracking-[0.16em]">
               {NAV_LINKS.map((link) => {
                 const isActive =
-                  link.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(link.href);
+                  pathname
+                    ? link.href === "/"
+                      ? pathname === "/"
+                      : pathname.startsWith(link.href)
+                    : false;
 
                 return (
                   <Link
@@ -329,5 +331,13 @@ export default function Header() {
         onClose={() => setIsLoginModalOpen(false)}
       />
     </>
+  );
+}
+
+export default function Header() {
+  return (
+    <React.Suspense fallback={null}>
+      <HeaderContent />
+    </React.Suspense>
   );
 }

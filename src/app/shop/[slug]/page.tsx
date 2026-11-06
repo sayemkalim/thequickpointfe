@@ -12,7 +12,6 @@ import { useCartStore } from "@/store/useCartStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { formatPrice } from "@/lib/utils";
 import { Button } from "@/ui/button";
-import { Badge } from "@/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Product } from "@/types";
 import {
@@ -20,13 +19,23 @@ import {
   Plus,
   Minus,
   CheckCircle2,
-  ShieldCheck,
   MapPin,
-  Clock,
   ArrowLeft,
   Share2,
   Check,
+  Leaf,
+  Clock,
+  Store,
 } from "lucide-react";
+
+// Helper to filter out keyboard-mash dummy database entries (e.g. "sjwnje", "test")
+function isCleanText(str?: string | null): boolean {
+  if (!str) return false;
+  const trimmed = str.trim();
+  if (trimmed.length < 8) return false;
+  if (!trimmed.includes(" ") && trimmed.length < 15) return false;
+  return true;
+}
 
 function ProductDetailsContent({
   params,
@@ -46,10 +55,9 @@ function ProductDetailsContent({
 
   // Fetch product from API
   const { data: apiProduct, isLoading } = useProduct(slug);
-
   const product: Product | null = apiProduct || null;
 
-  // Helper for image resolution
+  // Resolve product images
   const resolveImages = () => {
     if (!product) return ["/images/milk.webp"];
     const list: string[] = [];
@@ -83,27 +91,26 @@ function ProductDetailsContent({
         <main className="grow py-8 sm:py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="flex items-center justify-between">
-              <Skeleton className="h-9 w-40 rounded-full" />
-              <Skeleton className="h-9 w-24 rounded-full" />
+              <Skeleton className="h-8 w-36 rounded-full" />
+              <Skeleton className="h-8 w-20 rounded-full" />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-              <div className="lg:col-span-7 space-y-4">
-                <Skeleton className="w-full aspect-square sm:aspect-4/3 rounded-3xl" />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+              <div className="lg:col-span-6 space-y-4">
+                <Skeleton className="w-full aspect-[4/3] max-h-[400px] rounded-xl" />
                 <div className="flex gap-3">
-                  <Skeleton className="w-20 h-20 rounded-2xl" />
-                  <Skeleton className="w-20 h-20 rounded-2xl" />
-                  <Skeleton className="w-20 h-20 rounded-2xl" />
+                  <Skeleton className="w-16 h-16 rounded-2xl" />
+                  <Skeleton className="w-16 h-16 rounded-2xl" />
                 </div>
               </div>
 
-              <div className="lg:col-span-5 space-y-5">
+              <div className="lg:col-span-6 space-y-6">
                 <Skeleton className="h-4 w-32 rounded" />
                 <Skeleton className="h-10 w-3/4 rounded" />
                 <Skeleton className="h-5 w-48 rounded" />
-                <Skeleton className="h-12 w-40 rounded" />
+                <Skeleton className="h-10 w-40 rounded" />
                 <Skeleton className="h-20 w-full rounded-2xl" />
-                <Skeleton className="h-14 w-full rounded-2xl" />
+                <Skeleton className="h-12 w-full rounded-2xl" />
               </div>
             </div>
           </div>
@@ -144,6 +151,11 @@ function ProductDetailsContent({
     discountedPrice !== undefined &&
     discountedPrice < price;
 
+  const discountPercent =
+    hasDiscount && price > 0
+      ? Math.round(((price - discountedPrice!) / price) * 100)
+      : 0;
+
   const stock = product.available_inventory ?? product.inventory ?? 0;
   const isOutOfStock = stock <= 0 || product.is_out_of_stock;
 
@@ -176,80 +188,85 @@ function ProductDetailsContent({
     <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
       <Header />
 
-      <main className="grow py-8 sm:py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          {/* Top Navigation & Share Pill */}
-          <div className="flex items-center justify-between">
+      <main className="grow py-6 sm:py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+          {/* Top Breadcrumb Navigation & Minimal Share Action */}
+          <div className="flex items-center justify-between gap-4">
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 text-xs font-medium text-[#6F665C] hover:text-[#29231F] bg-[#FFFCF5] px-4 py-2 rounded-full border border-[#E8DCC8] shadow-xs transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#6F665C] hover:text-[#990000] transition-colors py-1 group"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
               <span>Back to Dairy Catalog</span>
             </Link>
 
             <button
               onClick={handleShare}
-              className="inline-flex items-center gap-2 text-xs font-medium text-[#29231F] hover:text-[#990000] border border-[#E8DCC8] bg-[#FFFCF5] px-4 py-2 rounded-full cursor-pointer shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6F665C] hover:text-[#990000] bg-[#FFFCF5] px-3 py-1.5 rounded-full border border-[#E8DCC8] cursor-pointer shadow-2xs transition-colors"
+              aria-label="Share this product"
             >
-              {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5" />}
-              <span>{copiedLink ? "Link Copied" : "Share"}</span>
+              {copiedLink ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="text-emerald-700 font-bold">Link Copied</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-3.5 h-3.5 text-[#6F665C]" />
+                  <span>Share</span>
+                </>
+              )}
             </button>
           </div>
 
-          {/* Product Overview Section */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            {/* Left: Gallery Frame */}
-            <div className="lg:col-span-7 space-y-4">
-              <div className="relative aspect-square sm:aspect-4/3 rounded-3xl overflow-hidden border border-[#E8DCC8] bg-[#FFFCF5] p-3 shadow-xs">
-                <div className="relative w-full h-full rounded-2xl overflow-hidden">
+          {/* Product Overview: Balanced Minimalist 50/50 Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+            {/* Left: Studio Gallery Canvas */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="relative aspect-[4/3] max-h-[400px] w-full rounded-xl overflow-hidden border border-[#E8DCC8] bg-[#fefbf3] p-4 sm:p-7 flex items-center justify-center shadow-xs">
+                <div className="relative w-full h-full flex items-center justify-center">
                   <Image
                     src={images[selectedImageIndex] || images[0]}
                     alt={product.name}
                     fill
                     priority
                     unoptimized
-                    className="object-cover object-center"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-contain transition-transform duration-700 ease-out hover:scale-105"
                   />
                 </div>
 
+                {/* Minimal Unit Tag */}
                 {product.unit && (
-                  <div className="absolute top-6 left-6">
-                    <span className="bg-[#FFF4B8] text-[#29231F] font-semibold text-[13px] py-1 px-3 rounded-full border border-[#E8DCC8] tracking-wider uppercase shadow-xs">
+                  <div className="absolute top-4 left-4 z-10">
+                    <span className="bg-[#FAF5ED] text-[#29231F] font-bold text-[11px] py-1 px-3 rounded-full border border-[#E8DCC8] tracking-wider uppercase shadow-2xs">
                       {product.unit}
-                    </span>
-                  </div>
-                )}
-
-                {hasDiscount && (
-                  <div className="absolute top-6 right-6">
-                    <span className="font-semibold text-[13px] py-1 px-3 bg-[#990000] text-white rounded-full uppercase tracking-wider shadow-xs">
-                      Save {formatPrice(price - discountedPrice!)}
                     </span>
                   </div>
                 )}
               </div>
 
-              {/* Thumbnails */}
+              {/* Minimalist Thumbnails Strip */}
               {images.length > 1 && (
-                <div className="flex items-center gap-3 overflow-x-auto pb-1">
+                <div className="flex items-center gap-3 overflow-x-auto py-2.5 px-2">
                   {images.map((img, idx) => (
                     <button
                       key={idx}
                       onClick={() => setSelectedImageIndex(idx)}
-                      className={`relative w-20 h-20 rounded-2xl overflow-hidden border-2 transition-all cursor-pointer p-1 bg-[#FFFCF5] ${
+                      className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-lg border-2 transition-all cursor-pointer p-1.5 bg-[#fefbf3] shrink-0 ${
                         selectedImageIndex === idx
-                          ? "border-[#990000] ring-2 ring-[#990000]/20"
-                          : "border-[#E8DCC8] opacity-70 hover:opacity-100"
+                          ? "border-[#990000] ring-2 ring-[#990000]/25 shadow-xs"
+                          : "border-[#E8DCC8] opacity-75 hover:opacity-100 hover:border-[#990000]/40"
                       }`}
+                      aria-label={`View image ${idx + 1}`}
                     >
-                      <div className="relative w-full h-full rounded-xl overflow-hidden">
+                      <div className="relative w-full h-full rounded-md overflow-hidden">
                         <Image
                           src={img}
                           alt={`${product.name} ${idx + 1}`}
                           fill
                           unoptimized
-                          className="object-cover"
+                          className="object-contain"
                         />
                       </div>
                     </button>
@@ -258,98 +275,90 @@ function ProductDetailsContent({
               )}
             </div>
 
-            {/* Right: Buy Box & Product Attributes */}
-            <div className="lg:col-span-5 space-y-6">
-              {/* Title & Category */}
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-widest text-[#990000]">
-                    {product.dairyCategory || "Dairy"}
-                  </span>
-                  <span className="text-[#E8DCC8]">•</span>
-                  <span className="text-xs text-[#6F665C] font-mono">
-                    SKU: {product.sku}
-                  </span>
-                </div>
-
-                <h1 className="font-serif font-medium text-3xl sm:text-4xl text-[#29231F] tracking-tight leading-tight">
+            {/* Right: Minimalist Buy Box */}
+            <div className="lg:col-span-6 space-y-6">
+              {/* Product Title */}
+              <div>
+                <h1 className="font-serif font-normal text-3xl sm:text-4xl lg:text-[44px] text-[#29231F] tracking-tight leading-tight">
                   {product.name}
                 </h1>
-
-                {product.small_description && (
-                  <p className="text-xs sm:text-sm text-[#6F665C] leading-relaxed">
-                    {product.small_description}
-                  </p>
-                )}
               </div>
 
-              {/* Price & Unit Badge */}
-              <div className="p-4 sm:p-5 rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] space-y-3">
-                <div className="flex items-baseline gap-3">
-                  <span className="text-3xl sm:text-4xl font-serif font-semibold text-[#29231F]">
-                    {formatPrice(discountedPrice || price)}
+              {/* Pricing Display: Clean Sans-Serif Numbers */}
+              <div className="flex items-baseline gap-3 flex-wrap">
+                <span className="font-sans font-extrabold text-3xl sm:text-4xl text-[#29231F] tracking-tight">
+                  {formatPrice(discountedPrice || price)}
+                </span>
+                {hasDiscount && (
+                  <span className="font-sans text-base sm:text-lg text-[#8C827A] line-through font-medium">
+                    {formatPrice(price)}
                   </span>
-                  {hasDiscount && (
-                    <span className="text-base sm:text-lg text-[#6F665C] line-through">
-                      {formatPrice(price)}
-                    </span>
-                  )}
-                  {product.unit && (
-                    <span className="text-xs text-[#6F665C]">
-                      / {product.unit}
-                    </span>
-                  )}
-                </div>
-
-                {/* Outlet Stock Status */}
-                <div className="pt-2 border-t border-[#E8DCC8]/60 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#990000]" />
-                    <span className="text-[#6F665C]">Outlet:</span>
-                    <span className="font-medium text-[#29231F]">
-                      {selectedOutlet ? selectedOutlet.name : "No outlet selected"}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => setIsOutletModalOpen(true)}
-                    className="text-[#990000] font-semibold hover:underline cursor-pointer"
-                  >
-                    {selectedOutlet ? "Change" : "Select Outlet"}
-                  </button>
-                </div>
-
-                {isOutOfStock ? (
-                  <p className="text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md inline-block">
-                    Currently Out of Stock at Selected Counter
-                  </p>
-                ) : (
-                  <p className="text-xs font-medium text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md inline-block">
-                    In Stock • Available for Immediate Counter Pickup
-                  </p>
+                )}
+                {hasDiscount && discountPercent > 0 && (
+                  <span className="font-sans text-sm sm:text-base font-bold text-[#990000]">
+                    {discountPercent}% OFF
+                  </span>
+                )}
+                {product.unit && (
+                  <span className="text-xs font-semibold uppercase text-[#6F665C] bg-[#FAF5ED] px-2.5 py-1 rounded-md border border-[#E8DCC8]/70">
+                    PER {product.unit}
+                  </span>
                 )}
               </div>
 
-              {/* Action Buttons */}
-              <div className="space-y-3">
+              {/* Minimal Counter Pickup Outlet Card */}
+              <div className="p-4 rounded-xl bg-[#fefbf3] border border-[#E8DCC8] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-[#FFF4B8] text-[#990000] border border-[#E8DCC8] flex items-center justify-center shrink-0">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] text-[#6F665C] uppercase tracking-wider font-bold">Counter Pickup Outlet</p>
+                    <p className="font-serif font-bold text-sm text-[#29231F] truncate">
+                      {selectedOutlet ? selectedOutlet.name : "Select Bihar Outlet"}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setIsOutletModalOpen(true)}
+                  className="px-3.5 py-1 rounded-full border border-[#990000] text-[#990000] hover:bg-[#990000] hover:text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                >
+                  {selectedOutlet ? "Change" : "Select Outlet"}
+                </button>
+              </div>
+
+              {isOutOfStock && (
+                <div className="text-xs pt-0.5">
+                  <span className="font-semibold text-rose-700 bg-rose-50 px-3 py-1 rounded-md border border-rose-200/80 inline-flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-rose-500" />
+                    Currently Out of Stock at Selected Counter
+                  </span>
+                </div>
+              )}
+
+              {/* Purchase Actions: Quantity Stepper & Buttons */}
+              <div className="space-y-3 pt-1">
                 <div className="flex items-center gap-3">
-                  {/* Quantity Counter */}
-                  <div className="flex items-center rounded-xl border border-[#E8DCC8] bg-[#FFFCF5] p-1">
+                  {/* Minimal Stepper */}
+                  <div className="flex items-center rounded-lg border border-[#E8DCC8] bg-[#fefbf3] p-1 shadow-2xs">
                     <button
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       disabled={quantity <= 1 || isOutOfStock}
-                      className="w-10 h-10 rounded-lg flex items-center justify-center text-[#29231F] hover:bg-[#F5EBD8] disabled:opacity-30 cursor-pointer"
+                      className="w-10 h-10 rounded-md flex items-center justify-center text-[#29231F] hover:bg-[#E8DCC8]/40 active:scale-95 disabled:opacity-30 cursor-pointer transition-colors"
+                      aria-label="Decrease quantity"
                     >
-                      <Minus className="w-4 h-4" />
+                      <Minus className="w-4 h-4 stroke-[2.2]" />
                     </button>
-                    <span className="w-10 text-center font-serif font-medium text-sm text-[#29231F]">
+                    <span className="w-10 text-center font-sans font-bold text-sm text-[#29231F]">
                       {quantity}
                     </span>
                     <button
                       onClick={() => setQuantity((q) => q + 1)}
                       disabled={isOutOfStock || quantity >= stock}
-                      className="w-10 h-10 rounded-lg flex items-center justify-center text-[#29231F] hover:bg-[#F5EBD8] disabled:opacity-30 cursor-pointer"
+                      className="w-10 h-10 rounded-md flex items-center justify-center text-[#29231F] hover:bg-[#E8DCC8]/40 active:scale-95 disabled:opacity-30 cursor-pointer transition-colors"
+                      aria-label="Increase quantity"
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus className="w-4 h-4 stroke-[2.2]" />
                     </button>
                   </div>
 
@@ -359,42 +368,49 @@ function ProductDetailsContent({
                     size="lg"
                     onClick={handleAddToCart}
                     disabled={isOutOfStock}
-                    className="grow h-12 rounded-xl text-sm font-semibold tracking-wider uppercase gap-2"
+                    className="grow h-12 rounded-lg text-xs sm:text-sm font-bold tracking-wider uppercase gap-2 bg-[#990000] hover:bg-[#7a0000] text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
                   >
-                    <ShoppingBasket className="w-4 h-4" />
+                    <ShoppingBasket className="w-4 h-4 stroke-[2.2]" />
                     <span>Add to Bag</span>
                   </Button>
                 </div>
 
-                {/* Instant Reserve / Buy Now */}
+                {/* Instant Counter Pickup Button */}
                 <Button
                   variant="outline"
                   size="lg"
                   onClick={handleBuyNow}
                   disabled={isOutOfStock}
-                  className="w-full h-12 rounded-xl text-sm font-semibold tracking-wider uppercase border-[#990000] text-[#990000] hover:bg-[#990000] hover:text-white"
+                  className="w-full h-12 rounded-lg text-xs sm:text-sm font-bold tracking-wider uppercase border-2 border-[#990000] text-[#990000] hover:bg-[#990000] hover:text-white transition-all shadow-2xs cursor-pointer"
                 >
                   Buy Now & Reserve Counter Pickup
                 </Button>
               </div>
 
-              {/* Guarantees */}
-              <div className="grid grid-cols-2 gap-3 pt-2 text-xs">
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-[#FFFCF5] border border-[#E8DCC8]">
-                  <ShieldCheck className="w-4 h-4 text-[#990000] shrink-0" />
-                  <span className="text-[#29231F] font-medium">100% Raw & Lab Certified</span>
+              {/* Artisanal Trust Pillars */}
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E8DCC8]/70 text-center">
+                <div className="p-2.5 rounded-lg bg-[#fefbf3] border border-[#E8DCC8]/60 space-y-1">
+                  <Leaf className="w-4 h-4 text-[#990000] mx-auto" />
+                  <p className="text-[11px] font-bold text-[#29231F]">100% Raw & Pure</p>
+                  <p className="text-[10px] text-[#6F665C]">Zero preservatives</p>
                 </div>
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-[#FFFCF5] border border-[#E8DCC8]">
-                  <Clock className="w-4 h-4 text-[#990000] shrink-0" />
-                  <span className="text-[#29231F] font-medium">Bottled Within 3 Hours</span>
+                <div className="p-2.5 rounded-lg bg-[#fefbf3] border border-[#E8DCC8]/60 space-y-1">
+                  <Clock className="w-4 h-4 text-[#990000] mx-auto" />
+                  <p className="text-[11px] font-bold text-[#29231F]">Daily Fresh Batch</p>
+                  <p className="text-[10px] text-[#6F665C]">Chilled at 4°C</p>
+                </div>
+                <div className="p-2.5 rounded-lg bg-[#fefbf3] border border-[#E8DCC8]/60 space-y-1">
+                  <Store className="w-4 h-4 text-[#990000] mx-auto" />
+                  <p className="text-[11px] font-bold text-[#29231F]">Counter Ready</p>
+                  <p className="text-[10px] text-[#6F665C]">15-min pickup</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Product Tabs (Details / Purity / Storage) */}
-          <div className="border-t border-[#E8DCC8] pt-8">
-            <div className="flex items-center gap-4 border-b border-[#E8DCC8] pb-3 text-xs font-semibold uppercase tracking-wider">
+          {/* Product Tabs (Story / Purity / Storage) */}
+          <div className="border-t border-[#E8DCC8] pt-8 sm:pt-10">
+            <div className="flex items-center gap-6 border-b border-[#E8DCC8] pb-3 text-xs sm:text-sm font-bold uppercase tracking-wider">
               <button
                 onClick={() => setActiveTab("details")}
                 className={`pb-2 border-b-2 transition-all cursor-pointer ${
@@ -423,30 +439,36 @@ function ProductDetailsContent({
                     : "border-transparent text-[#6F665C] hover:text-[#29231F]"
                 }`}
               >
-                Storage & Handling
+                Storage & Care
               </button>
             </div>
 
-            <div className="py-6 text-xs sm:text-sm text-[#29231F] leading-relaxed max-w-3xl">
+            <div className="py-6 text-sm text-[#29231F] leading-relaxed max-w-3xl">
               {activeTab === "details" && (
                 <div className="space-y-4">
-                  <p>{product.full_description || product.small_description || "Pure artisanal dairy crafted in Bihar with zero preservatives or adulterants."}</p>
+                  {product.full_description || product.small_description ? (
+                    <p className="text-[#29231F] leading-relaxed whitespace-pre-line">
+                      {product.full_description || product.small_description}
+                    </p>
+                  ) : (
+                    <p className="text-[#6F665C] italic">No description provided for this product.</p>
+                  )}
                 </div>
               )}
 
               {activeTab === "purity" && (
-                <div className="space-y-3">
-                  <div className="flex items-start gap-2">
+                <div className="space-y-3.5">
+                  <div className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                     <p>Sourced exclusively from indigenous desi cow breeds grazing on natural Bihar farm pastures.</p>
                   </div>
-                  <div className="flex items-start gap-2">
+                  <div className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                     <p>Zero oxytocin, zero synthetic hormone injections, and zero antibiotic residues.</p>
                   </div>
-                  <div className="flex items-start gap-2">
+                  <div className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                    <p>Daily batch quality tested for natural fat content, SNF, and purity standards.</p>
+                    <p>Daily batch quality tested for natural fat content, SNF, and pure dairy standards.</p>
                   </div>
                 </div>
               )}
@@ -454,8 +476,8 @@ function ProductDetailsContent({
               {activeTab === "storage" && (
                 <div className="space-y-3">
                   <p>Keep refrigerated at 4°C or below immediately upon counter collection.</p>
-                  <p>Consume fresh raw milk within 48 hours. For longer shelf life, boil gently on low flame.</p>
-                  <p>Desi Bilona Ghee should be stored in a cool, dry place away from direct sunlight in an airtight glass jar; do not refrigerate.</p>
+                  <p>Consume fresh curd & dairy within 3-4 days of collection for peak flavor and probiotic activity.</p>
+                  <p>Store in an earthen clay pot or clean glass container to maintain traditional taste and aroma.</p>
                 </div>
               )}
             </div>
@@ -490,3 +512,4 @@ export default function ProductDetailPage({
     </React.Suspense>
   );
 }
+

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import {
   ShoppingBag,
+  ShoppingBasket,
   MapPin,
   User,
   Search,
@@ -64,7 +65,7 @@ function HeaderContent() {
   return (
     <>
       {/* Top Editorial Ribbon - Infinite Marquee */}
-      <div className="bg-[#29231F] text-[#F5EBD8] text-[9.5px] sm:text-[10.5px] tracking-[0.16em] sm:tracking-[0.2em] uppercase py-1.5 sm:py-2 border-b border-[#3d342e] overflow-hidden select-none">
+      <div className="bg-[#29231F] text-[#F5EBD8] text-[11.5px] sm:text-[12.5px] tracking-[0.16em] sm:tracking-[0.2em] uppercase py-1.5 sm:py-2 border-b border-[#3d342e] overflow-hidden select-none">
         <div className="animate-marquee flex items-center">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="flex items-center gap-6 shrink-0 pr-6">
@@ -114,7 +115,7 @@ function HeaderContent() {
                   <span className="font-serif font-bold text-lg sm:text-2xl tracking-[0.06em] sm:tracking-[0.08em] text-[#29231F] group-hover:text-[#990000] leading-none transition-colors">
                     QUICKPOINT
                   </span>
-                  <span className="text-[7.5px] sm:text-[9px] uppercase tracking-[0.18em] sm:tracking-[0.25em] text-[#6F665C] mt-0.5 sm:mt-1 font-semibold">
+                  <span className="text-[9.5px] sm:text-[11px] uppercase tracking-[0.18em] sm:tracking-[0.25em] text-[#6F665C] mt-0.5 sm:mt-1 font-semibold">
                     Artisanal Dairy • Bihar
                   </span>
                 </div>
@@ -163,7 +164,7 @@ function HeaderContent() {
                   }`}
                 >
                   <MapPin className="w-3.5 h-3.5 text-[#990000]" />
-                  <span className="font-medium text-[11px] truncate max-w-[130px]">
+                  <span className="font-medium text-[13px] truncate max-w-[130px]">
                     {selectedOutlet ? selectedOutlet.name : "Select Bihar Outlet"}
                   </span>
                   <ChevronDown className="w-3 h-3 text-[#6F665C]" />
@@ -189,15 +190,15 @@ function HeaderContent() {
                 )}
               </button>
 
-              {/* BAG (CART) ICON BUTTON */}
+              {/* BASKET (CART) ICON BUTTON */}
               <Link
                 href="/cart"
                 className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[#29231F] hover:border-[#990000] hover:text-[#990000] transition-all shadow-2xs shrink-0"
-                aria-label="View Shopping Cart"
+                aria-label="View Shopping Basket"
               >
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingBasket className="w-4.5 h-4.5" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4.5 h-4.5 sm:w-5 sm:h-5 rounded-full bg-[#990000] text-white text-[9px] sm:text-[10px] font-bold flex items-center justify-center shadow-xs">
+                  <span className="absolute -top-1 -right-1 w-4.5 h-4.5 sm:w-5 sm:h-5 rounded-full bg-[#990000] text-white text-[11px] sm:text-[12px] font-bold flex items-center justify-center shadow-xs">
                     {cartCount > 9 ? "9+" : cartCount}
                   </span>
                 )}
@@ -224,7 +225,7 @@ function HeaderContent() {
                         <p className="font-semibold text-[#29231F] truncate">
                           {user.name || "Customer"}
                         </p>
-                        <p className="text-[11px] text-[#6F665C] font-mono truncate">
+                        <p className="text-[13px] text-[#6F665C] font-mono truncate">
                           {user.phone}
                         </p>
                       </div>
@@ -302,7 +303,7 @@ function HeaderContent() {
           <div className="md:hidden pb-2.5">
             <button
               onClick={() => setIsOutletModalOpen(true)}
-              className="w-full flex items-center justify-between px-3 py-1.5 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[11px] font-medium"
+              className="w-full flex items-center justify-between px-3 py-1.5 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[13px] font-medium"
             >
               <div className="flex items-center gap-1.5 truncate">
                 <MapPin className="w-3 h-3 text-[#990000] shrink-0" />
@@ -311,7 +312,7 @@ function HeaderContent() {
                   {selectedOutlet ? `${selectedOutlet.name} (${selectedOutlet.address?.city || "Bihar"})` : "Select Bihar Outlet"}
                 </span>
               </div>
-              <Badge variant="accent" className="text-[9px] px-2 py-0.5 shrink-0 ml-1">
+              <Badge variant="accent" className="text-[11px] px-2 py-0.5 shrink-0 ml-1">
                 {selectedOutlet ? "Change" : "Select"}
               </Badge>
             </button>

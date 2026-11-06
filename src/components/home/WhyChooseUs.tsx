@@ -37,7 +37,7 @@ export default function WhyChooseUs() {
     <section className="py-16 sm:py-24 bg-[#F5EBD8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-18">
-          <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
+          <span className="text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
             The QuickPoint Standard
           </span>
           <h2 className="font-serif font-normal text-3xl sm:text-4xl text-[#29231F] tracking-tight">
@@ -74,7 +74,7 @@ export default function WhyChooseUs() {
                   </p>
                 </div>
 
-                <div className="pt-4 mt-5 border-t border-[#E8DCC8]/60 flex items-center gap-1.5 text-[11px] font-semibold text-[#990000]">
+                <div className="pt-4 mt-5 border-t border-[#E8DCC8]/60 flex items-center gap-1.5 text-[13px] font-semibold text-[#990000]">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Certified Pure</span>
                 </div>

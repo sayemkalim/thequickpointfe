@@ -39,7 +39,7 @@ export default function ContactPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           {/* Header */}
           <div className="space-y-2">
-            <span className="text-[11px] font-semibold text-[#990000] uppercase tracking-widest block">
+            <span className="text-[13px] font-semibold text-[#990000] uppercase tracking-widest block">
               Get In Touch
             </span>
             <h1 className="font-serif font-medium text-3xl sm:text-5xl text-[#29231F] tracking-tight leading-tight">
@@ -66,7 +66,7 @@ export default function ContactPage() {
                     <div>
                       <p className="font-semibold text-xs uppercase tracking-wider text-[#29231F]">Direct Line</p>
                       <p className="font-serif font-medium text-sm text-[#29231F] mt-0.5">+91 94310 98765</p>
-                      <p className="text-[11px] text-[#6F665C]">Daily: 06:00 AM – 09:00 PM</p>
+                      <p className="text-[13px] text-[#6F665C]">Daily: 06:00 AM – 09:00 PM</p>
                     </div>
                   </div>
 
@@ -77,7 +77,7 @@ export default function ContactPage() {
                     <div>
                       <p className="font-semibold text-xs uppercase tracking-wider text-[#29231F]">Email Support</p>
                       <p className="font-serif font-medium text-sm text-[#29231F] mt-0.5">support@quickpointdairy.in</p>
-                      <p className="text-[11px] text-[#6F665C]">Inquiries resolved within 24 hours</p>
+                      <p className="text-[13px] text-[#6F665C]">Inquiries resolved within 24 hours</p>
                     </div>
                   </div>
 
@@ -112,7 +112,7 @@ export default function ContactPage() {
                         className="p-3.5 rounded-2xl bg-[#F5EBD8]/50 border border-[#E8DCC8]"
                       >
                         <p className="font-serif font-medium text-sm text-[#29231F]">{outlet.name}</p>
-                        <p className="text-[#6F665C] text-[11px] mt-0.5">
+                        <p className="text-[#6F665C] text-[13px] mt-0.5">
                           {outlet.address?.street}, {outlet.address?.city}
                         </p>
                       </div>
@@ -121,15 +121,15 @@ export default function ContactPage() {
                     <div className="space-y-2 text-[#6F665C]">
                       <div className="p-3.5 rounded-2xl bg-[#F5EBD8]/50 border border-[#E8DCC8]">
                         <p className="font-serif font-medium text-sm text-[#29231F]">Patna — Bailey Road</p>
-                        <p className="text-[11px] text-[#6F665C]">Near Saguna More, Bailey Road, Patna</p>
+                        <p className="text-[13px] text-[#6F665C]">Near Saguna More, Bailey Road, Patna</p>
                       </div>
                       <div className="p-3.5 rounded-2xl bg-[#F5EBD8]/50 border border-[#E8DCC8]">
                         <p className="font-serif font-medium text-sm text-[#29231F]">Patna — Kankarbagh</p>
-                        <p className="text-[11px] text-[#6F665C]">Main Road, Kankarbagh, Patna</p>
+                        <p className="text-[13px] text-[#6F665C]">Main Road, Kankarbagh, Patna</p>
                       </div>
                       <div className="p-3.5 rounded-2xl bg-[#F5EBD8]/50 border border-[#E8DCC8]">
                         <p className="font-serif font-medium text-sm text-[#29231F]">Muzaffarpur & Gaya</p>
-                        <p className="text-[11px] text-[#6F665C]">Regional cold storage fulfillment centers</p>
+                        <p className="text-[13px] text-[#6F665C]">Regional cold storage fulfillment centers</p>
                       </div>
                     </div>
                   )}

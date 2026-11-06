@@ -13,7 +13,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { formatPrice } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import {
-  ShoppingBag,
+  ShoppingBasket,
   Trash2,
   Plus,
   Minus,
@@ -74,7 +74,7 @@ export default function CartPage() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-4 border-b border-[#E8DCC8] gap-4">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-widest text-[#990000] block mb-1">
+              <span className="text-[13px] font-semibold uppercase tracking-widest text-[#990000] block mb-1">
                 Your Selection
               </span>
               <h1 className="text-3xl sm:text-4xl font-serif font-medium text-[#29231F] tracking-tight">
@@ -99,7 +99,7 @@ export default function CartPage() {
           {items.length === 0 ? (
             <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-12 text-center space-y-4 max-w-md mx-auto shadow-xs my-8">
               <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
-                <ShoppingBag className="w-6 h-6" />
+                <ShoppingBasket className="w-6 h-6" />
               </div>
               <h2 className="font-serif font-medium text-2xl text-[#29231F]">
                 Your cart is empty
@@ -127,7 +127,7 @@ export default function CartPage() {
                       <MapPin className="w-4 h-4" />
                     </div>
                     <div>
-                      <span className="text-[10px] uppercase font-semibold tracking-wider text-[#6F665C] block">
+                      <span className="text-[12px] uppercase font-semibold tracking-wider text-[#6F665C] block">
                         Pickup Location
                       </span>
                       <p className="font-serif font-medium text-sm text-[#29231F]">
@@ -291,7 +291,7 @@ export default function CartPage() {
 
                     <div className="flex justify-between text-[#6F665C]">
                       <span>Store Pickup</span>
-                      <span className="font-medium text-[#990000] uppercase tracking-wider text-[11px]">
+                      <span className="font-medium text-[#990000] uppercase tracking-wider text-[13px]">
                         Free
                       </span>
                     </div>
@@ -328,7 +328,7 @@ export default function CartPage() {
                       <Clock className="w-3.5 h-3.5 text-[#990000]" />
                       <span>Counter Pickup Service</span>
                     </div>
-                    <p className="text-[11px] leading-relaxed text-[#6F665C]">
+                    <p className="text-[13px] leading-relaxed text-[#6F665C]">
                       Orders are held in cold storage at your selected branch. You will receive an instant 6-digit OTP for smooth collection.
                     </p>
                   </div>

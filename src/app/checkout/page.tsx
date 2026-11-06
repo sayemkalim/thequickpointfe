@@ -267,7 +267,7 @@ export default function CheckoutPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-4 border-b border-[#E8DCC8] gap-4">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-widest text-[#990000] block mb-1">
+              <span className="text-[13px] font-semibold uppercase tracking-widest text-[#990000] block mb-1">
                 Final Step
               </span>
               <h1 className="text-3xl sm:text-4xl font-serif font-medium text-[#29231F] tracking-tight">
@@ -312,7 +312,7 @@ export default function CheckoutPage() {
                         <h2 className="font-serif font-medium text-base text-[#29231F]">
                           Pickup Branch
                         </h2>
-                        <p className="text-[11px] text-[#6F665C]">
+                        <p className="text-[13px] text-[#6F665C]">
                           Direct counter pickup • Zero delivery transit delay
                         </p>
                       </div>
@@ -337,7 +337,7 @@ export default function CheckoutPage() {
                         <span className="font-serif font-medium text-base text-[#29231F]">
                           {selectedOutlet.name}
                         </span>
-                        <Badge variant="outline" className="text-[10px] font-mono rounded-full bg-[#FFFCF5]">
+                        <Badge variant="outline" className="text-[12px] font-mono rounded-full bg-[#FFFCF5]">
                           {selectedOutlet.code}
                         </Badge>
                       </div>
@@ -390,7 +390,7 @@ export default function CheckoutPage() {
                       <h2 className="font-serif font-medium text-base text-[#29231F]">
                         Pickup Contact Details
                       </h2>
-                      <p className="text-[11px] text-[#6F665C]">
+                      <p className="text-[13px] text-[#6F665C]">
                         The 6-digit pickup OTP will be generated for this mobile number.
                       </p>
                     </div>
@@ -451,12 +451,12 @@ export default function CheckoutPage() {
                       <p className="font-serif font-medium text-sm text-[#29231F]">
                         Online Payment (UPI, Cards, NetBanking)
                       </p>
-                      <p className="text-[11px] text-[#6F665C]">
+                      <p className="text-[13px] text-[#6F665C]">
                         Encrypted 256-bit checkout via Razorpay
                       </p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="text-[10px] rounded-full bg-[#FFF4B8] text-[#29231F] border-[#E8DCC8] uppercase tracking-wider font-semibold">
+                  <Badge variant="outline" className="text-[12px] rounded-full bg-[#FFF4B8] text-[#29231F] border-[#E8DCC8] uppercase tracking-wider font-semibold">
                     Prepaid Pickup
                   </Badge>
                 </div>
@@ -485,7 +485,7 @@ export default function CheckoutPage() {
                             <p className="font-medium text-[#29231F] line-clamp-1">
                               {item.name}
                             </p>
-                            <p className="text-[#6F665C] text-[11px]">
+                            <p className="text-[#6F665C] text-[13px]">
                               Qty: {item.quantity} {item.unit ? `• ${item.unit}` : ""}
                             </p>
                           </div>
@@ -508,7 +508,7 @@ export default function CheckoutPage() {
 
                     <div className="flex justify-between text-[#6F665C]">
                       <span>Store Counter Pickup</span>
-                      <span className="font-semibold text-[#990000] uppercase tracking-wider text-[11px]">
+                      <span className="font-semibold text-[#990000] uppercase tracking-wider text-[13px]">
                         Free
                       </span>
                     </div>
@@ -544,7 +544,7 @@ export default function CheckoutPage() {
                     )}
                   </Button>
 
-                  <div className="text-[11px] text-[#6F665C] space-y-1.5 text-center pt-1">
+                  <div className="text-[13px] text-[#6F665C] space-y-1.5 text-center pt-1">
                     <div className="flex items-center justify-center gap-1.5 text-[#990000] font-medium">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Instant Chiller Reservation</span>

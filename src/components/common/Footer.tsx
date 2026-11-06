@@ -51,7 +51,7 @@ export default function Footer() {
                   <span className="font-serif font-bold text-2xl tracking-[0.16em] text-[#29231F] block leading-none">
                     QUICKPOINT
                   </span>
-                  <span className="text-[10px] uppercase font-semibold tracking-[0.25em] text-[#6F665C] block mt-1">
+                  <span className="text-[12px] uppercase font-semibold tracking-[0.25em] text-[#6F665C] block mt-1">
                     NATURE&apos;S PURITY
                   </span>
                 </div>
@@ -68,7 +68,7 @@ export default function Footer() {
             <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-[#29231F] uppercase">
               HELPFUL LINKS
             </h4>
-            <ul className="space-y-2 text-xs sm:text-[13px] text-[#29231F]">
+            <ul className="space-y-2 text-xs sm:text-[15px] text-[#29231F]">
               <li>
                 <Link href="/about" className="hover:text-[#990000] transition-colors">
                   Our Story
@@ -112,7 +112,7 @@ export default function Footer() {
             <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-[#29231F] uppercase">
               POLICIES
             </h4>
-            <ul className="space-y-2 text-xs sm:text-[13px] text-[#29231F]">
+            <ul className="space-y-2 text-xs sm:text-[15px] text-[#29231F]">
               <li>
                 <Link href="/terms#refund" className="hover:text-[#990000] transition-colors">
                   Refund Policy
@@ -141,7 +141,7 @@ export default function Footer() {
             <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-[#29231F] uppercase">
               CONTACT US
             </h4>
-            <div className="space-y-3 text-xs sm:text-[13px] text-[#29231F] leading-snug">
+            <div className="space-y-3 text-xs sm:text-[15px] text-[#29231F] leading-snug">
               <div>
                 <p className="font-bold">QuickPoint Dairy Foods Pvt. Ltd.</p>
                 <p className="mt-0.5 text-[#3A322C]">
@@ -209,7 +209,7 @@ export default function Footer() {
 
             {/* Download App Section */}
             <div className="pt-4 space-y-2.5">
-              <h4 className="font-serif font-medium text-sm sm:text-[15px] text-[#29231F] tracking-tight">
+              <h4 className="font-serif font-medium text-sm sm:text-[17px] text-[#29231F] tracking-tight">
                 Download App
               </h4>
               <div className="flex flex-wrap items-center gap-2.5">
@@ -228,10 +228,10 @@ export default function Footer() {
                     <path fill="#FBBC04" d="M13.792 12l3.364 3.364-12.293 7.058c-.506.209-.944.056-1.254-.236L13.792 12z"/>
                   </svg>
                   <div className="flex flex-col text-left leading-tight">
-                    <span className="text-[9px] uppercase tracking-wider text-neutral-300 font-sans">
+                    <span className="text-[11px] uppercase tracking-wider text-neutral-300 font-sans">
                       GET IT ON
                     </span>
-                    <span className="text-[13px] font-bold text-white tracking-tight">
+                    <span className="text-[15px] font-bold text-white tracking-tight">
                       Google Play
                     </span>
                   </div>
@@ -249,10 +249,10 @@ export default function Footer() {
                     <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 0.92-2.85-.9.04-1.99.6-2.63 1.35-.57.65-1.06 1.73-.93 2.76.99.08 2.02-.51 2.64-1.26z"/>
                   </svg>
                   <div className="flex flex-col text-left leading-tight">
-                    <span className="text-[9px] tracking-tight text-neutral-300 font-sans">
+                    <span className="text-[11px] tracking-tight text-neutral-300 font-sans">
                       Download on the
                     </span>
-                    <span className="text-[13px] font-bold text-white tracking-tight">
+                    <span className="text-[15px] font-bold text-white tracking-tight">
                       App Store
                     </span>
                   </div>
@@ -288,7 +288,7 @@ export default function Footer() {
         </div>
 
         {/* Small copyright strip on the sand */}
-        <div className="bg-[#CBB093] pb-4 pt-1 px-4 text-center text-[11px] text-[#29231F]/80">
+        <div className="bg-[#CBB093] pb-4 pt-1 px-4 text-center text-[13px] text-[#29231F]/80">
           © 2026 TheQuickPoint • All rights reserved • India
         </div>
       </div>

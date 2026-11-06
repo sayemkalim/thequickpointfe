@@ -14,121 +14,11 @@ import {
   CarouselNext,
   type CarouselApi,
 } from "@/components/ui/carousel";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowRight,
   ShoppingBag,
 } from "lucide-react";
-
-// Catalog fallback products matching backend schema
-const FALLBACK_DAIRY_PRODUCTS: Product[] = [
-  {
-    _id: "prod_milk_1l",
-    name: "Pure Fresh Whole Cow Milk",
-    sku: "QP-MILK-1L",
-    small_description: "Raw unpasteurized farm fresh cow milk with natural cream.",
-    price: 70,
-    discounted_price: 66,
-    unit: "1 Litre Glass Bottle",
-    inventory: 150,
-    available_inventory: 150,
-    is_best_seller: true,
-    isDairy: true,
-    dairyCategory: "milk",
-    images: ["/images/milk.jpg"],
-    banner_image: "/images/milk.jpg",
-  },
-  {
-    _id: "prod_ghee_500g",
-    name: "Traditional A2 Bilona Cow Ghee",
-    sku: "QP-GHEE-500G",
-    small_description: "Handcrafted via wooden bilona churning from cultured curd.",
-    price: 950,
-    discounted_price: 899,
-    unit: "500g Jar",
-    inventory: 80,
-    available_inventory: 80,
-    is_best_seller: true,
-    isDairy: true,
-    dairyCategory: "ghee",
-    images: ["/images/ghee.jpg"],
-    banner_image: "/images/ghee.jpg",
-  },
-  {
-    _id: "prod_dahi_500g",
-    name: "Clay-Set Probiotic Dahi (Curd)",
-    sku: "QP-DAHI-500G",
-    small_description: "Thick natural dahi set traditionally in terracotta earthen pots.",
-    price: 85,
-    discounted_price: 80,
-    unit: "500g Clay Handi",
-    inventory: 120,
-    available_inventory: 120,
-    isDairy: true,
-    dairyCategory: "curd",
-    images: ["/images/curd.jpg"],
-    banner_image: "/images/curd.jpg",
-  },
-  {
-    _id: "prod_paneer_500g",
-    name: "Fresh Handcrafted Malai Paneer",
-    sku: "QP-PANEER-500G",
-    small_description: "Melt-in-mouth cottage cheese crafted daily from cow milk.",
-    price: 240,
-    discounted_price: 220,
-    unit: "500g Fresh Pack",
-    inventory: 90,
-    available_inventory: 90,
-    is_best_seller: true,
-    isDairy: true,
-    dairyCategory: "paneer",
-    images: ["/images/paneer.jpg"],
-    banner_image: "/images/paneer.jpg",
-  },
-  {
-    _id: "prod_milk_500ml",
-    name: "Pure Fresh Whole Cow Milk (500ml)",
-    sku: "QP-MILK-500ML",
-    small_description: "Daily portion bottle of unadulterated farm milk.",
-    price: 36,
-    discounted_price: 34,
-    unit: "500ml Glass Bottle",
-    inventory: 200,
-    available_inventory: 200,
-    isDairy: true,
-    dairyCategory: "milk",
-    images: ["/images/milk.jpg"],
-    banner_image: "/images/milk.jpg",
-  },
-  {
-    _id: "prod_sweets_box",
-    name: "Artisanal Chenna Sweets Box",
-    sku: "QP-SWT-MIX",
-    small_description: "Spongy rasgulla & gulab jamun in pure desi ghee.",
-    price: 360,
-    discounted_price: 320,
-    unit: "500g Festive Box",
-    inventory: 40,
-    available_inventory: 40,
-    isDairy: true,
-    dairyCategory: "sweets",
-    images: ["/images/sweets.jpg"],
-    banner_image: "/images/sweets.jpg",
-  },
-  {
-    _id: "prod_paneer_250g",
-    name: "Fresh Soft Malai Paneer (250g)",
-    sku: "QP-PANEER-250G",
-    small_description: "Soft cottage cheese pressed with muslin cloth.",
-    price: 125,
-    unit: "250g Fresh Pack",
-    inventory: 100,
-    available_inventory: 100,
-    isDairy: true,
-    dairyCategory: "paneer",
-    images: ["/images/paneer.jpg"],
-    banner_image: "/images/paneer.jpg",
-  },
-];
 
 interface FeaturedProductsProps {
   onOpenOutletModal: () => void;
@@ -143,9 +33,7 @@ export default function FeaturedProducts({
   const [count, setCount] = useState(0);
 
   const products: Product[] =
-    data?.data && Array.isArray(data.data) && data.data.length > 0
-      ? data.data
-      : FALLBACK_DAIRY_PRODUCTS;
+    data?.data && Array.isArray(data.data) ? data.data : [];
 
   useEffect(() => {
     if (!api) return;
@@ -158,6 +46,10 @@ export default function FeaturedProducts({
     });
   }, [api]);
 
+  if (!isLoading && products.length === 0) {
+    return null;
+  }
+
   return (
     <section className="py-10 sm:py-20 bg-[#FFF4B8]/20 border-y border-[#E8DCC8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -166,23 +58,25 @@ export default function FeaturedProducts({
           <h2 className="font-serif font-medium text-xl sm:text-3xl text-[#29231F] tracking-tight">
             Featured Dairy Essentials
           </h2>
-          <p className="text-[11px] sm:text-sm text-[#6F665C] mt-1 leading-relaxed">
+          <p className="text-[13px] sm:text-sm text-[#6F665C] mt-1 leading-relaxed">
             Handcrafted farm dairy reserved in cold chillers at your chosen Bihar branch.
           </p>
         </div>
 
-        {/* Shadcn UI Carousel Slider with Navigation Buttons */}
+        {/* Loading Skeletons */}
         {isLoading ? (
           <div className="flex gap-3 sm:gap-4 overflow-hidden">
             {[1, 2, 3, 4, 5].map((n) => (
               <div
                 key={n}
-                className="basis-[48%] min-w-[150px] sm:basis-[36%] md:basis-1/3 lg:basis-1/4 xl:basis-1/5 shrink-0 h-72 sm:h-80 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8] animate-pulse p-2.5 sm:p-3 flex flex-col justify-between"
+                className="basis-[48%] min-w-[155px] sm:basis-[36%] md:basis-1/3 lg:basis-1/4 xl:basis-1/5 shrink-0 rounded-xl bg-[#FFFCF5] border border-[#E8DCC8] p-3 sm:p-3.5 space-y-3"
               >
-                <div className="w-full aspect-square bg-[#F5EBD8]/60 rounded-xl" />
-                <div className="space-y-2 pt-3">
-                  <div className="h-3.5 bg-[#E8DCC8] rounded w-3/4" />
-                  <div className="h-3 bg-[#E8DCC8]/60 rounded w-1/2" />
+                <Skeleton className="w-full aspect-square rounded-lg bg-[#E8DCC8]/40" />
+                <Skeleton className="h-4 w-3/4 rounded bg-[#E8DCC8]/40" />
+                <Skeleton className="h-3 w-1/2 rounded bg-[#E8DCC8]/30" />
+                <div className="flex justify-between items-center pt-2">
+                  <Skeleton className="h-5 w-14 rounded bg-[#E8DCC8]/40" />
+                  <Skeleton className="h-7 w-20 rounded-md bg-[#E8DCC8]/40" />
                 </div>
               </div>
             ))}
@@ -216,7 +110,7 @@ export default function FeaturedProducts({
                     <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div className="space-y-0.5">
-                    <span className="text-[8px] sm:text-[9px] uppercase font-semibold tracking-widest text-[#990000] block">
+                    <span className="text-[10px] sm:text-[11px] uppercase font-semibold tracking-widest text-[#990000] block">
                       More Items
                     </span>
                     <h3 className="font-serif font-medium text-sm sm:text-lg text-[#29231F]">
@@ -247,35 +141,6 @@ export default function FeaturedProducts({
             <CarouselNext />
           </Carousel>
         )}
-
-        {/* Carousel Bottom Indicator & Centered "View All" CTA */}
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-[#E8DCC8]">
-          <div className="flex items-center gap-1.5">
-            {Array.from({ length: Math.min(count, 8) }).map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => api?.scrollTo(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                  current === idx
-                    ? "w-7 bg-[#990000]"
-                    : "w-2 bg-[#E8DCC8] hover:bg-[#990000]/50"
-                }`}
-              />
-            ))}
-          </div>
-
-          <Link href="/shop">
-            <Button
-              variant="primary"
-              size="default"
-              className="gap-2 font-medium text-xs rounded-full px-6 py-2.5 shadow-2xs"
-            >
-              <span>View All Dairy Products</span>
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
-        </div>
       </div>
     </section>
   );

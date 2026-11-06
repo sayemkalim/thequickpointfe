@@ -164,7 +164,7 @@ function OrderDetailsContent({
 
                 {/* Clean OTP Display */}
                 <div className="bg-[#FFFCF5] border-2 border-[#990000]/40 rounded-2xl p-4 text-center shrink-0 min-w-[200px] shadow-sm">
-                  <span className="text-[10px] uppercase font-semibold tracking-widest text-[#6F665C] block">
+                  <span className="text-[12px] uppercase font-semibold tracking-widest text-[#6F665C] block">
                     Pickup OTP
                   </span>
                   <p className="font-mono font-bold text-3xl sm:text-4xl text-[#990000] tracking-widest my-1.5">
@@ -219,10 +219,10 @@ function OrderDetailsContent({
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge variant={isPaid ? "success" : "warning"} className="text-[10px] rounded-full uppercase tracking-wider">
+                    <Badge variant={isPaid ? "success" : "warning"} className="text-[12px] rounded-full uppercase tracking-wider">
                       {order.paymentStatus}
                     </Badge>
-                    <Badge variant="outline" className="text-[10px] rounded-full uppercase tracking-wider">
+                    <Badge variant="outline" className="text-[12px] rounded-full uppercase tracking-wider">
                       {order.pickupStatus.replace("_", " ")}
                     </Badge>
                   </div>
@@ -293,7 +293,7 @@ function OrderDetailsContent({
 
                   <div className="flex justify-between text-[#6F665C]">
                     <span>Store Counter Pickup</span>
-                    <span className="font-semibold text-[#990000] uppercase tracking-wider text-[11px]">
+                    <span className="font-semibold text-[#990000] uppercase tracking-wider text-[13px]">
                       Free
                     </span>
                   </div>
@@ -307,7 +307,7 @@ function OrderDetailsContent({
                 </div>
 
                 {order.razorpayOrderId && (
-                  <p className="text-[11px] text-[#6F665C] pt-2 border-t border-[#E8DCC8] font-mono">
+                  <p className="text-[13px] text-[#6F665C] pt-2 border-t border-[#E8DCC8] font-mono">
                     Razorpay Order ID: {order.razorpayOrderId}
                   </p>
                 )}
@@ -326,7 +326,7 @@ function OrderDetailsContent({
                     <h3 className="font-serif font-medium text-base text-[#29231F]">
                       Pickup Branch
                     </h3>
-                    <p className="text-[11px] text-[#6F665C]">
+                    <p className="text-[13px] text-[#6F665C]">
                       Counter collection address
                     </p>
                   </div>
@@ -338,7 +338,7 @@ function OrderDetailsContent({
                       <p className="font-serif font-medium text-base text-[#29231F]">
                         {franchise.name}
                       </p>
-                      <Badge variant="outline" className="mt-1 text-[10px] font-mono rounded-full bg-[#FFF4B8] border-[#E8DCC8]">
+                      <Badge variant="outline" className="mt-1 text-[12px] font-mono rounded-full bg-[#FFF4B8] border-[#E8DCC8]">
                         {franchise.code}
                       </Badge>
                     </div>

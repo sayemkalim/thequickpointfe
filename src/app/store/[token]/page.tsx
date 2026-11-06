@@ -192,7 +192,7 @@ function QrStoreContent({
               {/* Ready for Pickup at this Outlet */}
               <div className="space-y-5">
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-widest text-[#990000] block mb-1">
+                  <span className="text-[13px] font-semibold uppercase tracking-widest text-[#990000] block mb-1">
                     Live Stock
                   </span>
                   <h2 className="font-serif font-medium text-2xl sm:text-3xl text-[#29231F] tracking-tight">

@@ -91,7 +91,7 @@ function CategoryContent({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 border-b border-[#E8DCC8] gap-4">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-semibold text-[#990000] uppercase tracking-widest">
+                <span className="text-[13px] font-semibold text-[#990000] uppercase tracking-widest">
                   {meta.tag}
                 </span>
                 <span className="text-[#E8DCC8]">•</span>

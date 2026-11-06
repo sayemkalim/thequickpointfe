@@ -73,7 +73,7 @@ export default function OrdersHistoryPage() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-4 border-b border-[#E8DCC8] gap-4">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-widest text-[#990000] block mb-1">
+              <span className="text-[13px] font-semibold uppercase tracking-widest text-[#990000] block mb-1">
                 Account History
               </span>
               <h1 className="text-3xl sm:text-4xl font-serif font-medium text-[#29231F] tracking-tight">
@@ -179,13 +179,13 @@ export default function OrdersHistoryPage() {
                         </span>
                         <Badge
                           variant={isPaid ? "success" : "warning"}
-                          className="text-[10px] rounded-full uppercase tracking-wider"
+                          className="text-[12px] rounded-full uppercase tracking-wider"
                         >
                           {order.paymentStatus}
                         </Badge>
                         <Badge
                           variant={isPickedUp ? "success" : "default"}
-                          className="text-[10px] rounded-full uppercase tracking-wider"
+                          className="text-[12px] rounded-full uppercase tracking-wider"
                         >
                           {order.pickupStatus.replace("_", " ")}
                         </Badge>
@@ -215,7 +215,7 @@ export default function OrdersHistoryPage() {
                     {/* Right: Amount & View Details CTA */}
                     <div className="flex items-center justify-between md:justify-end gap-6 pt-3 md:pt-0 border-t md:border-t-0 border-[#E8DCC8] shrink-0">
                       <div className="text-left md:text-right">
-                        <span className="text-[10px] text-[#6F665C] uppercase tracking-wider block">
+                        <span className="text-[12px] text-[#6F665C] uppercase tracking-wider block">
                           Total
                         </span>
                         <span className="font-serif font-normal text-xl text-[#29231F]">

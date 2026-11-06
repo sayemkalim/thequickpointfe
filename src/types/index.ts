@@ -91,8 +91,12 @@ export interface Banner {
   title?: string;
   sub_title?: string;
   banner_image?: string;
+  banner_url?: string;
   link?: string;
   is_active?: boolean;
+  order?: number;
+  product?: string | null;
+  products?: string[];
 }
 
 export interface User {

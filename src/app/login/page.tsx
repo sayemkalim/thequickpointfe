@@ -143,7 +143,7 @@ function LoginContent() {
                 </svg>
               </div>
 
-              <span className="text-[10px] uppercase font-semibold tracking-[0.25em] text-[#6F665C] block">
+              <span className="text-[12px] uppercase font-semibold tracking-[0.25em] text-[#6F665C] block">
                 QUICKPOINT 
               </span>
 
@@ -282,7 +282,7 @@ function LoginContent() {
               </form>
             )}
 
-            <div className="pt-4 border-t border-[#E8DCC8] text-[11px] text-[#6F665C] text-center flex items-center justify-center gap-2">
+            <div className="pt-4 border-t border-[#E8DCC8] text-[13px] text-[#6F665C] text-center flex items-center justify-center gap-2">
               <ShieldCheck className="w-3.5 h-3.5 text-[#990000]" />
               <span>Passwordless encrypted SMS authentication</span>
             </div>

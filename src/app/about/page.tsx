@@ -17,7 +17,7 @@ export default function AboutPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Header */}
           <div className="space-y-3 text-center sm:text-left">
-            <span className="text-[11px] font-semibold text-[#990000] uppercase tracking-widest block">
+            <span className="text-[13px] font-semibold text-[#990000] uppercase tracking-widest block">
               About QuickPoint
             </span>
             <h1 className="font-serif font-medium text-3xl sm:text-5xl text-[#29231F] tracking-tight leading-tight">

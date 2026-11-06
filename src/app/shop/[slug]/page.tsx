@@ -13,9 +13,10 @@ import { useOutletStore } from "@/store/useOutletStore";
 import { formatPrice } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import { Badge } from "@/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Product } from "@/types";
 import {
-  ShoppingBag,
+  ShoppingBasket,
   Plus,
   Minus,
   CheckCircle2,
@@ -26,98 +27,6 @@ import {
   Share2,
   Check,
 } from "lucide-react";
-
-// Catalog fallback products if not in Mongo DB
-const FALLBACK_PRODUCTS_MAP: Record<string, Product> = {
-  prod_milk_1l: {
-    _id: "prod_milk_1l",
-    name: "Pure Fresh Whole Cow Milk",
-    sku: "QP-MILK-1L",
-    small_description: "Raw unpasteurized farm fresh cow milk with natural cream and high nutrition.",
-    full_description:
-      "Our whole cow milk is sourced directly from indigenous desi cows in Bihar. Free from synthetic hormones, neutralizers, and water adulteration. Rich in natural A2 beta-casein proteins and golden butterfat, bottled within 3 hours of morning milking for maximum bioavailability.",
-    price: 70,
-    discounted_price: 66,
-    unit: "1 Litre Glass Bottle",
-    inventory: 150,
-    available_inventory: 150,
-    is_best_seller: true,
-    isDairy: true,
-    dairyCategory: "milk",
-    images: ["/images/milk.jpg", "/images/hero-dairy.jpg"],
-    banner_image: "/images/milk.jpg",
-  },
-  prod_ghee_500g: {
-    _id: "prod_ghee_500g",
-    name: "Traditional A2 Bilona Cow Ghee",
-    sku: "QP-GHEE-500G",
-    small_description: "Handcrafted via wooden bilona churning from curd, highly aromatic & granular.",
-    full_description:
-      "Prepared following ancient Ayurvedic tradition. We first culture fresh whole cow milk into curd, churn the curd with two-way wooden bilona rods to extract pure white makkhan (butter), and then gently simmer it over slow flame until golden, aromatic, granular crystals form. Free from palm oil and preservatives.",
-    price: 950,
-    discounted_price: 899,
-    unit: "500g Hexagonal Glass Jar",
-    inventory: 80,
-    available_inventory: 80,
-    is_best_seller: true,
-    isDairy: true,
-    dairyCategory: "ghee",
-    images: ["/images/ghee.jpg", "/images/hero-dairy.jpg"],
-    banner_image: "/images/ghee.jpg",
-  },
-  prod_paneer_500g: {
-    _id: "prod_paneer_500g",
-    name: "Fresh Handcrafted Malai Paneer",
-    sku: "QP-PAN-500G",
-    small_description: "Melt-in-mouth cottage cheese pressed with muslin cloth, zero starch.",
-    full_description:
-      "Freshly coagulated using natural citrus whey without synthetic acids or starches. Pressed gently under stone weights in muslin cloths to achieve that distinct, pillow-soft, melt-in-mouth texture with high protein content and natural sweetness.",
-    price: 240,
-    discounted_price: 220,
-    unit: "500g Fresh Pack",
-    inventory: 60,
-    available_inventory: 60,
-    is_best_seller: true,
-    isDairy: true,
-    dairyCategory: "paneer",
-    images: ["/images/paneer.jpg", "/images/hero-dairy.jpg"],
-    banner_image: "/images/paneer.jpg",
-  },
-  prod_dahi_500g: {
-    _id: "prod_dahi_500g",
-    name: "Clay-Set Probiotic Dahi",
-    sku: "QP-DAHI-500G",
-    small_description: "Naturally fermented in terracotta matka for authentic rich consistency.",
-    full_description:
-      "Set slowly in natural terracotta clay pots (matkas). The porous earthenware absorbs excess whey, naturally thickening the curd into a rich, creamy, spoon-cut consistency packed with gut-healthy live probiotic cultures.",
-    price: 85,
-    discounted_price: 80,
-    unit: "500g Terracotta Matka",
-    inventory: 90,
-    available_inventory: 90,
-    isDairy: true,
-    dairyCategory: "curd",
-    images: ["/images/curd.jpg", "/images/hero-dairy.jpg"],
-    banner_image: "/images/curd.jpg",
-  },
-  prod_sweets_box: {
-    _id: "prod_sweets_box",
-    name: "Artisanal Chenna Sweets Box",
-    sku: "QP-SWT-MIX",
-    small_description: "Spongy rasgulla & gulab jamun handcrafted with pure cow milk chenna.",
-    full_description:
-      "Authentic Bihar sweet delicacies prepared exclusively from fresh cow milk chenna and pure desi ghee. Spongy, delicate, and lightly sweetened with organic raw cane sugar.",
-    price: 360,
-    discounted_price: 320,
-    unit: "500g Festive Box",
-    inventory: 40,
-    available_inventory: 40,
-    isDairy: true,
-    dairyCategory: "sweets",
-    images: ["/images/sweets.jpg", "/images/hero-dairy.jpg"],
-    banner_image: "/images/sweets.jpg",
-  },
-};
 
 function ProductDetailsContent({
   params,
@@ -138,13 +47,11 @@ function ProductDetailsContent({
   // Fetch product from API
   const { data: apiProduct, isLoading } = useProduct(slug);
 
-  // Resolve product
-  const product: Product | null =
-    apiProduct || FALLBACK_PRODUCTS_MAP[slug] || FALLBACK_PRODUCTS_MAP["prod_milk_1l"];
+  const product: Product | null = apiProduct || null;
 
   // Helper for image resolution
   const resolveImages = () => {
-    if (!product) return ["/images/milk.jpg"];
+    if (!product) return ["/images/milk.webp"];
     const list: string[] = [];
     if (product.banner_image && product.banner_image.startsWith("http")) {
       list.push(product.banner_image);
@@ -156,38 +63,64 @@ function ProductDetailsContent({
     }
     if (list.length === 0) {
       const name = product.name.toLowerCase();
-      if (name.includes("ghee")) list.push("/images/ghee.jpg");
-      else if (name.includes("paneer")) list.push("/images/paneer.jpg");
-      else if (name.includes("curd") || name.includes("dahi")) list.push("/images/curd.jpg");
-      else if (name.includes("sweet")) list.push("/images/sweets.jpg");
-      else list.push("/images/milk.jpg");
-      list.push("/images/hero-dairy.jpg");
+      if (name.includes("ghee")) list.push("/images/ghee.webp");
+      else if (name.includes("paneer")) list.push("/images/paneer.webp");
+      else if (name.includes("curd") || name.includes("dahi")) list.push("/images/curd.webp");
+      else if (name.includes("sweet")) list.push("/images/sweets.webp");
+      else list.push("/images/milk.webp");
+      list.push("/images/hero-dairy.webp");
     }
     return list;
   };
 
   const images = resolveImages();
 
-  if (isLoading && !product) {
+  // Loading skeleton screen
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-[#F5EBD8] flex flex-col">
         <Header />
-        <div className="grow max-w-7xl mx-auto px-4 py-24 text-center">
-          <div className="w-12 h-12 border-2 border-[#990000] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-sm font-serif text-[#29231F]">Loading handcrafted product details...</p>
-        </div>
+        <main className="grow py-8 sm:py-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-9 w-40 rounded-full bg-[#E8DCC8]/40" />
+              <Skeleton className="h-9 w-24 rounded-full bg-[#E8DCC8]/40" />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="lg:col-span-7 space-y-4">
+                <Skeleton className="w-full aspect-square sm:aspect-4/3 rounded-3xl bg-[#E8DCC8]/40" />
+                <div className="flex gap-3">
+                  <Skeleton className="w-20 h-20 rounded-2xl bg-[#E8DCC8]/30" />
+                  <Skeleton className="w-20 h-20 rounded-2xl bg-[#E8DCC8]/30" />
+                  <Skeleton className="w-20 h-20 rounded-2xl bg-[#E8DCC8]/30" />
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 space-y-5">
+                <Skeleton className="h-4 w-32 rounded bg-[#E8DCC8]/40" />
+                <Skeleton className="h-10 w-3/4 rounded bg-[#E8DCC8]/40" />
+                <Skeleton className="h-5 w-48 rounded bg-[#E8DCC8]/30" />
+                <Skeleton className="h-12 w-40 rounded bg-[#E8DCC8]/40" />
+                <Skeleton className="h-20 w-full rounded-2xl bg-[#E8DCC8]/30" />
+                <Skeleton className="h-14 w-full rounded-2xl bg-[#E8DCC8]/40" />
+              </div>
+            </div>
+          </div>
+        </main>
         <Footer />
       </div>
     );
   }
 
+  // Not found screen
   if (!product) {
     return (
       <div className="min-h-screen bg-[#F5EBD8] flex flex-col">
         <Header />
         <div className="grow max-w-md mx-auto px-4 py-24 text-center space-y-4">
           <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
-            <ShoppingBag className="w-6 h-6" />
+            <ShoppingBasket className="w-6 h-6" />
           </div>
           <h2 className="font-serif font-normal text-2xl text-[#29231F]">Product Not Found</h2>
           <p className="text-xs text-[#6F665C] leading-relaxed">
@@ -275,13 +208,14 @@ function ProductDetailsContent({
                     alt={product.name}
                     fill
                     priority
+                    unoptimized
                     className="object-cover object-center"
                   />
                 </div>
 
                 {product.unit && (
                   <div className="absolute top-6 left-6">
-                    <span className="bg-[#FFF4B8] text-[#29231F] font-semibold text-[11px] py-1 px-3 rounded-full border border-[#E8DCC8] tracking-wider uppercase shadow-xs">
+                    <span className="bg-[#FFF4B8] text-[#29231F] font-semibold text-[13px] py-1 px-3 rounded-full border border-[#E8DCC8] tracking-wider uppercase shadow-xs">
                       {product.unit}
                     </span>
                   </div>
@@ -289,7 +223,7 @@ function ProductDetailsContent({
 
                 {hasDiscount && (
                   <div className="absolute top-6 right-6">
-                    <span className="font-semibold text-[11px] py-1 px-3 bg-[#990000] text-white rounded-full uppercase tracking-wider shadow-xs">
+                    <span className="font-semibold text-[13px] py-1 px-3 bg-[#990000] text-white rounded-full uppercase tracking-wider shadow-xs">
                       Save {formatPrice(price - discountedPrice!)}
                     </span>
                   </div>
@@ -314,6 +248,7 @@ function ProductDetailsContent({
                           src={img}
                           alt={`${product.name} ${idx + 1}`}
                           fill
+                          unoptimized
                           className="object-cover"
                         />
                       </div>
@@ -342,216 +277,188 @@ function ProductDetailsContent({
                 </h1>
 
                 {product.small_description && (
-                  <p className="text-sm text-[#6F665C] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#6F665C] leading-relaxed">
                     {product.small_description}
                   </p>
                 )}
               </div>
 
-              {/* Price Banner Card */}
-              <div className="p-5 rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] flex items-baseline justify-between shadow-xs">
+              {/* Price & Unit Badge */}
+              <div className="p-4 sm:p-5 rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] space-y-3">
                 <div className="flex items-baseline gap-3">
-                  <span className="font-serif font-normal text-3xl sm:text-4xl text-[#29231F]">
-                    {formatPrice(hasDiscount ? discountedPrice : price)}
+                  <span className="text-3xl sm:text-4xl font-serif font-semibold text-[#29231F]">
+                    {formatPrice(discountedPrice || price)}
                   </span>
                   {hasDiscount && (
-                    <span className="text-sm text-[#6F665C] line-through font-mono">
+                    <span className="text-base sm:text-lg text-[#6F665C] line-through">
                       {formatPrice(price)}
                     </span>
                   )}
+                  {product.unit && (
+                    <span className="text-xs text-[#6F665C]">
+                      / {product.unit}
+                    </span>
+                  )}
                 </div>
-                <span className="text-xs text-[#6F665C] tracking-wide">
-                  Inclusive of all taxes
-                </span>
-              </div>
 
-              {/* Selected Outlet Live Stock Box */}
-              <div className="p-5 rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] space-y-3 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold tracking-wider uppercase text-[#6F665C] flex items-center gap-1.5">
+                {/* Outlet Stock Status */}
+                <div className="pt-2 border-t border-[#E8DCC8]/60 flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-[#990000]" />
-                    Pickup Outlet Stock
-                  </span>
+                    <span className="text-[#6F665C]">Outlet:</span>
+                    <span className="font-medium text-[#29231F]">
+                      {selectedOutlet ? selectedOutlet.name : "No outlet selected"}
+                    </span>
+                  </div>
                   <button
                     onClick={() => setIsOutletModalOpen(true)}
-                    className="text-xs font-semibold text-[#990000] hover:underline cursor-pointer"
+                    className="text-[#990000] font-semibold hover:underline cursor-pointer"
                   >
-                    {selectedOutlet ? "Change Outlet" : "Select Outlet"}
+                    {selectedOutlet ? "Change" : "Select Outlet"}
                   </button>
                 </div>
 
-                {selectedOutlet ? (
-                  <div className="text-xs space-y-1.5 pt-1 border-t border-[#E8DCC8]/60">
-                    <p className="font-serif font-medium text-base text-[#29231F]">{selectedOutlet.name}</p>
-                    <p className="text-[#6F665C] leading-relaxed">
-                      {selectedOutlet.address?.street}, {selectedOutlet.address?.locality},{" "}
-                      {selectedOutlet.address?.city}
-                    </p>
-                    <div className="pt-2 flex items-center gap-2">
-                      {isOutOfStock ? (
-                        <Badge variant="warning" className="text-xs">
-                          Currently Out of Stock
-                        </Badge>
-                      ) : (
-                        <Badge variant="success" className="text-xs gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          In Stock ({stock} units available)
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
+                {isOutOfStock ? (
+                  <p className="text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md inline-block">
+                    Currently Out of Stock at Selected Counter
+                  </p>
                 ) : (
-                  <div className="text-xs text-[#6F665C] bg-[#FFF4B8]/40 p-3 rounded-xl border border-[#E8DCC8] leading-relaxed">
-                    Select your nearest branch to reserve items for immediate counter pickup.
-                  </div>
+                  <p className="text-xs font-medium text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md inline-block">
+                    In Stock • Available for Immediate Counter Pickup
+                  </p>
                 )}
               </div>
 
-              {/* Quantity Selector & Action CTAs */}
-              <div className="space-y-4 pt-1">
+              {/* Action Buttons */}
+              <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#29231F]">
-                    Quantity:
-                  </span>
-                  <div className="flex items-center border border-[#E8DCC8] rounded-full bg-[#FFFCF5] p-1">
+                  {/* Quantity Counter */}
+                  <div className="flex items-center rounded-xl border border-[#E8DCC8] bg-[#FFFCF5] p-1">
                     <button
-                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-[#29231F] hover:bg-[#FFF4B8] transition-colors cursor-pointer"
-                      disabled={isOutOfStock}
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      disabled={quantity <= 1 || isOutOfStock}
+                      className="w-10 h-10 rounded-lg flex items-center justify-center text-[#29231F] hover:bg-[#F5EBD8] disabled:opacity-30 cursor-pointer"
                     >
-                      <Minus className="w-3.5 h-3.5" />
+                      <Minus className="w-4 h-4" />
                     </button>
-                    <span className="font-semibold text-xs text-[#29231F] w-10 text-center">
+                    <span className="w-10 text-center font-serif font-medium text-sm text-[#29231F]">
                       {quantity}
                     </span>
                     <button
-                      onClick={() => setQuantity(quantity + 1)}
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-[#29231F] hover:bg-[#FFF4B8] transition-colors cursor-pointer"
-                      disabled={isOutOfStock}
+                      onClick={() => setQuantity((q) => q + 1)}
+                      disabled={isOutOfStock || quantity >= stock}
+                      className="w-10 h-10 rounded-lg flex items-center justify-center text-[#29231F] hover:bg-[#F5EBD8] disabled:opacity-30 cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Plus className="w-4 h-4" />
                     </button>
                   </div>
-                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  {/* Add to Bag Button */}
                   <Button
                     variant="primary"
                     size="lg"
-                    className="w-full font-medium gap-2 rounded-full py-3.5"
                     onClick={handleAddToCart}
                     disabled={isOutOfStock}
+                    className="grow h-12 rounded-xl text-sm font-semibold tracking-wider uppercase gap-2"
                   >
-                    <ShoppingBag className="w-4 h-4" />
-                    Add to Bag
-                  </Button>
-
-                  <Button
-                    variant="secondary"
-                    size="lg"
-                    className="w-full font-medium rounded-full py-3.5 bg-[#FFF4B8] hover:bg-[#ffe98a] text-[#29231F] border border-[#E8DCC8]"
-                    onClick={handleBuyNow}
-                    disabled={isOutOfStock}
-                  >
-                    Buy Now
+                    <ShoppingBasket className="w-4 h-4" />
+                    <span>Add to Bag</span>
                   </Button>
                 </div>
+
+                {/* Instant Reserve / Buy Now */}
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={handleBuyNow}
+                  disabled={isOutOfStock}
+                  className="w-full h-12 rounded-xl text-sm font-semibold tracking-wider uppercase border-[#990000] text-[#990000] hover:bg-[#990000] hover:text-white"
+                >
+                  Buy Now & Reserve Counter Pickup
+                </Button>
               </div>
 
-              {/* Trust Badges */}
-              <div className="grid grid-cols-2 gap-3 pt-4 border-t border-[#E8DCC8] text-xs text-[#6F665C]">
-                <div className="flex items-center gap-2 p-3 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8]">
+              {/* Guarantees */}
+              <div className="grid grid-cols-2 gap-3 pt-2 text-xs">
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-[#FFFCF5] border border-[#E8DCC8]">
                   <ShieldCheck className="w-4 h-4 text-[#990000] shrink-0" />
-                  <span className="font-medium text-[#29231F]">Lab-Tested Purity</span>
+                  <span className="text-[#29231F] font-medium">100% Raw & Lab Certified</span>
                 </div>
-                <div className="flex items-center gap-2 p-3 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8]">
-                  <Clock className="w-4 h-4 text-[#6F665C] shrink-0" />
-                  <span className="font-medium text-[#29231F]">Same-Day Pickup</span>
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-[#FFFCF5] border border-[#E8DCC8]">
+                  <Clock className="w-4 h-4 text-[#990000] shrink-0" />
+                  <span className="text-[#29231F] font-medium">Bottled Within 3 Hours</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Detailed Tabs: Description, Purity Specs, Storage Instructions */}
-          <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 sm:p-10 space-y-6 shadow-xs">
-            <div className="flex items-center gap-6 border-b border-[#E8DCC8] pb-3 text-sm font-serif">
+          {/* Product Tabs (Details / Purity / Storage) */}
+          <div className="border-t border-[#E8DCC8] pt-8">
+            <div className="flex items-center gap-4 border-b border-[#E8DCC8] pb-3 text-xs font-semibold uppercase tracking-wider">
               <button
                 onClick={() => setActiveTab("details")}
-                className={`pb-3 border-b-2 cursor-pointer transition-colors ${
+                className={`pb-2 border-b-2 transition-all cursor-pointer ${
                   activeTab === "details"
-                    ? "border-[#990000] text-[#990000] font-medium"
+                    ? "border-[#990000] text-[#990000]"
                     : "border-transparent text-[#6F665C] hover:text-[#29231F]"
                 }`}
               >
-                Product Details
+                Description
               </button>
               <button
                 onClick={() => setActiveTab("purity")}
-                className={`pb-3 border-b-2 cursor-pointer transition-colors ${
+                className={`pb-2 border-b-2 transition-all cursor-pointer ${
                   activeTab === "purity"
-                    ? "border-[#990000] text-[#990000] font-medium"
+                    ? "border-[#990000] text-[#990000]"
                     : "border-transparent text-[#6F665C] hover:text-[#29231F]"
                 }`}
               >
-                Purity & Heritage Standards
+                Purity Promise
               </button>
               <button
                 onClick={() => setActiveTab("storage")}
-                className={`pb-3 border-b-2 cursor-pointer transition-colors ${
+                className={`pb-2 border-b-2 transition-all cursor-pointer ${
                   activeTab === "storage"
-                    ? "border-[#990000] text-[#990000] font-medium"
+                    ? "border-[#990000] text-[#990000]"
                     : "border-transparent text-[#6F665C] hover:text-[#29231F]"
                 }`}
               >
-                Storage & Shelf Life
+                Storage & Handling
               </button>
             </div>
 
-            {activeTab === "details" && (
-              <div className="space-y-5 text-sm text-[#29231F] leading-relaxed max-w-3xl">
-                <p>{product.full_description || product.small_description}</p>
-                <div className="pt-4 grid grid-cols-2 sm:grid-cols-3 gap-6 border-t border-[#E8DCC8]">
-                  <div>
-                    <span className="text-[#6F665C] block text-xs uppercase tracking-wider">Origin</span>
-                    <span className="font-serif font-medium text-base text-[#29231F]">Local Dairy Farms, Bihar</span>
+            <div className="py-6 text-xs sm:text-sm text-[#29231F] leading-relaxed max-w-3xl">
+              {activeTab === "details" && (
+                <div className="space-y-4">
+                  <p>{product.full_description || product.small_description || "Pure artisanal dairy crafted in Bihar with zero preservatives or adulterants."}</p>
+                </div>
+              )}
+
+              {activeTab === "purity" && (
+                <div className="space-y-3">
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                    <p>Sourced exclusively from indigenous desi cow breeds grazing on natural Bihar farm pastures.</p>
                   </div>
-                  <div>
-                    <span className="text-[#6F665C] block text-xs uppercase tracking-wider">Unit Packaging</span>
-                    <span className="font-serif font-medium text-base text-[#29231F]">{product.unit || "Standard Unit"}</span>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                    <p>Zero oxytocin, zero synthetic hormone injections, and zero antibiotic residues.</p>
                   </div>
-                  <div>
-                    <span className="text-[#6F665C] block text-xs uppercase tracking-wider">Collection Method</span>
-                    <span className="font-serif font-medium text-base text-[#29231F]">Store Counter Pickup</span>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                    <p>Daily batch quality tested for natural fat content, SNF, and purity standards.</p>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {activeTab === "purity" && (
-              <div className="space-y-4 text-sm text-[#29231F] max-w-3xl leading-relaxed">
-                <p>
-                  At QuickPoint, we follow strict food hygiene and safety standards without
-                  using synthetic industrial additives:
-                </p>
-                <ul className="space-y-2 list-disc pl-5 text-[#6F665C]">
-                  <li>100% genuine milk without palm oil, starch, or urea contamination.</li>
-                  <li>Tested daily for natural fat percentage and specific gravity.</li>
-                  <li>Ethically handled animals fed with pesticide-free green fodder.</li>
-                  <li>Traditional slow-cooking and bilona churning preservation.</li>
-                </ul>
-              </div>
-            )}
-
-            {activeTab === "storage" && (
-              <div className="space-y-4 text-sm text-[#29231F] max-w-3xl leading-relaxed">
-                <p>To retain maximum freshness and natural taste:</p>
-                <ul className="space-y-2 list-disc pl-5 text-[#6F665C]">
-                  <li><strong className="text-[#29231F]">Milk & Paneer:</strong> Keep refrigerated below 4°C. Consume within 48 hours of pickup.</li>
-                  <li><strong className="text-[#29231F]">Bilona Desi Ghee:</strong> Store in a cool, dry place. Do not use a wet spoon. Shelf life 12 months.</li>
-                  <li><strong className="text-[#29231F]">Dahi (Curd):</strong> Keep refrigerated to prevent over-souring.</li>
-                </ul>
-              </div>
-            )}
+              {activeTab === "storage" && (
+                <div className="space-y-3">
+                  <p>Keep refrigerated at 4°C or below immediately upon counter collection.</p>
+                  <p>Consume fresh raw milk within 48 hours. For longer shelf life, boil gently on low flame.</p>
+                  <p>Desi Bilona Ghee should be stored in a cool, dry place away from direct sunlight in an airtight glass jar; do not refrigerate.</p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </main>
@@ -566,7 +473,7 @@ function ProductDetailsContent({
   );
 }
 
-export default function ProductDetailsPage({
+export default function ProductDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -575,7 +482,7 @@ export default function ProductDetailsPage({
     <React.Suspense
       fallback={
         <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-sm text-[#6F665C]">
-          Loading product...
+          Loading Product...
         </div>
       }
     >

@@ -161,7 +161,7 @@ export default function LoginModal({
             </svg>
           </div>
 
-          <span className="text-[10px] uppercase font-semibold tracking-[0.25em] text-[#6F665C] block">
+          <span className="text-[12px] uppercase font-semibold tracking-[0.25em] text-[#6F665C] block">
             QUICKPOINT 
           </span>
 
@@ -301,7 +301,7 @@ export default function LoginModal({
             </form>
           )}
 
-          <div className="pt-3 border-t border-[#E8DCC8] text-[11px] text-[#6F665C] text-center flex items-center justify-center gap-1.5">
+          <div className="pt-3 border-t border-[#E8DCC8] text-[13px] text-[#6F665C] text-center flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-[#990000]" />
             <span>Encrypted passwordless mobile authentication</span>
           </div>

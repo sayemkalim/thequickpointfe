@@ -18,35 +18,35 @@ const CATEGORIES = [
     slug: "milk",
     name: "Pure Fresh Milk",
     subtitle: "Raw & Whole Cow Milk",
-    image: "/images/milk.jpg",
+    image: "/images/milk.webp",
     badge: "Daily Fresh",
   },
   {
     slug: "ghee",
     name: "A2 Bilona Desi Ghee",
     subtitle: "Wooden Bilona Churned",
-    image: "/images/ghee.jpg",
+    image: "/images/ghee.webp",
     badge: "Aromatic Granular",
   },
   {
     slug: "curd",
     name: "Clay-Set Curd",
     subtitle: "Terracotta Matka Dahi",
-    image: "/images/curd.jpg",
+    image: "/images/curd.webp",
     badge: "Live Culture",
   },
   {
     slug: "paneer",
     name: "Fresh Malai Paneer",
     subtitle: "Soft Hand-Pressed Chenna",
-    image: "/images/paneer.jpg",
+    image: "/images/paneer.webp",
     badge: "Zero Starch",
   },
   {
     slug: "sweets",
     name: "Dairy Delicacies",
     subtitle: "Pure Desi Ghee Mithai",
-    image: "/images/sweets.jpg",
+    image: "/images/sweets.webp",
     badge: "Artisanal",
   },
 ];
@@ -72,13 +72,13 @@ export default function CategoryGrid() {
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-12">
-          <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
+          <span className="text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
             Artisanal Selection
           </span>
           <h2 className="font-serif font-normal text-2xl sm:text-4xl text-[#29231F] tracking-tight">
             Explore Handcrafted Categories
           </h2>
-          <p className="text-[11px] sm:text-sm text-[#6F665C] mt-1.5 leading-relaxed max-w-lg mx-auto">
+          <p className="text-[13px] sm:text-sm text-[#6F665C] mt-1.5 leading-relaxed max-w-lg mx-auto">
             Prepared exclusively from indigenous desi cow milk using age-old slow churn methods.
           </p>
         </div>
@@ -108,10 +108,11 @@ export default function CategoryGrid() {
                       src={cat.image}
                       alt={cat.name}
                       fill
+                      unoptimized
                       sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 20vw"
                       className="object-cover object-center group-hover:scale-106 transition-transform duration-500"
                     />
-                    <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-[#FFFCF5]/90 backdrop-blur-2xs text-[#29231F] text-[8px] sm:text-[9px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full border border-[#E8DCC8] shadow-2xs">
+                    <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-[#FFFCF5]/90 backdrop-blur-2xs text-[#29231F] text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full border border-[#E8DCC8] shadow-2xs">
                       {cat.badge}
                     </div>
                   </div>
@@ -124,7 +125,7 @@ export default function CategoryGrid() {
                       </h3>
                       <ArrowUpRight className="w-3.5 h-3.5 text-[#6F665C] group-hover:text-[#990000] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
                     </div>
-                    <p className="text-[10px] sm:text-[11px] text-[#6F665C] line-clamp-1">
+                    <p className="text-[12px] sm:text-[13px] text-[#6F665C] line-clamp-1">
                       {cat.subtitle}
                     </p>
                   </div>
@@ -142,17 +143,17 @@ export default function CategoryGrid() {
                   <ShoppingBag className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[8px] sm:text-[9px] uppercase font-bold tracking-widest text-[#990000] block">
+                  <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-widest text-[#990000] block">
                     Catalog
                   </span>
                   <h3 className="font-serif font-medium text-xs sm:text-sm text-[#29231F]">
                     All Products
                   </h3>
-                  <p className="text-[10px] text-[#6F665C] line-clamp-1">
+                  <p className="text-[12px] text-[#6F665C] line-clamp-1">
                     Explore full range
                   </p>
                 </div>
-                <div className="pt-1 flex items-center gap-1 text-[10px] font-semibold text-[#990000]">
+                <div className="pt-1 flex items-center gap-1 text-[12px] font-semibold text-[#990000]">
                   <span>View All</span>
                   <ArrowRight className="w-3 h-3" />
                 </div>

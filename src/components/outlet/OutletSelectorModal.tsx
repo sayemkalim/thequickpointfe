@@ -262,11 +262,11 @@ export default function OutletSelectorModal({
                         <h4 className="font-serif font-bold text-sm sm:text-base text-[#29231F]">
                           {outlet.name}
                         </h4>
-                        <Badge variant="outline" className="text-[9px] font-mono">
+                        <Badge variant="outline" className="text-[11px] font-mono">
                           {outlet.code}
                         </Badge>
                         {isSelected && (
-                          <Badge variant="primary" className="text-[9px] gap-1">
+                          <Badge variant="primary" className="text-[11px] gap-1">
                             <CheckCircle2 className="w-3 h-3 text-[#FFF4B8]" /> Selected
                           </Badge>
                         )}
@@ -281,7 +281,7 @@ export default function OutletSelectorModal({
                     <div className="text-right shrink-0">
                       <Badge
                         variant={outlet.status === "active" ? "success" : "warning"}
-                        className="text-[9px]"
+                        className="text-[11px]"
                       >
                         {outlet.status === "active" ? "Open for Pickup" : "Closed"}
                       </Badge>

@@ -12,7 +12,7 @@ export default function TermsPage() {
       <main className="grow py-12 sm:py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="space-y-2">
-            <span className="text-[11px] font-semibold text-[#990000] uppercase tracking-widest block">
+            <span className="text-[13px] font-semibold text-[#990000] uppercase tracking-widest block">
               Legal & Compliance
             </span>
             <h1 className="font-serif font-medium text-3xl sm:text-5xl text-[#29231F] tracking-tight leading-tight">

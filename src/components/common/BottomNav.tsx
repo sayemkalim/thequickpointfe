@@ -70,7 +70,7 @@ function BottomNavContent() {
               </div>
 
               <span
-                className={`text-[10px] tracking-wide transition-all mt-0.5 leading-none ${
+                className={`text-[12px] tracking-wide transition-all mt-0.5 leading-none ${
                   isActive
                     ? "font-bold text-[#990000]"
                     : "font-medium text-[#6F665C]"
@@ -109,7 +109,7 @@ function BottomNavFallback() {
               <div className="flex items-center justify-center w-10 h-7 rounded-full bg-transparent">
                 <Icon className="w-4.5 h-4.5 stroke-[1.8]" />
               </div>
-              <span className="text-[10px] tracking-wide mt-0.5 leading-none font-medium text-[#6F665C]">
+              <span className="text-[12px] tracking-wide mt-0.5 leading-none font-medium text-[#6F665C]">
                 {item.label}
               </span>
             </Link>

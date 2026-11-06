@@ -30,7 +30,7 @@ export default function HowItWorks() {
     <section className="py-16 sm:py-24 bg-[#FFF4B8]/20 border-t border-[#E8DCC8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-18">
-          <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
+          <span className="text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
             Effortless Collection
           </span>
           <h2 className="font-serif font-normal text-3xl sm:text-4xl text-[#29231F] tracking-tight">

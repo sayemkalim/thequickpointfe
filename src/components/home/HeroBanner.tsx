@@ -1,113 +1,251 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Button } from "@/ui/button";
-import { ArrowRight, MapPin, ShieldCheck, CheckCircle } from "lucide-react";
+import { useBanners } from "@/hooks/useDairyData";
+import { Banner } from "@/types";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from "@/components/ui/carousel";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface HeroBannerProps {
-  onOpenOutletModal: () => void;
+  onOpenOutletModal?: () => void;
+}
+
+interface NormalizedBanner extends Banner {
+  _raw_url?: string;
+}
+
+function BannerSlide({ banner, index = 0 }: { banner: NormalizedBanner; index?: number }) {
+  const primarySrc = banner.banner_url || banner.banner_image || "";
+  const [imgSrc, setImgSrc] = useState<string>(primarySrc);
+  const [errorCount, setErrorCount] = useState(0);
+
+  useEffect(() => {
+    const src = banner.banner_url || banner.banner_image || "";
+    setImgSrc(src);
+    setErrorCount(0);
+  }, [banner.banner_url, banner.banner_image]);
+
+  const handleError = () => {
+    if (errorCount === 0 && banner._raw_url && banner._raw_url !== imgSrc) {
+      setImgSrc(banner._raw_url);
+      setErrorCount(1);
+    }
+  };
+
+  if (!imgSrc) return null;
+
+  return (
+    <Link
+      href={banner.link || "/shop"}
+      className="group block relative w-full aspect-[1600/918] md:aspect-auto md:h-[90vh] rounded-xl sm:rounded-2xl md:rounded-none overflow-hidden border border-[#E8DCC8] md:border-0 shadow-xs bg-[#FFFCF5]"
+    >
+      <Image
+        src={imgSrc}
+        alt={banner.title || `QuickPoint Banner ${index + 1}`}
+        fill
+        priority={index === 0}
+        unoptimized
+        sizes="(max-width: 768px) 100vw, 100vw"
+        className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.005]"
+        onError={handleError}
+      />
+    </Link>
+  );
 }
 
 export default function HeroBanner({ onOpenOutletModal }: HeroBannerProps) {
-  return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF4B8]/30 via-[#F5EBD8] to-[#F5EBD8] pt-8 pb-12 sm:py-24 border-b border-[#E8DCC8]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-          {/* Left Column: Editorial Headline & Actions */}
-          <div className="lg:col-span-7 space-y-4 sm:space-y-6 text-center lg:text-left">
-            {/* Tagline Badge */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#FFFCF5] border border-[#E8DCC8] shadow-2xs text-xs text-[#29231F]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#990000]" />
-              <span className="font-semibold uppercase tracking-[0.2em] sm:tracking-[0.22em] text-[9px] sm:text-[10px] text-[#6F665C]">
-                Artisanal Bihar Dairy • 100% Raw & Pure
-              </span>
-            </div>
+  const { data: apiData, isLoading } = useBanners();
+  const [api, setApi] = useState<CarouselApi>();
+  const [current, setCurrent] = useState(0);
+  const [count, setCount] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
-            {/* Main Luxury Headline */}
-            <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl text-[#29231F] tracking-tight leading-[1.14]">
-              Farm-Fresh Dairy,{" "}
-              <span className="italic font-serif text-[#990000]">Handcrafted</span>{" "}
-              for the Daily Table.
-            </h1>
+  // Resolve active banners from API (supporting banner_url, banner_image & webp conversion)
+  const banners: NormalizedBanner[] = useMemo(() => {
+    if (apiData) {
+      const bannerList = Array.isArray(apiData)
+        ? apiData
+        : Array.isArray((apiData as { data?: Banner[] }).data)
+        ? (apiData as { data: Banner[] }).data
+        : null;
 
-            {/* Subheading */}
-            <p className="text-xs sm:text-base text-[#6F665C] max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
-              Experience the authentic richness of traditional A2 wooden-churned Bilona ghee,
-              creamy whole cow milk, probiotic dahi, and soft malai paneer. Reserve online,
-              collect fresh from your local counter in Bihar.
-            </p>
+      if (bannerList && bannerList.length > 0) {
+        return bannerList
+          .filter((b: Banner) => b.is_active !== false)
+          .map((b: Banner, idx: number) => {
+            const rawImg =
+              b.banner_url ||
+              b.banner_image ||
+              (b as unknown as { image?: string }).image ||
+              (b as unknown as { imageUrl?: string }).imageUrl ||
+              (b as unknown as { bannerImage?: string }).bannerImage ||
+              (b as unknown as { url?: string }).url ||
+              "";
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-3.5 pt-1 sm:pt-2">
-              <Link href="/shop" className="w-full sm:w-auto">
-                <Button variant="primary" size="default" className="w-full sm:w-auto font-semibold gap-2 rounded-full px-6 py-3 shadow-sm text-xs tracking-wider h-11">
-                  <span>Shop Collection</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Button>
-              </Link>
-              <Button
-                variant="outline"
-                size="default"
-                onClick={onOpenOutletModal}
-                className="w-full sm:w-auto font-semibold gap-2 rounded-full px-6 py-3 border-[#E8DCC8] bg-[#FFFCF5] hover:border-[#990000] hover:text-[#990000] text-[#29231F] text-xs tracking-wider shadow-2xs h-11"
-              >
-                <MapPin className="w-3.5 h-3.5 text-[#990000]" />
-                <span>Select Bihar Outlet</span>
-              </Button>
-            </div>
+            let webpImg = rawImg;
+            // Cloudinary URL: Convert to .webp format dynamically
+            if (typeof webpImg === "string" && webpImg.includes("res.cloudinary.com")) {
+              if (webpImg.match(/\.(jpg|jpeg|png)$/i)) {
+                webpImg = webpImg.replace(/\.(jpg|jpeg|png)$/i, ".webp");
+              }
+            } else if (
+              typeof webpImg === "string" &&
+              webpImg.startsWith("/images/") &&
+              webpImg.endsWith(".jpg")
+            ) {
+              webpImg = webpImg.replace(".jpg", ".webp");
+            }
 
-            {/* Purity Guarantee Bullets */}
-            <div className="pt-4 sm:pt-6 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 border-t border-[#E8DCC8] text-[11px] sm:text-xs font-medium text-[#29231F]">
-              <div className="flex items-center gap-1.5 shrink-0">
-                <CheckCircle className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                <span>Zero Preservatives</span>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <CheckCircle className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                <span>Batch Lab Tested</span>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <CheckCircle className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                <span>Chilled Pickup</span>
-              </div>
-            </div>
-          </div>
+            // Compute target navigation link (product or shop)
+            const targetLink =
+              b.link ||
+              (b.product ? `/shop/${b.product}` : null) ||
+              (b.products && b.products.length > 0 ? `/shop/${b.products[0]}` : null) ||
+              "/shop";
 
-          {/* Right Column: Refined Editorial Frame */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative mx-auto max-w-md lg:max-w-none">
-              {/* Outer porcelain frame */}
-              <div className="relative rounded-3xl overflow-hidden border-2 border-[#E8DCC8] bg-[#FFFCF5] p-2.5 shadow-xl aspect-4/3 sm:aspect-5/4">
-                <div className="relative w-full h-full rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/hero-dairy.jpg"
-                    alt="QuickPoint Pure Dairy Products"
-                    fill
-                    priority
-                    className="object-cover object-center"
-                  />
-                </div>
+            return {
+              ...b,
+              banner_url: webpImg,
+              banner_image: webpImg,
+              _raw_url: rawImg,
+              link: targetLink,
+            };
+          })
+          .filter((b) => Boolean(b.banner_url));
+      }
+    }
+    return [];
+  }, [apiData]);
 
-                {/* Floating Luxury Seal */}
-                <div className="absolute bottom-5 left-5 right-5 sm:left-auto sm:right-5 bg-[#FFFCF5]/95 backdrop-blur-md border border-[#E8DCC8] p-3.5 rounded-2xl shadow-md flex items-center gap-3.5">
-                  <div className="p-2.5 rounded-xl bg-[#FFF4B8] text-[#990000] border border-[#E8DCC8]">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="font-serif font-medium text-xs text-[#29231F]">
-                      Chilled Counter Pickup
-                    </p>
-                    <p className="text-[11px] text-[#6F665C]">
-                      Patna, Gaya, Muzaffarpur & Darbhanga
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+  // Sync carousel slide position & count (only needed if count > 1)
+  useEffect(() => {
+    if (!api) return;
+
+    setCount(api.scrollSnapList().length);
+    setCurrent(api.selectedScrollSnap());
+
+    api.on("select", () => {
+      setCurrent(api.selectedScrollSnap());
+    });
+  }, [api]);
+
+  // Autoplay slider every 4.5 seconds with pause on hover
+  useEffect(() => {
+    if (!api || isPaused || count <= 1 || banners.length <= 1) return;
+
+    const timer = setInterval(() => {
+      api.scrollNext();
+    }, 4500);
+
+    return () => clearInterval(timer);
+  }, [api, isPaused, count, banners.length]);
+
+  // Loading skeleton state
+  if (isLoading) {
+    return (
+      <section className="relative w-full pt-2 pb-3 sm:pt-3 sm:pb-4 md:py-0 overflow-hidden">
+        <div className="w-full px-3 sm:px-6 md:px-0">
+          <Skeleton className="w-full aspect-[1600/918] md:aspect-auto md:h-[90vh] rounded-xl sm:rounded-2xl md:rounded-none bg-[#E8DCC8]/50" />
         </div>
+      </section>
+    );
+  }
+
+  // If no banners from API, don't render empty dummy block
+  if (banners.length === 0) {
+    return null;
+  }
+
+  // Single banner: no carousel, direct full-width render
+  if (banners.length === 1) {
+    return (
+      <section className="relative w-full pt-2 pb-3 sm:pt-3 sm:pb-4 md:py-0 overflow-hidden">
+        <div className="w-full px-3 sm:px-6 md:px-0">
+          <BannerSlide banner={banners[0]} index={0} />
+        </div>
+      </section>
+    );
+  }
+
+  // Multiple banners: render carousel
+  return (
+    <section
+      className="relative w-full pt-2 pb-3 sm:pt-3 sm:pb-4 md:py-0 overflow-hidden"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      <div className="w-full px-3 sm:px-6 md:px-0">
+        <Carousel
+          setApi={setApi}
+          opts={{
+            loop: true,
+            align: "start",
+          }}
+          className="w-full relative group"
+        >
+          <CarouselContent className="-ml-0">
+            {banners.map((banner, index) => (
+              <CarouselItem
+                key={banner._id || index}
+                className="basis-full min-w-0 shrink-0 grow-0 pl-0 w-full"
+              >
+                <BannerSlide banner={banner} index={index} />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+
+          {/* Previous / Next Arrow Controls */}
+          {count > 1 && (
+            <>
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  api?.scrollPrev();
+                }}
+                className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-[#E8DCC8]/80 bg-[#FFFCF5]/90 hover:bg-[#990000] hover:text-white hover:border-[#990000] text-[#29231F] flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 shadow-md cursor-pointer"
+                aria-label="Previous banner"
+              >
+                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  api?.scrollNext();
+                }}
+                className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-[#E8DCC8]/80 bg-[#FFFCF5]/90 hover:bg-[#990000] hover:text-white hover:border-[#990000] text-[#29231F] flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 shadow-md cursor-pointer"
+                aria-label="Next banner"
+              >
+                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+            </>
+          )}
+
+          {/* Carousel Slide Indicators / Dots */}
+          {count > 1 && (
+            <div className="absolute bottom-3 md:bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center gap-1.5 sm:gap-2">
+              {Array.from({ length: count }).map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => api?.scrollTo(idx)}
+                  className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 cursor-pointer shadow-xs ${
+                    current === idx
+                      ? "w-6 sm:w-8 bg-[#990000]"
+                      : "w-1.5 sm:w-2 bg-[#29231F]/30 hover:bg-[#29231F]/60"
+                  }`}
+                  aria-label={`Go to slide ${idx + 1}`}
+                />
+              ))}
+            </div>
+          )}
+        </Carousel>
       </div>
     </section>
   );

@@ -83,27 +83,27 @@ function ProductDetailsContent({
         <main className="grow py-8 sm:py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="flex items-center justify-between">
-              <Skeleton className="h-9 w-40 rounded-full bg-[#E8DCC8]/40" />
-              <Skeleton className="h-9 w-24 rounded-full bg-[#E8DCC8]/40" />
+              <Skeleton className="h-9 w-40 rounded-full" />
+              <Skeleton className="h-9 w-24 rounded-full" />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
               <div className="lg:col-span-7 space-y-4">
-                <Skeleton className="w-full aspect-square sm:aspect-4/3 rounded-3xl bg-[#E8DCC8]/40" />
+                <Skeleton className="w-full aspect-square sm:aspect-4/3 rounded-3xl" />
                 <div className="flex gap-3">
-                  <Skeleton className="w-20 h-20 rounded-2xl bg-[#E8DCC8]/30" />
-                  <Skeleton className="w-20 h-20 rounded-2xl bg-[#E8DCC8]/30" />
-                  <Skeleton className="w-20 h-20 rounded-2xl bg-[#E8DCC8]/30" />
+                  <Skeleton className="w-20 h-20 rounded-2xl" />
+                  <Skeleton className="w-20 h-20 rounded-2xl" />
+                  <Skeleton className="w-20 h-20 rounded-2xl" />
                 </div>
               </div>
 
               <div className="lg:col-span-5 space-y-5">
-                <Skeleton className="h-4 w-32 rounded bg-[#E8DCC8]/40" />
-                <Skeleton className="h-10 w-3/4 rounded bg-[#E8DCC8]/40" />
-                <Skeleton className="h-5 w-48 rounded bg-[#E8DCC8]/30" />
-                <Skeleton className="h-12 w-40 rounded bg-[#E8DCC8]/40" />
-                <Skeleton className="h-20 w-full rounded-2xl bg-[#E8DCC8]/30" />
-                <Skeleton className="h-14 w-full rounded-2xl bg-[#E8DCC8]/40" />
+                <Skeleton className="h-4 w-32 rounded" />
+                <Skeleton className="h-10 w-3/4 rounded" />
+                <Skeleton className="h-5 w-48 rounded" />
+                <Skeleton className="h-12 w-40 rounded" />
+                <Skeleton className="h-20 w-full rounded-2xl" />
+                <Skeleton className="h-14 w-full rounded-2xl" />
               </div>
             </div>
           </div>

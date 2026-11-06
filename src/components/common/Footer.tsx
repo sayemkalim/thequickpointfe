@@ -26,35 +26,19 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-16">
           {/* Column 1: Brand Emblem & Mission (3 cols) */}
           <div className="lg:col-span-3 space-y-4">
-            <Link href="/" className="inline-block group">
-              <div className="flex flex-col items-start gap-2">
-                {/* Artisanal Seal Emblem */}
-                <div className="w-16 h-16 rounded-full border border-[#C5A88B] bg-[#FAF5ED] p-1 flex items-center justify-center shadow-xs">
-                  <svg
-                    viewBox="0 0 100 100"
-                    className="w-12 h-12 text-[#29231F]"
-                    fill="currentColor"
-                  >
-                    {/* Stylized traditional botanical tree / dairy seal */}
-                    <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 2" />
-                    <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" strokeWidth="1" />
-                    <path d="M50 20 C42 30 35 42 42 56 C45 62 50 66 50 78 C50 66 55 62 58 56 C65 42 58 30 50 20 Z" fill="#990000" opacity="0.9" />
-                    <circle cx="50" cy="36" r="3" fill="#FFF4B8" />
-                    <path d="M38 45 C32 48 30 55 35 60 C38 60 41 57 40 52 Z" fill="#29231F" />
-                    <path d="M62 45 C68 48 70 55 65 60 C62 60 59 57 60 52 Z" fill="#29231F" />
-                    <path d="M43 65 C38 70 40 76 45 77 C48 75 48 70 45 66 Z" fill="#29231F" />
-                    <path d="M57 65 C62 70 60 76 55 77 C52 75 52 70 55 66 Z" fill="#29231F" />
-                  </svg>
-                </div>
-
-                <div className="pt-1">
-                  <span className="font-serif font-bold text-2xl tracking-[0.16em] text-[#29231F] block leading-none">
-                    QUICKPOINT
-                  </span>
-                  <span className="text-[12px] uppercase font-semibold tracking-[0.25em] text-[#6F665C] block mt-1">
-                    NATURE&apos;S PURITY
-                  </span>
-                </div>
+            <Link
+              href="/"
+              className="inline-block group transition-opacity hover:opacity-95"
+              aria-label="The Quick Point Home"
+            >
+              <div className="relative h-9.5 sm:h-12 w-auto aspect-[1024/177] shrink-0">
+                <Image
+                  src="/images/logo.png"
+                  alt="The Quick Point - Lead Easy Life"
+                  fill
+                  sizes="(max-width: 640px) 220px, 280px"
+                  className="object-contain object-left"
+                />
               </div>
             </Link>
 

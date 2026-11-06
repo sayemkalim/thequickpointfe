@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import {
   ShoppingBag,
@@ -95,29 +96,22 @@ function HeaderContent() {
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-6">
             
-            {/* 1. Left Side: Brand Logo & Name */}
+            {/* 1. Left Side: Official Brand Logo */}
             <div className="flex items-center justify-start shrink-0">
-              <Link href="/" className="flex items-center gap-2 sm:gap-3 group shrink-0">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-[#C5A88B] bg-[#FAF5ED] p-1 flex items-center justify-center shadow-2xs group-hover:border-[#990000] transition-colors shrink-0">
-                  <svg
-                    viewBox="0 0 100 100"
-                    className="w-5.5 h-5.5 sm:w-7 sm:h-7 text-[#29231F]"
-                    fill="currentColor"
-                  >
-                    <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 2" />
-                    <path d="M50 20 C42 30 35 42 42 56 C45 62 50 66 50 78 C50 66 55 62 58 56 C65 42 58 30 50 20 Z" fill="#990000" opacity="0.95" />
-                    <circle cx="50" cy="36" r="3" fill="#FFF4B8" />
-                    <path d="M38 45 C32 48 30 55 35 60 C38 60 41 57 40 52 Z" fill="#29231F" />
-                    <path d="M62 45 C68 48 70 55 65 60 C62 60 59 57 60 52 Z" fill="#29231F" />
-                  </svg>
-                </div>
-                <div className="flex flex-col text-left">
-                  <span className="font-serif font-bold text-lg sm:text-2xl tracking-[0.06em] sm:tracking-[0.08em] text-[#29231F] group-hover:text-[#990000] leading-none transition-colors">
-                    QUICKPOINT
-                  </span>
-                  <span className="text-[9.5px] sm:text-[11px] uppercase tracking-[0.18em] sm:tracking-[0.25em] text-[#6F665C] mt-0.5 sm:mt-1 font-semibold">
-                    Artisanal Dairy • Bihar
-                  </span>
+              <Link
+                href="/"
+                className="flex items-center group shrink-0 transition-opacity hover:opacity-95"
+                aria-label="The Quick Point Home"
+              >
+                <div className="relative h-8 sm:h-9.5 md:h-11 lg:h-11.5 w-auto aspect-[1024/177] shrink-0">
+                  <Image
+                    src="/images/logo.png"
+                    alt="The Quick Point - Lead Easy Life"
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 190px, (max-width: 1024px) 240px, 280px"
+                    className="object-contain object-left"
+                  />
                 </div>
               </Link>
             </div>

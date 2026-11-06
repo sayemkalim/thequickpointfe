@@ -46,7 +46,7 @@ export default function FeaturedProducts({
     });
   }, [api]);
 
-  if (!isLoading && products.length === 0) {
+  if (data && products.length === 0 && !isLoading) {
     return null;
   }
 
@@ -64,19 +64,19 @@ export default function FeaturedProducts({
         </div>
 
         {/* Loading Skeletons */}
-        {isLoading ? (
+        {isLoading || !data ? (
           <div className="flex gap-3 sm:gap-4 overflow-hidden">
             {[1, 2, 3, 4, 5].map((n) => (
               <div
                 key={n}
                 className="basis-[48%] min-w-[155px] sm:basis-[36%] md:basis-1/3 lg:basis-1/4 xl:basis-1/5 shrink-0 rounded-xl bg-[#FFFCF5] border border-[#E8DCC8] p-3 sm:p-3.5 space-y-3"
               >
-                <Skeleton className="w-full aspect-square rounded-lg bg-[#E8DCC8]/40" />
-                <Skeleton className="h-4 w-3/4 rounded bg-[#E8DCC8]/40" />
-                <Skeleton className="h-3 w-1/2 rounded bg-[#E8DCC8]/30" />
+                <Skeleton className="w-full aspect-square rounded-lg" />
+                <Skeleton className="h-4 w-3/4 rounded" />
+                <Skeleton className="h-3 w-1/2 rounded" />
                 <div className="flex justify-between items-center pt-2">
-                  <Skeleton className="h-5 w-14 rounded bg-[#E8DCC8]/40" />
-                  <Skeleton className="h-7 w-20 rounded-md bg-[#E8DCC8]/40" />
+                  <Skeleton className="h-5 w-14 rounded" />
+                  <Skeleton className="h-7 w-20 rounded-md" />
                 </div>
               </div>
             ))}

@@ -153,7 +153,7 @@ export default function HeroBanner({ onOpenOutletModal }: HeroBannerProps) {
     return (
       <section className="relative w-full pt-2 pb-3 sm:pt-3 sm:pb-4 md:py-0 overflow-hidden">
         <div className="w-full px-3 sm:px-6 md:px-0">
-          <Skeleton className="w-full aspect-[1600/918] md:aspect-auto md:h-[90vh] rounded-xl sm:rounded-2xl md:rounded-none bg-[#C2AC85] border border-[#BFA880]/50 md:border-0" />
+          <Skeleton className="w-full aspect-[1600/918] md:aspect-auto md:h-[90vh] rounded-xl sm:rounded-2xl md:rounded-none bg-[#DBC8AB] border border-[#D0BA98]/60 md:border-0" />
         </div>
       </section>
     );

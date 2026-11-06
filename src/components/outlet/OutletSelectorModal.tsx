@@ -19,6 +19,7 @@ import { Outlet } from "@/types";
 import {
   MapPin,
   Navigation,
+  Loader2,
   Search,
   CheckCircle2,
   Clock,
@@ -205,8 +206,12 @@ export default function OutletSelectorModal({
               onClick={handleUseLocation}
               disabled={isLocating}
             >
-              <Navigation className={`w-3.5 h-3.5 text-[#990000] ${isLocating ? "animate-spin" : ""}`} />
-              {isLocating ? "Detecting location..." : "Use My Current Location"}
+              {isLocating ? (
+                <Loader2 className="w-4 h-4 text-[#990000] animate-spin shrink-0" />
+              ) : (
+                <Navigation className="w-3.5 h-3.5 text-[#990000] shrink-0" />
+              )}
+              <span>Use My Current Location</span>
             </Button>
           </div>
         )}
@@ -250,11 +255,12 @@ export default function OutletSelectorModal({
                 <div
                   key={outlet._id}
                   onClick={() => !isQrLocked && confirmSelectOutlet(outlet)}
-                  className={`p-4 rounded-2xl border transition-all text-left flex flex-col justify-between gap-3 ${
+                  className={`p-4 rounded-2xl border-2 transition-all text-left flex flex-col justify-between gap-3 ${
                     isSelected
-                      ? "border-[#990000] bg-[#FFF4B8]/40 ring-1 ring-[#990000]"
-                      : "border-[#E8DCC8] bg-[#FFFCF5] hover:border-[#990000]/60 hover:bg-white"
+                      ? "!border-[#990000] bg-[#FFF4B8]/40 shadow-xs"
+                      : "border-transparent bg-[#FAF5ED] hover:bg-[#FAF5ED]/80 hover:border-[#E8DCC8]"
                   } ${isQrLocked ? "opacity-75 cursor-not-allowed" : "cursor-pointer"}`}
+                  style={isSelected ? { borderColor: "#990000" } : undefined}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -262,14 +268,6 @@ export default function OutletSelectorModal({
                         <h4 className="font-serif font-bold text-sm sm:text-base text-[#29231F]">
                           {outlet.name}
                         </h4>
-                        <Badge variant="outline" className="text-[11px] font-mono">
-                          {outlet.code}
-                        </Badge>
-                        {isSelected && (
-                          <Badge variant="primary" className="text-[11px] gap-1">
-                            <CheckCircle2 className="w-3 h-3 text-[#FFF4B8]" /> Selected
-                          </Badge>
-                        )}
                       </div>
                       <p className="text-xs text-[#6F665C] mt-1 line-clamp-1">
                         {outlet.address?.street ? `${outlet.address.street}, ` : ""}

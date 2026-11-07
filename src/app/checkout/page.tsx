@@ -17,6 +17,7 @@ import {
   DeliveryCheckoutRequest,
 } from "@/lib/api/endpoints";
 import { formatPrice } from "@/lib/utils";
+import { lookupPincode, fetchLocationByPincode } from "@/lib/pincode";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import { Badge } from "@/ui/badge";
@@ -121,6 +122,26 @@ export default function CheckoutPage() {
   const [state, setState] = useState("");
   const [pincode, setPincode] = useState("");
   const [landmark, setLandmark] = useState("");
+
+  const handlePincodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const cleanPin = e.target.value.replace(/\D/g, "").slice(0, 6);
+    setPincode(cleanPin);
+
+    if (cleanPin.length === 6) {
+      const loc = lookupPincode(cleanPin);
+      if (loc) {
+        if (loc.city) setCity(loc.city);
+        if (loc.state) setState(loc.state);
+      } else {
+        fetchLocationByPincode(cleanPin).then((res) => {
+          if (res) {
+            if (res.city) setCity(res.city);
+            if (res.state) setState(res.state);
+          }
+        });
+      }
+    }
+  };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
@@ -689,6 +710,21 @@ export default function CheckoutPage() {
 
                       <div className="space-y-1.5">
                         <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
+                          Pincode <span className="text-[#8b1e1e]">*</span>
+                        </label>
+                        <Input
+                          type="text"
+                          required
+                          maxLength={6}
+                          value={pincode}
+                          onChange={handlePincodeChange}
+                          placeholder="Enter 6-digit postal pincode"
+                          className="h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
                           City <span className="text-[#8b1e1e]">*</span>
                         </label>
                         <Input
@@ -696,7 +732,7 @@ export default function CheckoutPage() {
                           required
                           value={city}
                           onChange={(e) => setCity(e.target.value)}
-                          placeholder="Enter city"
+                          placeholder="City / District"
                           className="h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
                         />
                       </div>
@@ -710,22 +746,7 @@ export default function CheckoutPage() {
                           required
                           value={state}
                           onChange={(e) => setState(e.target.value)}
-                          placeholder="Enter state (e.g. Bihar, Delhi, Maharashtra)"
-                          className="h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
-                        />
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
-                          Pincode <span className="text-[#8b1e1e]">*</span>
-                        </label>
-                        <Input
-                          type="text"
-                          required
-                          maxLength={6}
-                          value={pincode}
-                          onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                          placeholder="Enter 6-digit postal pincode"
+                          placeholder="State"
                           className="h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
                         />
                       </div>

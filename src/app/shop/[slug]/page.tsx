@@ -11,6 +11,7 @@ import { useProduct } from "@/hooks/useDairyData";
 import { useCartStore } from "@/store/useCartStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { formatPrice } from "@/lib/utils";
+import { lookupPincode, fetchLocationByPincode, PincodeLocation } from "@/lib/pincode";
 import { Button } from "@/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Product, ProductVariant } from "@/types";
@@ -65,6 +66,7 @@ function ProductDetailsContent({
   const [pincodeInput, setPincodeInput] = useState("");
   const [isPincodeChecked, setIsPincodeChecked] = useState(false);
   const [pincodeError, setPincodeError] = useState<string | null>(null);
+  const [pincodeLocation, setPincodeLocation] = useState<PincodeLocation | null>(null);
 
   useEffect(() => {
     if (initialVariantParam) {
@@ -264,15 +266,32 @@ function ProductDetailsContent({
     !product.name?.toLowerCase().includes("sattu")
   );
 
-  const handleCheckPincode = () => {
+  const handleCheckPincode = async () => {
     const cleanPin = pincodeInput.replace(/\D/g, "");
     if (!cleanPin || cleanPin.length !== 6) {
       setPincodeError("Please enter a valid 6-digit postal pincode.");
       setIsPincodeChecked(false);
+      setPincodeLocation(null);
       return;
     }
-    setPincodeError(null);
-    setIsPincodeChecked(true);
+
+    const loc = lookupPincode(cleanPin);
+    if (loc) {
+      setPincodeError(null);
+      setPincodeLocation(loc);
+      setIsPincodeChecked(true);
+    } else {
+      const asyncLoc = await fetchLocationByPincode(cleanPin);
+      if (asyncLoc) {
+        setPincodeError(null);
+        setPincodeLocation(asyncLoc);
+        setIsPincodeChecked(true);
+      } else {
+        setPincodeError("Invalid postal pincode. Please enter a valid Indian pincode.");
+        setIsPincodeChecked(false);
+        setPincodeLocation(null);
+      }
+    }
   };
 
   const getDeliveryDateRange = () => {
@@ -574,7 +593,11 @@ function ProductDetailsContent({
                   {isPincodeChecked && pincodeInput.length === 6 && (
                     <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 bg-emerald-50/90 border border-emerald-200 rounded-lg px-3 py-1.5 animate-in fade-in">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                      <span>Delivery in 6 – 7 days ({deliveryDates.minDateStr} – {deliveryDates.maxDateStr})</span>
+                      <span>
+                        Delivery in 6 – 7 days
+                        {pincodeLocation?.city ? ` to ${pincodeLocation.city}, ${pincodeLocation.state}` : ""}
+                        {" "}({deliveryDates.minDateStr} – {deliveryDates.maxDateStr})
+                      </span>
                     </div>
                   )}
                 </div>

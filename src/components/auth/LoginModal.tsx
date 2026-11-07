@@ -150,7 +150,7 @@ export default function LoginModal({
           <div className="w-13 h-13 rounded-full border border-[#C5A88B] bg-[#FAF5ED] p-1 flex items-center justify-center mx-auto shadow-2xs">
             <svg
               viewBox="0 0 100 100"
-              className="w-9 h-9 text-[#29231F]"
+              className="w-9 h-9 text-black"
               fill="currentColor"
             >
               <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 2" />
@@ -161,14 +161,14 @@ export default function LoginModal({
             </svg>
           </div>
 
-          <span className="text-[12px] uppercase font-semibold tracking-[0.25em] text-[#6F665C] block">
+          <span className="text-[12px] uppercase font-semibold tracking-[0.25em] text-[#1A1A1A] block">
             QUICKPOINT 
           </span>
 
-          <DialogTitle className="font-serif font-medium text-2xl sm:text-3xl text-[#29231F] tracking-tight">
+          <DialogTitle className="font-serif font-medium text-2xl sm:text-3xl text-black tracking-tight">
             {step === "phone" ? "Sign In with Mobile" : "Verification Code"}
           </DialogTitle>
-          <DialogDescription className="text-xs text-[#6F665C] leading-relaxed max-w-xs mx-auto">
+          <DialogDescription className="text-xs text-[#1A1A1A] leading-relaxed max-w-xs mx-auto">
             {step === "phone"
               ? "Enter your 10-digit mobile number to receive a secure one-time passcode."
               : `Enter the code sent via SMS to +91 ${phoneNumber.slice(-10)}.`}
@@ -195,11 +195,11 @@ export default function LoginModal({
           {step === "phone" ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#29231F] block">
+                <label className="text-xs font-semibold uppercase tracking-wider text-black block">
                   Mobile Number
                 </label>
                 <div className="relative">
-                  <span className="absolute left-4 top-3 text-xs font-medium text-[#6F665C]">
+                  <span className="absolute left-4 top-3 text-xs font-medium text-[#1A1A1A]">
                     +91
                   </span>
                   <Input
@@ -232,7 +232,7 @@ export default function LoginModal({
             /* Step 2: OTP Verification */
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#29231F] block">
+                <label className="text-xs font-semibold uppercase tracking-wider text-black block">
                   6-Digit Passcode
                 </label>
                 <Input
@@ -248,7 +248,7 @@ export default function LoginModal({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#29231F] block">
+                <label className="text-xs font-semibold uppercase tracking-wider text-black block">
                   Your Name (Optional)
                 </label>
                 <Input
@@ -278,7 +278,7 @@ export default function LoginModal({
                     setStep("phone");
                     setOtp("");
                   }}
-                  className="text-[#6F665C] hover:text-[#29231F] cursor-pointer"
+                  className="text-[#1A1A1A] hover:text-black cursor-pointer"
                 >
                   Change Number
                 </button>
@@ -293,7 +293,7 @@ export default function LoginModal({
                     Resend OTP
                   </button>
                 ) : (
-                  <span className="text-[#6F665C]">
+                  <span className="text-[#1A1A1A]">
                     Resend in {timer}s
                   </span>
                 )}
@@ -301,7 +301,7 @@ export default function LoginModal({
             </form>
           )}
 
-          <div className="pt-3 border-t border-[#E8DCC8] text-[13px] text-[#6F665C] text-center flex items-center justify-center gap-1.5">
+          <div className="pt-3 border-t border-[#E8DCC8] text-[13px] text-[#1A1A1A] text-center flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-[#990000]" />
             <span>Encrypted passwordless mobile authentication</span>
           </div>

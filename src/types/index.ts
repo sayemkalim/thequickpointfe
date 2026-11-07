@@ -7,9 +7,11 @@ export interface Address {
 }
 
 export interface OperatingHours {
-  openingTime: string;
-  closingTime: string;
-  daysOpen: string[];
+  openingTime?: string;
+  closingTime?: string;
+  open?: string;
+  close?: string;
+  daysOpen?: string[];
 }
 
 export interface Outlet {
@@ -39,8 +41,11 @@ export interface PriceTier {
 }
 
 export interface ProductVariant {
+  _id?: string;
   sku: string;
   name?: string;
+  weight?: string | null;
+  weight_in_grams?: number | null;
   price: number;
   discounted_price?: number | null;
   inventory?: number;
@@ -54,6 +59,8 @@ export interface Product {
   _id: string;
   name: string;
   sku: string;
+  weight?: string | null;
+  weight_in_grams?: number | null;
   small_description?: string;
   full_description?: string;
   price: number;
@@ -116,6 +123,7 @@ export interface CartItem {
   image?: string | null;
   quantity: number;
   availableStock?: number;
+  isDairy?: boolean;
 }
 
 export interface OrderItem {
@@ -137,6 +145,23 @@ export interface OrderItem {
   discounted_total_amount: number;
 }
 
+export interface DeliveryAddress {
+  name: string;
+  mobile: string;
+  street: string;
+  city: string;
+  state: string;
+  pincode: string;
+  landmark?: string;
+}
+
+export interface CashfreeGatewayDetails {
+  provider: string;
+  payment_session_id: string;
+  cf_order_id?: string;
+  order_status?: string;
+}
+
 export interface Order {
   _id: string;
   orderNumber?: number;
@@ -146,11 +171,17 @@ export interface Order {
   franchise?: Outlet | string | null;
   pickupOtp?: string | null;
   pickupOtpExpires?: string | null;
-  pickupStatus: "pending" | "ready_for_pickup" | "picked_up" | "cancelled";
+  pickupStatus?: "pending" | "ready_for_pickup" | "picked_up" | "cancelled";
   pickedUpAt?: string | null;
+  address?: DeliveryAddress;
+  deliveryAddress?: DeliveryAddress;
+  shippingCost?: number;
+  customerName?: string;
+  customerPhone?: string;
+  customerEmail?: string;
   totalAmount: number;
-  discountedTotalAmount: number;
-  finalTotalAmount: number;
+  discountedTotalAmount?: number;
+  finalTotalAmount?: number;
   status: "pending" | "confirmed" | "processing" | "shipped" | "out_for_delivery" | "delivered" | "cancelled";
   paymentStatus: "pending" | "paid" | "failed" | "cancelled";
   paymentMode?: "ONLINE" | "COD" | "UPI";

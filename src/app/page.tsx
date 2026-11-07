@@ -6,6 +6,7 @@ import Footer from "@/components/common/Footer";
 import HeroBanner from "@/components/home/HeroBanner";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
+import BilonaProcessBanner from "@/components/home/BilonaProcessBanner";
 import BiharTreasures from "@/components/home/BiharTreasures";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
 import HowItWorks from "@/components/home/HowItWorks";
@@ -21,6 +22,7 @@ export default function HomePage() {
         <HeroBanner onOpenOutletModal={() => setIsOutletModalOpen(true)} />
         <CategoryGrid />
         <FeaturedProducts onOpenOutletModal={() => setIsOutletModalOpen(true)} />
+        <BilonaProcessBanner />
         <BiharTreasures onOpenOutletModal={() => setIsOutletModalOpen(true)} />
         <WhyChooseUs />
         <HowItWorks />

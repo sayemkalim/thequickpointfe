@@ -6,7 +6,7 @@ import QueryProvider from "@/components/providers/QueryProvider";
 import BottomNav from "@/components/common/BottomNav";
 
 export const metadata: Metadata = {
-  title: "QuickPoint — Pure Farm-Fresh Dairy & Food in Bihar",
+  title: "The Quick Point — Pure Farm-Fresh Dairy & Food in Bihar",
   description:
     "QuickPoint brings authentic, lab-tested whole cow milk, traditional A2 Bilona desi ghee, hand-set dahi, and fresh malai paneer to your local counter across Bihar. Order online for instant store pickup.",
   keywords: [
@@ -17,6 +17,17 @@ export const metadata: Metadata = {
     "dairy outlet Patna",
     "A2 milk",
   ],
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "192x192" },
+      { url: "/logo-icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [
+      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
 };
 
 export default function RootLayout({
@@ -27,6 +38,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased">
       <head>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/icon.png" type="image/png" sizes="192x192" />
+        <link rel="apple-touch-icon" href="/apple-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -34,13 +48,18 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-[#F5EBD8] text-[#29231F] pb-16 lg:pb-0">
+      <body className="min-h-full flex flex-col font-sans bg-[#F5EBD8] text-black pb-16 lg:pb-0">
         <QueryProvider>
           {children}
           <Suspense fallback={null}>
             <BottomNav />
           </Suspense>
         </QueryProvider>
+        {/* Cashfree Payment Gateway SDK */}
+        <Script
+          src="https://sdk.cashfree.com/js/v3/cashfree.js"
+          strategy="lazyOnload"
+        />
         {/* Razorpay Standard Checkout SDK */}
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"

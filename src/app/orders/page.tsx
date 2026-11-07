@@ -32,10 +32,10 @@ export default function OrdersHistoryPage() {
             <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
               <Lock className="w-6 h-6" />
             </div>
-            <h2 className="font-serif font-medium text-2xl text-[#29231F]">
+            <h2 className="font-serif font-medium text-2xl text-black">
               Sign in to View Orders
             </h2>
-            <p className="text-xs text-[#6F665C] leading-relaxed">
+            <p className="text-xs text-[#1A1A1A] leading-relaxed">
               Please sign in with your mobile OTP to check pickup codes and active reservations.
             </p>
             <div className="pt-2">
@@ -76,10 +76,10 @@ export default function OrdersHistoryPage() {
               <span className="text-[13px] font-semibold uppercase tracking-widest text-[#990000] block mb-1">
                 Account History
               </span>
-              <h1 className="text-3xl sm:text-4xl font-serif font-medium text-[#29231F] tracking-tight">
+              <h1 className="text-3xl sm:text-4xl font-serif font-medium text-black tracking-tight">
                 My Orders
               </h1>
-              <p className="text-xs text-[#6F665C] mt-1">
+              <p className="text-xs text-[#1A1A1A] mt-1">
                 Pickup OTP codes and store counter order collection status.
               </p>
             </div>
@@ -98,7 +98,7 @@ export default function OrdersHistoryPage() {
               className={`px-4 py-2 rounded-full border transition-all cursor-pointer ${
                 activeFilter === "all"
                   ? "bg-[#990000] text-white border-[#990000] shadow-xs"
-                  : "bg-[#FFFCF5] text-[#29231F] border-[#E8DCC8] hover:border-[#990000]/50"
+                  : "bg-[#FFFCF5] text-black border-[#E8DCC8] hover:border-[#990000]/50"
               }`}
             >
               All Orders ({rawOrders.length})
@@ -108,7 +108,7 @@ export default function OrdersHistoryPage() {
               className={`px-4 py-2 rounded-full border transition-all cursor-pointer ${
                 activeFilter === "pickup"
                   ? "bg-[#990000] text-white border-[#990000] shadow-xs"
-                  : "bg-[#FFFCF5] text-[#29231F] border-[#E8DCC8] hover:border-[#990000]/50"
+                  : "bg-[#FFFCF5] text-black border-[#E8DCC8] hover:border-[#990000]/50"
               }`}
             >
               Awaiting Counter Pickup
@@ -118,7 +118,7 @@ export default function OrdersHistoryPage() {
               className={`px-4 py-2 rounded-full border transition-all cursor-pointer ${
                 activeFilter === "picked_up"
                   ? "bg-[#990000] text-white border-[#990000] shadow-xs"
-                  : "bg-[#FFFCF5] text-[#29231F] border-[#E8DCC8] hover:border-[#990000]/50"
+                  : "bg-[#FFFCF5] text-black border-[#E8DCC8] hover:border-[#990000]/50"
               }`}
             >
               Completed
@@ -140,10 +140,10 @@ export default function OrdersHistoryPage() {
               <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
                 <PackageCheck className="w-6 h-6" />
               </div>
-              <h2 className="font-serif font-medium text-2xl text-[#29231F]">
+              <h2 className="font-serif font-medium text-2xl text-black">
                 No orders found
               </h2>
-              <p className="text-xs text-[#6F665C] leading-relaxed">
+              <p className="text-xs text-[#1A1A1A] leading-relaxed">
                 You haven&apos;t placed any dairy pickup orders matching this filter.
               </p>
               <div className="pt-2">
@@ -174,7 +174,7 @@ export default function OrdersHistoryPage() {
                     {/* Left: Order Info */}
                     <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-serif font-medium text-base text-[#29231F]">
+                        <span className="font-serif font-medium text-base text-black">
                           #{order.orderNumber || order._id.slice(-6).toUpperCase()}
                         </span>
                         <Badge
@@ -187,23 +187,23 @@ export default function OrdersHistoryPage() {
                           variant={isPickedUp ? "success" : "default"}
                           className="text-[12px] rounded-full uppercase tracking-wider"
                         >
-                          {order.pickupStatus.replace("_", " ")}
+                          {(order.pickupStatus || "pending").replace("_", " ")}
                         </Badge>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-[#6F665C]">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-[#1A1A1A]">
                         <div className="flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-[#990000]" />
                           <span>{formatDateTime(order.createdAt)}</span>
                         </div>
                         <span>•</span>
                         <div className="flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-[#6F665C]" />
-                          <span className="font-medium text-[#29231F]">{outletName}</span>
+                          <MapPin className="w-3.5 h-3.5 text-[#1A1A1A]" />
+                          <span className="font-medium text-black">{outletName}</span>
                         </div>
                       </div>
 
-                      <p className="text-xs text-[#6F665C] line-clamp-1">
+                      <p className="text-xs text-[#1A1A1A] line-clamp-1">
                         {order.items
                           ?.map(
                             (i) => `${i.product?.name || "Item"} (x${i.quantity})`
@@ -215,10 +215,10 @@ export default function OrdersHistoryPage() {
                     {/* Right: Amount & View Details CTA */}
                     <div className="flex items-center justify-between md:justify-end gap-6 pt-3 md:pt-0 border-t md:border-t-0 border-[#E8DCC8] shrink-0">
                       <div className="text-left md:text-right">
-                        <span className="text-[12px] text-[#6F665C] uppercase tracking-wider block">
+                        <span className="text-[12px] text-[#1A1A1A] uppercase tracking-wider block">
                           Total
                         </span>
-                        <span className="font-serif font-normal text-xl text-[#29231F]">
+                        <span className="font-serif font-normal text-xl text-black">
                           {formatPrice(total)}
                         </span>
                       </div>

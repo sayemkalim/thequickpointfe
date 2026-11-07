@@ -7,7 +7,7 @@ import Image from "next/image";
 export default function Footer() {
 
   return (
-    <footer className="relative bg-[#F4ECE1] text-[#29231F] pt-16 pb-0 overflow-hidden mt-auto border-t border-[#E8DCC8]">
+    <footer className="relative bg-[#F4ECE1] text-black pt-16 pb-0 overflow-hidden mt-auto border-t border-[#E8DCC8]">
       {/* Monochrome Red Engraved Pastoral Landscape Background Overlay */}
       <div className="absolute inset-x-0 bottom-4 sm:bottom-8 md:bottom-10 -translate-y-[1px] pointer-events-none z-0 overflow-hidden h-82 sm:h-88 md:h-[500px] w-full opacity-25 sm:opacity-30 mix-blend-multiply select-none">
         <Image
@@ -42,17 +42,17 @@ export default function Footer() {
               </div>
             </Link>
 
-            <p className="text-xs sm:text-sm text-[#29231F] leading-relaxed max-w-xs font-normal">
+            <p className="text-xs sm:text-sm text-black leading-relaxed max-w-xs font-normal">
               Bringing the wisdom and flavors of Old Bharat to today&apos;s tables — that&apos;s the QuickPoint promise.
             </p>
           </div>
 
           {/* Column 2: HELPFUL LINKS (2 cols) */}
           <div className="lg:col-span-2 space-y-3.5">
-            <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-[#29231F] uppercase">
+            <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-black uppercase">
               HELPFUL LINKS
             </h4>
-            <ul className="space-y-2 text-xs sm:text-[15px] text-[#29231F]">
+            <ul className="space-y-2 text-xs sm:text-[15px] text-black">
               <li>
                 <Link href="/about" className="hover:text-[#990000] transition-colors">
                   Our Story
@@ -93,10 +93,10 @@ export default function Footer() {
 
           {/* Column 3: POLICIES (2 cols) */}
           <div className="lg:col-span-2 space-y-3.5">
-            <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-[#29231F] uppercase">
+            <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-black uppercase">
               POLICIES
             </h4>
-            <ul className="space-y-2 text-xs sm:text-[15px] text-[#29231F]">
+            <ul className="space-y-2 text-xs sm:text-[15px] text-black">
               <li>
                 <Link href="/terms#refund" className="hover:text-[#990000] transition-colors">
                   Refund Policy
@@ -122,16 +122,16 @@ export default function Footer() {
 
           {/* Column 4: CONTACT US (2.5 cols) */}
           <div className="lg:col-span-2 space-y-3.5">
-            <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-[#29231F] uppercase">
+            <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-black uppercase">
               CONTACT US
             </h4>
-            <div className="space-y-3 text-xs sm:text-[15px] text-[#29231F] leading-snug">
+            <div className="space-y-3 text-xs sm:text-[15px] text-black leading-snug">
               <div>
                 <p className="font-bold">QuickPoint Dairy Foods Pvt. Ltd.</p>
                 <p className="mt-0.5 text-[#3A322C]">
                   Fraser Road, Near Dak Bungalow Chowk, Patna, Bihar - 800001
                 </p>
-                <p className="font-bold mt-1 text-[#29231F] tracking-wide">+91 94310 98765</p>
+                <p className="font-bold mt-1 text-black tracking-wide">+91 94310 98765</p>
               </div>
 
               <div>
@@ -145,7 +145,7 @@ export default function Footer() {
 
           {/* Column 5: Social Media & Download App (3 cols) */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-[#29231F] uppercase">
+            <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-black uppercase">
               FOLLOW US
             </h4>
 
@@ -193,7 +193,7 @@ export default function Footer() {
 
             {/* Download App Section */}
             <div className="pt-4 space-y-2.5">
-              <h4 className="font-serif font-medium text-sm sm:text-[17px] text-[#29231F] tracking-tight">
+              <h4 className="font-serif font-medium text-sm sm:text-[17px] text-black tracking-tight">
                 Download App
               </h4>
               <div className="flex flex-wrap items-center gap-2.5">
@@ -272,7 +272,7 @@ export default function Footer() {
         </div>
 
         {/* Small copyright strip on the sand */}
-        <div className="bg-[#CBB093] pb-4 pt-1 px-4 text-center text-[13px] text-[#29231F]/80">
+        <div className="bg-[#CBB093] pb-4 pt-1 px-4 text-center text-[13px] text-black/80">
           © 2026 TheQuickPoint • All rights reserved • India
         </div>
       </div>

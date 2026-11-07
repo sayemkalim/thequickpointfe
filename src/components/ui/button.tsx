@@ -10,17 +10,17 @@ const buttonVariants = cva(
         primary:
           "bg-[#990000] text-white hover:bg-[#800000] shadow-sm uppercase tracking-wider",
         secondary:
-          "bg-[#FFF4B8] text-[#29231F] hover:bg-[#ffe980] border border-[#E8DCC8] shadow-2xs",
+          "bg-[#FFF4B8] text-black hover:bg-[#ffe980] border border-[#E8DCC8] shadow-2xs",
         accent:
           "bg-[#29231F] text-[#F5EBD8] hover:bg-[#1a1715] shadow-sm uppercase tracking-wider",
         outline:
-          "border border-[#29231F] text-[#29231F] bg-transparent hover:bg-[#29231F] hover:text-[#FFFCF5]",
+          "border border-[#29231F] text-black bg-transparent hover:bg-[#29231F] hover:text-[#FFFCF5]",
         outlineCrimson:
           "border border-[#990000] text-[#990000] bg-transparent hover:bg-[#990000] hover:text-white",
         ghost:
-          "text-[#29231F] hover:bg-[#EFE4D0]/60 hover:text-[#990000]",
+          "text-black hover:bg-[#EFE4D0]/60 hover:text-[#990000]",
         card:
-          "bg-[#FFFCF5] text-[#29231F] border border-[#E8DCC8] hover:border-[#990000] hover:bg-white shadow-2xs",
+          "bg-[#FFFCF5] text-black border border-[#E8DCC8] hover:border-[#990000] hover:bg-white shadow-2xs",
         destructive:
           "bg-red-700 text-white hover:bg-red-800",
       },

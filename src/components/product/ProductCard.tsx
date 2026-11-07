@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Product } from "@/types";
+import { Product, ProductVariant } from "@/types";
 import { useCartStore } from "@/store/useCartStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { formatPrice } from "@/lib/utils";
@@ -23,44 +23,135 @@ export default function ProductCard({
   const { selectedOutlet } = useOutletStore();
   const [justAdded, setJustAdded] = useState(false);
 
-  // Cart item matching
-  const cartItem = items.find((i) => i.productId === product._id && !i.variantSku);
+  // Variants & Options resolution
+  const rawVariants: ProductVariant[] =
+    product.variants && Array.isArray(product.variants) && product.variants.length > 0
+      ? product.variants
+      : [];
+
+  const baseWeight =
+    product.weight?.trim() ||
+    product.unit?.trim() ||
+    (product.weight_in_grams ? `${product.weight_in_grams}g` : "Standard");
+
+  const resolveVariantWeight = (v: ProductVariant) => {
+    if (v.weight?.trim()) return v.weight.trim();
+    if (v.weight_in_grams) return `${v.weight_in_grams}g`;
+    if (v.name && v.name.toLowerCase() !== product.name.toLowerCase()) return v.name.trim();
+    return v.sku;
+  };
+
+  const baseAlreadyInVariants = rawVariants.some(
+    (v) =>
+      v.sku === product.sku ||
+      (baseWeight && resolveVariantWeight(v).toLowerCase() === baseWeight.toLowerCase())
+  );
+
+  interface OptionItem {
+    sku: string | null;
+    weight: string;
+    price: number;
+    discountedPrice?: number | null;
+    inventory?: number;
+    isOutOfStock?: boolean;
+    images?: string[];
+  }
+
+  const allOptions: OptionItem[] = [];
+
+  if (!baseAlreadyInVariants) {
+    allOptions.push({
+      sku: null,
+      weight: baseWeight,
+      price: product.price,
+      discountedPrice: product.discounted_price,
+      inventory: product.available_inventory ?? product.inventory ?? 0,
+      isOutOfStock: product.is_out_of_stock,
+      images: product.images,
+    });
+  }
+
+  rawVariants.forEach((v) => {
+    allOptions.push({
+      sku: v.sku,
+      weight: resolveVariantWeight(v),
+      price: v.price,
+      discountedPrice: v.discounted_price,
+      inventory: v.available_inventory ?? v.inventory ?? 99,
+      isOutOfStock: v.is_out_of_stock,
+      images: v.images,
+    });
+  });
+
+  const [selectedVariantSku, setSelectedVariantSku] = useState<string | null>(
+    allOptions[0]?.sku ?? null
+  );
+
+  const activeOption: OptionItem =
+    allOptions.find((opt) => opt.sku === selectedVariantSku) ||
+    allOptions[0] || {
+      sku: null,
+      weight: baseWeight,
+      price: product.price,
+      discountedPrice: product.discounted_price,
+      inventory: product.available_inventory ?? product.inventory ?? 0,
+      isOutOfStock: product.is_out_of_stock,
+    };
+
+  const activeVariantSku = activeOption.sku;
+
+  // Cart item matching for active variant or base product
+  const cartItem = items.find(
+    (i) =>
+      i.productId === product._id &&
+      (i.variantSku || null) === (activeVariantSku || null)
+  );
   const inCartQty = cartItem?.quantity || 0;
 
-  // Resolve prices
-  const price = product.price;
-  const discountedPrice = product.discounted_price;
+  // Resolve prices based on selected option
+  const price = activeOption.price;
+  const discountedPrice = activeOption.discountedPrice;
   const hasDiscount =
     discountedPrice !== null &&
     discountedPrice !== undefined &&
     discountedPrice < price;
 
-  const discountPercent = hasDiscount
-    ? Math.round(((price - discountedPrice!) / price) * 100)
-    : 0;
+  const discountPercent =
+    hasDiscount && price > 0
+      ? Math.round(((price - discountedPrice!) / price) * 100)
+      : 0;
 
   // Resolve inventory
-  const stock = product.available_inventory ?? product.inventory ?? 0;
-  const isOutOfStock = stock <= 0 || product.is_out_of_stock;
+  const stock = activeOption.inventory ?? (product.available_inventory ?? product.inventory ?? 0);
+  const isOutOfStock = stock <= 0 || (activeOption.isOutOfStock ?? product.is_out_of_stock);
 
-  // Fallback image helper based on category/name using modern WebP
+  // Fallback image helper: Product card always uses banner_image as requested
   const resolveImage = () => {
-    if (product.banner_image && product.banner_image.startsWith("http")) {
+    if (product.banner_image && (product.banner_image.startsWith("http") || product.banner_image.startsWith("/"))) {
       return product.banner_image;
     }
-    if (product.images && product.images.length > 0 && product.images[0].startsWith("http")) {
+    if (product.images && product.images.length > 0 && (product.images[0].startsWith("http") || product.images[0].startsWith("/"))) {
       return product.images[0];
     }
-    if (product.banner_image && product.banner_image.endsWith(".webp")) {
-      return product.banner_image;
+    if (activeOption.images && activeOption.images.length > 0 && activeOption.images[0].startsWith("http")) {
+      return activeOption.images[0];
     }
     const nameLower = product.name.toLowerCase();
+    if (nameLower.includes("chura") || nameLower.includes("poha")) return "/images/chura.jpg";
+    if (nameLower.includes("makhana")) return "/images/sweets.webp";
     if (nameLower.includes("ghee")) return "/images/ghee.webp";
     if (nameLower.includes("paneer")) return "/images/paneer.webp";
     if (nameLower.includes("dahi") || nameLower.includes("curd")) return "/images/curd.webp";
     if (nameLower.includes("sweet") || nameLower.includes("jamun") || nameLower.includes("rasgulla")) return "/images/sweets.webp";
     return "/images/milk.webp";
   };
+
+  const displayUnit = activeOption.weight || product.unit?.trim() || null;
+
+  const displayCategory =
+    (typeof product.category === "object" && product.category?.name
+      ? product.category.name
+      : product.dairyCategory) || null;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -71,7 +162,7 @@ export default function ProductCard({
       return;
     }
 
-    addItem(product, 1, null, selectedOutlet?._id || null);
+    addItem(product, 1, activeVariantSku, selectedOutlet?._id || null);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1200);
   };
@@ -79,13 +170,13 @@ export default function ProductCard({
   const handleIncrement = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    updateQuantity(product._id, inCartQty + 1);
+    updateQuantity(product._id, inCartQty + 1, activeVariantSku);
   };
 
   const handleDecrement = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    updateQuantity(product._id, inCartQty - 1);
+    updateQuantity(product._id, inCartQty - 1, activeVariantSku);
   };
 
   return (
@@ -93,7 +184,7 @@ export default function ProductCard({
       <div>
         {/* Minimal Image Container with Clean Badges */}
         <Link
-          href={`/shop/${product._id}`}
+          href={`/shop/${product._id}${activeVariantSku ? `?variant=${encodeURIComponent(activeVariantSku)}` : ""}`}
           className="block relative aspect-square rounded-lg overflow-hidden bg-[#fefbf3] border border-[#E8DCC8]/60 p-2 mb-2.5 sm:mb-3 flex items-center justify-center"
         >
           <div className="relative w-full h-full flex items-center justify-center">
@@ -107,11 +198,11 @@ export default function ProductCard({
             />
           </div>
 
-          {/* Unit Badge (e.g. 500ml / 1L / 500g) */}
-          {product.unit && (
+          {/* Unit Badge (only if unit exists on product) */}
+          {displayUnit && (
             <div className="absolute top-2 left-2 z-10">
-              <span className="text-[10px] sm:text-[11px] font-bold tracking-wide bg-[#FAF5ED] text-[#29231F] px-2 py-0.5 rounded-md border border-[#E8DCC8] shadow-2xs">
-                {product.unit}
+              <span className="text-[10px] sm:text-[11px] font-extrabold tracking-wide bg-[#FAF5ED] text-black px-2 py-0.5 rounded-md border border-[#DECBB3] shadow-2xs">
+                {displayUnit}
               </span>
             </div>
           )}
@@ -128,61 +219,96 @@ export default function ProductCard({
 
         {/* Minimal Product Title & Category */}
         <div className="space-y-1">
-          {product.dairyCategory && (
+          {displayCategory && (
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#990000] block">
-              {product.dairyCategory}
+              {displayCategory}
             </span>
           )}
 
-          <Link href={`/shop/${product._id}`} className="block group-hover:text-[#990000] transition-colors">
-            <h3 className="font-serif font-bold text-sm sm:text-base text-[#29231F] line-clamp-1 leading-snug">
+          <Link
+            href={`/shop/${product._id}${activeVariantSku ? `?variant=${encodeURIComponent(activeVariantSku)}` : ""}`}
+            className="block group-hover:text-[#990000] transition-colors"
+          >
+            <h3 className="font-sans font-extrabold text-sm sm:text-base text-black line-clamp-1 leading-snug">
               {product.name}
             </h3>
           </Link>
+
+          {/* Variant Selector Chips: Box mein Weight show ho */}
+          {allOptions.length > 1 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto py-1 no-scrollbar mt-1.5">
+              {allOptions.map((opt) => {
+                const isSelected = activeVariantSku === opt.sku;
+                return (
+                  <button
+                    key={opt.sku || "base"}
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setSelectedVariantSku(opt.sku);
+                    }}
+                    className={`text-[10px] sm:text-[11px] font-extrabold px-2 py-0.5 rounded-md border transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
+                      isSelected
+                        ? "bg-[#990000] text-white border-[#990000] shadow-2xs"
+                        : "bg-[#FFFCF5] text-black border-[#DECBB3] hover:border-black"
+                    }`}
+                  >
+                    {opt.weight}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
       {/* Pricing and Animated Button */}
-      <div className="pt-2.5 sm:pt-3 mt-2 sm:mt-2.5 border-t border-[#E8DCC8]/60 space-y-2.5">
+      <div className="pt-2.5 sm:pt-3 mt-2 sm:mt-2.5 border-t border-[#DECBB3] space-y-2.5">
         {/* Price Row: Clean Sans-serif Numbers with Discount % */}
         <div className="flex items-baseline gap-2 flex-wrap">
-          <span className="font-sans font-extrabold text-base sm:text-lg text-[#29231F] tracking-tight">
+          <span className="font-sans font-black text-base sm:text-lg text-black tracking-tight">
             {formatPrice(hasDiscount ? discountedPrice : price)}
           </span>
           {hasDiscount && (
-            <span className="font-sans text-xs text-[#8C827A] line-through font-medium">
+            <span className="font-sans text-xs text-[#444444] line-through font-bold">
               {formatPrice(price)}
             </span>
           )}
           {hasDiscount && discountPercent > 0 && (
-            <span className="font-sans text-xs font-bold text-[#990000]">
+            <span className="font-sans text-xs font-black text-[#990000]">
               {discountPercent}% OFF
             </span>
           )}
         </div>
 
-        {/* Symmetrical, Premium Brand Stepper */}
+        {/* Stepper (Rectangular / Non-rounded) */}
         {inCartQty > 0 ? (
-          <div className="flex items-center justify-between bg-[#990000] text-white rounded-lg px-1.5 h-8 sm:h-9 shadow-xs transition-all duration-200">
+          <div className="w-full h-8 sm:h-9 rounded-md bg-[#FAF5ED] border border-[#DECBB3] p-0.5 sm:p-1 flex items-center justify-between shadow-2xs transition-all duration-200">
+            {/* Minus Button: Square light button with subtle border */}
             <button
               type="button"
               onClick={handleDecrement}
-              className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-white/15 hover:bg-white/25 active:scale-90 flex items-center justify-center text-white transition-all cursor-pointer"
+              className="w-7 h-7 sm:w-7 sm:h-7 rounded-sm bg-[#FFFCF5] border border-[#DECBB3] flex items-center justify-center text-black hover:bg-[#FFF4B8] active:scale-90 transition-all cursor-pointer shrink-0 shadow-2xs"
               aria-label="Decrease quantity"
             >
-              <Minus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <Minus className="w-3.5 h-3.5 text-black stroke-[3]" />
             </button>
-            <span className="font-sans font-bold text-xs sm:text-[13px] text-white tracking-wide select-none">
-              {inCartQty} in bag
+
+            {/* Quantity Number */}
+            <span className="font-sans font-black text-sm sm:text-base text-black select-none text-center grow">
+              {inCartQty}
             </span>
+
+            {/* Plus Button: Square solid brand red button */}
             <button
               type="button"
               onClick={handleIncrement}
-              className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-white/15 hover:bg-white/25 active:scale-90 flex items-center justify-center text-white transition-all cursor-pointer"
-              aria-label="Increase quantity"
               disabled={isOutOfStock}
+              className="w-7 h-7 sm:w-7 sm:h-7 rounded-sm bg-[#990000] hover:bg-[#800000] text-white flex items-center justify-center active:scale-90 transition-all cursor-pointer shrink-0 shadow-xs disabled:opacity-50"
+              aria-label="Increase quantity"
             >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <Plus className="w-3.5 h-3.5 text-white stroke-[3]" />
             </button>
           </div>
         ) : (
@@ -190,7 +316,7 @@ export default function ProductCard({
             type="button"
             onClick={handleAddToCart}
             disabled={isOutOfStock}
-            className="group/btn relative w-full h-8 sm:h-9 rounded-lg bg-[#990000] hover:bg-[#800000] text-white font-medium text-[13px] sm:text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all duration-300 ease-out hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] overflow-hidden cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+            className="group/btn relative w-full h-8 sm:h-9 rounded-md bg-[#990000] hover:bg-[#800000] text-white font-semibold text-xs sm:text-[13px] flex items-center justify-center gap-1.5 shadow-xs transition-all duration-300 ease-out hover:shadow-md active:scale-[0.98] overflow-hidden cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {/* Animated shimmer beam on hover */}
             <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700 ease-in-out pointer-events-none" />

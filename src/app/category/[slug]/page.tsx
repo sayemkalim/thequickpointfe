@@ -81,7 +81,7 @@ function CategoryContent({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <Link
             href="/shop"
-            className="inline-flex items-center gap-2 text-xs font-medium text-[#6F665C] hover:text-[#29231F] bg-[#FFFCF5] px-4 py-2 rounded-full border border-[#E8DCC8] shadow-xs transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-medium text-[#1A1A1A] hover:text-black bg-[#FFFCF5] px-4 py-2 rounded-full border border-[#E8DCC8] shadow-xs transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to All Products</span>
@@ -95,12 +95,12 @@ function CategoryContent({
                   {meta.tag}
                 </span>
                 <span className="text-[#E8DCC8]">•</span>
-                <span className="text-xs text-[#6F665C]">{meta.subtitle}</span>
+                <span className="text-xs text-[#1A1A1A]">{meta.subtitle}</span>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-serif font-medium text-[#29231F] tracking-tight">
+              <h1 className="text-3xl sm:text-4xl font-serif font-medium text-black tracking-tight">
                 {meta.title}
               </h1>
-              <p className="text-xs sm:text-sm text-[#6F665C] max-w-xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#1A1A1A] max-w-xl leading-relaxed">
                 {meta.description}
               </p>
             </div>
@@ -108,8 +108,8 @@ function CategoryContent({
             {/* Outlet Info */}
             <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-xs shrink-0 shadow-xs">
               <MapPin className="w-3.5 h-3.5 text-[#990000]" />
-              <span className="text-[#6F665C]">Branch:</span>
-              <span className="font-serif font-medium text-[#29231F] truncate max-w-[150px]">
+              <span className="text-[#1A1A1A]">Branch:</span>
+              <span className="font-serif font-medium text-black truncate max-w-[150px]">
                 {selectedOutlet ? selectedOutlet.name : "Select Branch"}
               </span>
               <button
@@ -143,10 +143,10 @@ function CategoryContent({
                 <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
                   <ShoppingBag className="w-6 h-6" />
                 </div>
-                <h3 className="font-serif font-medium text-2xl text-[#29231F]">
+                <h3 className="font-serif font-medium text-2xl text-black">
                   No products in this category
                 </h3>
-                <p className="text-xs text-[#6F665C] leading-relaxed">
+                <p className="text-xs text-[#1A1A1A] leading-relaxed">
                   We are freshly churning and bottling batches at our local Bihar dairies.
                 </p>
                 <div className="pt-2">
@@ -190,7 +190,7 @@ export default function CategoryPage({
   return (
     <React.Suspense
       fallback={
-        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-xs text-[#6F665C]">
+        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-xs text-[#1A1A1A]">
           Loading category...
         </div>
       }

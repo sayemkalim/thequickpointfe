@@ -82,7 +82,7 @@ function OrderDetailsContent({
         <Header />
         <div className="grow max-w-7xl mx-auto px-4 py-24 text-center">
           <div className="w-12 h-12 border-2 border-[#990000] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-sm font-serif text-[#29231F]">Loading order information...</p>
+          <p className="text-sm font-serif text-black">Loading order information...</p>
         </div>
         <Footer />
       </div>
@@ -97,10 +97,10 @@ function OrderDetailsContent({
           <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
             <ShoppingBag className="w-6 h-6" />
           </div>
-          <h2 className="font-serif font-medium text-2xl text-[#29231F]">
+          <h2 className="font-serif font-medium text-2xl text-black">
             Order Not Found
           </h2>
-          <p className="text-xs text-[#6F665C] leading-relaxed">
+          <p className="text-xs text-[#1A1A1A] leading-relaxed">
             Unable to find the order records you are looking for.
           </p>
           <div className="pt-2">
@@ -126,13 +126,13 @@ function OrderDetailsContent({
           <div className="flex items-center justify-between pb-4 border-b border-[#E8DCC8]">
             <Link
               href="/orders"
-              className="inline-flex items-center gap-2 text-xs font-medium text-[#6F665C] hover:text-[#29231F] bg-[#FFFCF5] px-4 py-2 rounded-full border border-[#E8DCC8] shadow-xs transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-medium text-[#1A1A1A] hover:text-black bg-[#FFFCF5] px-4 py-2 rounded-full border border-[#E8DCC8] shadow-xs transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Orders</span>
             </Link>
 
-            <span className="text-xs text-[#6F665C] font-mono bg-[#FFFCF5] px-3 py-1.5 rounded-full border border-[#E8DCC8]">
+            <span className="text-xs text-[#1A1A1A] font-mono bg-[#FFFCF5] px-3 py-1.5 rounded-full border border-[#E8DCC8]">
               Order #{order.orderNumber || order._id.slice(-6).toUpperCase()}
             </span>
           </div>
@@ -153,18 +153,18 @@ function OrderDetailsContent({
                     <KeyRound className="w-3.5 h-3.5" />
                     <span>Counter Pickup Verification</span>
                   </div>
-                  <h2 className="font-serif font-medium text-2xl sm:text-3xl text-[#29231F]">
+                  <h2 className="font-serif font-medium text-2xl sm:text-3xl text-black">
                     Show Code at Outlet Counter
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#6F665C] max-w-lg leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#1A1A1A] max-w-lg leading-relaxed">
                     Present this 6-digit verification code at{" "}
-                    <strong className="text-[#29231F] font-semibold">{franchise?.name || "the branch"}</strong> to collect your chilled dairy items.
+                    <strong className="text-black font-semibold">{franchise?.name || "the branch"}</strong> to collect your chilled dairy items.
                   </p>
                 </div>
 
                 {/* Clean OTP Display */}
                 <div className="bg-[#FFFCF5] border-2 border-[#990000]/40 rounded-2xl p-4 text-center shrink-0 min-w-[200px] shadow-sm">
-                  <span className="text-[12px] uppercase font-semibold tracking-widest text-[#6F665C] block">
+                  <span className="text-[12px] uppercase font-semibold tracking-widest text-[#1A1A1A] block">
                     Pickup OTP
                   </span>
                   <p className="font-mono font-bold text-3xl sm:text-4xl text-[#990000] tracking-widest my-1.5">
@@ -172,7 +172,7 @@ function OrderDetailsContent({
                   </p>
                   <button
                     onClick={handleCopyOtp}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#29231F] hover:text-[#990000] cursor-pointer pt-1"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-black hover:text-[#990000] cursor-pointer pt-1"
                   >
                     {copiedOtp ? (
                       <>
@@ -181,7 +181,7 @@ function OrderDetailsContent({
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5 text-[#6F665C]" />
+                        <Copy className="w-3.5 h-3.5 text-[#1A1A1A]" />
                         <span>Copy Code</span>
                       </>
                     )}
@@ -211,10 +211,10 @@ function OrderDetailsContent({
               <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-5 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E8DCC8]">
                   <div>
-                    <h1 className="font-serif font-medium text-xl text-[#29231F]">
+                    <h1 className="font-serif font-medium text-xl text-black">
                       Order #{order.orderNumber || order._id.slice(-6).toUpperCase()}
                     </h1>
-                    <p className="text-xs text-[#6F665C] mt-0.5">
+                    <p className="text-xs text-[#1A1A1A] mt-0.5">
                       Placed on {formatDateTime(order.createdAt)}
                     </p>
                   </div>
@@ -223,14 +223,14 @@ function OrderDetailsContent({
                       {order.paymentStatus}
                     </Badge>
                     <Badge variant="outline" className="text-[12px] rounded-full uppercase tracking-wider">
-                      {order.pickupStatus.replace("_", " ")}
+                      {(order.pickupStatus || "pending").replace("_", " ")}
                     </Badge>
                   </div>
                 </div>
 
                 {/* Items List */}
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-xs uppercase tracking-wider text-[#6F665C]">
+                  <h3 className="font-semibold text-xs uppercase tracking-wider text-[#1A1A1A]">
                     Reserved Items ({order.items?.length || 0})
                   </h3>
 
@@ -254,17 +254,17 @@ function OrderDetailsContent({
                               />
                             </div>
                             <div>
-                              <p className="font-medium text-sm text-[#29231F]">
+                              <p className="font-medium text-sm text-black">
                                 {item.product?.name}
                               </p>
-                              <p className="text-xs text-[#6F665C]">
+                              <p className="text-xs text-[#1A1A1A]">
                                 Qty: {item.quantity}{" "}
                                 {item.product?.unit ? `• ${item.product.unit}` : ""}
                               </p>
                             </div>
                           </div>
 
-                          <span className="font-serif font-medium text-sm text-[#29231F]">
+                          <span className="font-serif font-medium text-sm text-black">
                             {formatPrice(itemTotal)}
                           </span>
                         </div>
@@ -278,20 +278,20 @@ function OrderDetailsContent({
               <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-4 shadow-xs">
                 <div className="flex items-center gap-2 pb-3 border-b border-[#E8DCC8]">
                   <Receipt className="w-4 h-4 text-[#990000]" />
-                  <h3 className="font-serif font-medium text-base text-[#29231F]">
+                  <h3 className="font-serif font-medium text-base text-black">
                     Payment Summary
                   </h3>
                 </div>
 
                 <div className="space-y-2.5 text-xs">
-                  <div className="flex justify-between text-[#6F665C]">
+                  <div className="flex justify-between text-[#1A1A1A]">
                     <span>Items Subtotal</span>
-                    <span className="font-serif font-medium text-sm text-[#29231F]">
+                    <span className="font-serif font-medium text-sm text-black">
                       {formatPrice(order.totalAmount)}
                     </span>
                   </div>
 
-                  <div className="flex justify-between text-[#6F665C]">
+                  <div className="flex justify-between text-[#1A1A1A]">
                     <span>Store Counter Pickup</span>
                     <span className="font-semibold text-[#990000] uppercase tracking-wider text-[13px]">
                       Free
@@ -299,15 +299,15 @@ function OrderDetailsContent({
                   </div>
 
                   <div className="pt-3 border-t border-[#E8DCC8] flex justify-between items-baseline">
-                    <span className="font-serif font-medium text-base text-[#29231F]">Total Paid</span>
-                    <span className="font-serif font-normal text-xl text-[#29231F]">
+                    <span className="font-serif font-medium text-base text-black">Total Paid</span>
+                    <span className="font-serif font-normal text-xl text-black">
                       {formatPrice(order.finalTotalAmount ?? order.totalAmount)}
                     </span>
                   </div>
                 </div>
 
                 {order.razorpayOrderId && (
-                  <p className="text-[13px] text-[#6F665C] pt-2 border-t border-[#E8DCC8] font-mono">
+                  <p className="text-[13px] text-[#1A1A1A] pt-2 border-t border-[#E8DCC8] font-mono">
                     Razorpay Order ID: {order.razorpayOrderId}
                   </p>
                 )}
@@ -323,10 +323,10 @@ function OrderDetailsContent({
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="font-serif font-medium text-base text-[#29231F]">
+                    <h3 className="font-serif font-medium text-base text-black">
                       Pickup Branch
                     </h3>
-                    <p className="text-[13px] text-[#6F665C]">
+                    <p className="text-[13px] text-[#1A1A1A]">
                       Counter collection address
                     </p>
                   </div>
@@ -335,7 +335,7 @@ function OrderDetailsContent({
                 {franchise ? (
                   <div className="space-y-3 text-xs">
                     <div>
-                      <p className="font-serif font-medium text-base text-[#29231F]">
+                      <p className="font-serif font-medium text-base text-black">
                         {franchise.name}
                       </p>
                       <Badge variant="outline" className="mt-1 text-[12px] font-mono rounded-full bg-[#FFF4B8] border-[#E8DCC8]">
@@ -343,14 +343,14 @@ function OrderDetailsContent({
                       </Badge>
                     </div>
 
-                    <p className="text-[#6F665C] leading-relaxed">
+                    <p className="text-[#1A1A1A] leading-relaxed">
                       {franchise.address?.street}, {franchise.address?.locality},{" "}
                       {franchise.address?.city}, {franchise.address?.state}{" "}
                       {franchise.address?.pincode}
                     </p>
 
                     <div className="pt-3 space-y-2 border-t border-[#E8DCC8]">
-                      <div className="flex items-center gap-2 text-[#6F665C]">
+                      <div className="flex items-center gap-2 text-[#1A1A1A]">
                         <Clock className="w-3.5 h-3.5 text-[#990000]" />
                         <span>
                           {franchise.operatingHours?.openingTime || "06:00"} –{" "}
@@ -358,27 +358,27 @@ function OrderDetailsContent({
                         </span>
                       </div>
                       {franchise.phone && (
-                        <div className="flex items-center gap-2 text-[#6F665C]">
-                          <Phone className="w-3.5 h-3.5 text-[#6F665C]" />
+                        <div className="flex items-center gap-2 text-[#1A1A1A]">
+                          <Phone className="w-3.5 h-3.5 text-[#1A1A1A]" />
                           <span>{franchise.phone}</span>
                         </div>
                       )}
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-[#6F665C]">
+                  <p className="text-xs text-[#1A1A1A]">
                     Outlet details associated with this dairy pickup order.
                   </p>
                 )}
               </div>
 
               {/* Instructions Box */}
-              <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-3 text-xs text-[#6F665C] shadow-xs">
-                <h4 className="font-serif font-medium text-base text-[#29231F] flex items-center gap-2">
+              <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-3 text-xs text-[#1A1A1A] shadow-xs">
+                <h4 className="font-serif font-medium text-base text-black flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#990000]" />
                   Pickup Instructions
                 </h4>
-                <ul className="space-y-1.5 text-[#6F665C] list-disc pl-4 text-xs leading-relaxed">
+                <ul className="space-y-1.5 text-[#1A1A1A] list-disc pl-4 text-xs leading-relaxed">
                   <li>Keep your 6-digit OTP ready when visiting the counter.</li>
                   <li>Our staff will verify the OTP before handing over your fresh items.</li>
                   <li>Refrigerate fresh dairy immediately after reaching home.</li>
@@ -418,7 +418,7 @@ export default function OrderDetailsPage({
   return (
     <React.Suspense
       fallback={
-        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-xs text-[#6F665C]">
+        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-xs text-[#1A1A1A]">
           Loading order details...
         </div>
       }

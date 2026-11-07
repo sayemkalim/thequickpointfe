@@ -146,10 +146,10 @@ export default function OutletSelectorModal({
           <div className="p-4 rounded-2xl bg-[#FFF4B8] border border-[#E8DCC8] flex items-start gap-3">
             <Lock className="w-4 h-4 text-[#990000] shrink-0 mt-0.5" />
             <div className="text-xs">
-              <p className="font-serif font-bold text-[#29231F]">
+              <p className="font-serif font-bold text-black">
                 Connected via Store QR: {selectedOutlet.name}
               </p>
-              <p className="text-[#6F665C] mt-0.5">
+              <p className="text-[#1A1A1A] mt-0.5">
                 Your order is currently locked to this outlet.
               </p>
               <button
@@ -224,7 +224,7 @@ export default function OutletSelectorModal({
 
         {/* Search Input */}
         <div className="relative">
-          <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-[#6F665C]" />
+          <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-[#1A1A1A]" />
           <Input
             placeholder="Search by area, locality, or city (e.g. Patna, Gaya)..."
             value={searchQuery}
@@ -237,14 +237,14 @@ export default function OutletSelectorModal({
         {/* Outlets Listing */}
         <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1">
           {isLoadingAll ? (
-            <div className="py-8 text-center text-xs text-[#6F665C]">
+            <div className="py-8 text-center text-xs text-[#1A1A1A]">
               Loading QuickPoint outlets...
             </div>
           ) : displayList.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#6F665C] bg-[#FFF4B8]/30 rounded-2xl p-4">
-              <Building2 className="w-6 h-6 text-[#6F665C]/50 mx-auto mb-1.5" />
-              <p className="font-serif font-bold text-[#29231F]">No outlets found matching &quot;{searchQuery}&quot;</p>
-              <p className="text-[#6F665C] mt-0.5">
+            <div className="py-8 text-center text-xs text-[#1A1A1A] bg-[#FFF4B8]/30 rounded-2xl p-4">
+              <Building2 className="w-6 h-6 text-[#1A1A1A]/50 mx-auto mb-1.5" />
+              <p className="font-serif font-bold text-black">No outlets found matching &quot;{searchQuery}&quot;</p>
+              <p className="text-[#1A1A1A] mt-0.5">
                 Try searching for Patna, Gaya, Muzaffarpur, or check spelling.
               </p>
             </div>
@@ -265,11 +265,11 @@ export default function OutletSelectorModal({
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="font-serif font-bold text-sm sm:text-base text-[#29231F]">
+                        <h4 className="font-serif font-bold text-sm sm:text-base text-black">
                           {outlet.name}
                         </h4>
                       </div>
-                      <p className="text-xs text-[#6F665C] mt-1 line-clamp-1">
+                      <p className="text-xs text-[#1A1A1A] mt-1 line-clamp-1">
                         {outlet.address?.street ? `${outlet.address.street}, ` : ""}
                         {outlet.address?.locality ? `${outlet.address.locality}, ` : ""}
                         {outlet.address?.city || "Patna"}, {outlet.address?.state || "Bihar"}
@@ -286,7 +286,7 @@ export default function OutletSelectorModal({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-[#6F665C] pt-1.5 border-t border-[#E8DCC8]/60">
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-[#1A1A1A] pt-1.5 border-t border-[#E8DCC8]/60">
                     <div className="flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-[#990000]" />
                       <span>

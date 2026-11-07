@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
@@ -45,8 +45,13 @@ function HeaderContent() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [mounted, setMounted] = useState(false);
 
-  const cartCount = totalItems();
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const cartCount = mounted ? totalItems() : 0;
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,7 +138,7 @@ function HeaderContent() {
                     className={`py-1.5 relative transition-all duration-200 ${
                       isActive
                         ? "text-[#990000] font-bold"
-                        : "text-[#29231F] hover:text-[#990000]"
+                        : "text-black hover:text-[#990000]"
                     }`}
                   >
                     <span>{link.label}</span>
@@ -153,7 +158,7 @@ function HeaderContent() {
                   onClick={() => setIsOutletModalOpen(true)}
                   className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs transition-all cursor-pointer shadow-2xs ${
                     selectedOutlet
-                      ? "bg-[#FFFCF5] border-[#E8DCC8] text-[#29231F] hover:border-[#990000]"
+                      ? "bg-[#FFFCF5] border-[#E8DCC8] text-black hover:border-[#990000]"
                       : "bg-[#FFF4B8] border-[#E8DCC8] text-[#990000] hover:bg-[#ffe980]"
                   }`}
                 >
@@ -161,7 +166,7 @@ function HeaderContent() {
                   <span className="font-medium text-[13px] truncate max-w-[130px]">
                     {selectedOutlet ? selectedOutlet.name : "Select Bihar Outlet"}
                   </span>
-                  <ChevronDown className="w-3 h-3 text-[#6F665C]" />
+                  <ChevronDown className="w-3 h-3 text-[#1A1A1A]" />
                 </button>
               </div>
 
@@ -172,7 +177,7 @@ function HeaderContent() {
                 className={`relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border transition-all shadow-2xs shrink-0 cursor-pointer ${
                   isSearchOpen
                     ? "border-[#990000] bg-[#FFF4B8] text-[#990000]"
-                    : "border-[#E8DCC8] bg-[#FFFCF5] text-[#29231F] hover:border-[#990000] hover:text-[#990000]"
+                    : "border-[#E8DCC8] bg-[#FFFCF5] text-black hover:border-[#990000] hover:text-[#990000]"
                 }`}
                 aria-label="Toggle search bar"
                 title="Search dairy products"
@@ -187,7 +192,7 @@ function HeaderContent() {
               {/* BASKET (CART) ICON BUTTON */}
               <Link
                 href="/cart"
-                className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[#29231F] hover:border-[#990000] hover:text-[#990000] transition-all shadow-2xs shrink-0"
+                className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-black hover:border-[#990000] hover:text-[#990000] transition-all shadow-2xs shrink-0"
                 aria-label="View Shopping Basket"
               >
                 <ShoppingBasket className="w-4.5 h-4.5" />
@@ -199,11 +204,11 @@ function HeaderContent() {
               </Link>
 
               {/* User Account / Sign In - Icon Only on Desktop & Mobile */}
-              {isAuthenticated && user ? (
+              {mounted && isAuthenticated && user ? (
                 <div className="relative">
                   <button
                     onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-                    className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[#29231F] hover:border-[#990000] transition-all cursor-pointer shadow-2xs shrink-0"
+                    className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-black hover:border-[#990000] transition-all cursor-pointer shadow-2xs shrink-0"
                     aria-label="User Account Menu"
                     title={user.name || user.phone}
                   >
@@ -216,10 +221,10 @@ function HeaderContent() {
                   {isUserDropdownOpen && (
                     <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] shadow-lg py-2 z-50 text-xs">
                       <div className="px-4 py-2 border-b border-[#E8DCC8]">
-                        <p className="font-semibold text-[#29231F] truncate">
+                        <p className="font-semibold text-black truncate">
                           {user.name || "Customer"}
                         </p>
-                        <p className="text-[13px] text-[#6F665C] font-mono truncate">
+                        <p className="text-[13px] text-[#1A1A1A] font-mono truncate">
                           {user.phone}
                         </p>
                       </div>
@@ -227,7 +232,7 @@ function HeaderContent() {
                       <Link
                         href="/orders"
                         onClick={() => setIsUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-4 py-2.5 text-[#29231F] hover:bg-[#FFF4B8]/40 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2.5 text-black hover:bg-[#FFF4B8]/40 transition-colors"
                       >
                         <PackageCheck className="w-3.5 h-3.5 text-[#990000]" />
                         <span>My Pickup Orders</span>
@@ -247,7 +252,7 @@ function HeaderContent() {
                 <button
                   type="button"
                   onClick={() => setIsLoginModalOpen(true)}
-                  className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[#29231F] hover:border-[#990000] hover:text-[#990000] transition-all shadow-2xs shrink-0 cursor-pointer"
+                  className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-black hover:border-[#990000] hover:text-[#990000] transition-all shadow-2xs shrink-0 cursor-pointer"
                   aria-label="Sign In"
                   title="Sign In"
                 >
@@ -262,20 +267,20 @@ function HeaderContent() {
             <div className="py-2.5 pb-3 border-t border-[#E8DCC8] animate-in fade-in slide-in-from-top-1 duration-200">
               <form onSubmit={handleSearchSubmit} className="max-w-2xl mx-auto flex items-center gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[#6F665C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#1A1A1A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     autoFocus
                     placeholder="Search pure milk, bilona ghee, curd, paneer..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full h-10 pl-10 pr-9 rounded-full border border-[#E8DCC8] bg-[#FAF5ED] text-xs text-[#29231F] placeholder:text-[#6F665C]/70 focus:outline-none focus:bg-[#FFFCF5] focus:border-[#990000] shadow-2xs transition-all"
+                    className="w-full h-10 pl-10 pr-9 rounded-full border border-[#E8DCC8] bg-[#FAF5ED] text-xs text-black placeholder:text-[#1A1A1A]/70 focus:outline-none focus:bg-[#FFFCF5] focus:border-[#990000] shadow-2xs transition-all"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6F665C] hover:text-[#29231F] p-1 cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#1A1A1A] hover:text-black p-1 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -301,8 +306,8 @@ function HeaderContent() {
             >
               <div className="flex items-center gap-1.5 truncate">
                 <MapPin className="w-3 h-3 text-[#990000] shrink-0" />
-                <span className="text-[#6F665C] shrink-0">Outlet:</span>
-                <span className="font-semibold text-[#29231F] truncate max-w-[190px]">
+                <span className="text-[#1A1A1A] shrink-0">Outlet:</span>
+                <span className="font-semibold text-black truncate max-w-[190px]">
                   {selectedOutlet ? `${selectedOutlet.name} (${selectedOutlet.address?.city || "Bihar"})` : "Select Bihar Outlet"}
                 </span>
               </div>

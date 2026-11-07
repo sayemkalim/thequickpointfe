@@ -19,6 +19,8 @@ interface CartState {
   ) => void;
   removeItem: (productId: string, variantSku?: string | null) => void;
   clearCart: () => void;
+  removeDairyItems: () => void;
+  removeNonDairyItems: () => void;
   subtotal: () => number;
   totalItems: () => number;
 }
@@ -30,6 +32,16 @@ export const useCartStore = create<CartState>()(
       outletId: null,
 
       setOutletId: (id) => set({ outletId: id }),
+
+      removeDairyItems: () => {
+        const current = get().items;
+        set({ items: current.filter((item) => item.isDairy === false) });
+      },
+
+      removeNonDairyItems: () => {
+        const current = get().items;
+        set({ items: current.filter((item) => item.isDairy !== false) });
+      },
 
       addItem: (product, quantity = 1, variantSku = null, targetOutletId = null) => {
         const state = get();
@@ -47,11 +59,15 @@ export const useCartStore = create<CartState>()(
 
         const effectiveOutletId = targetOutletId || state.outletId;
 
-        // Resolve price and unit
+        // Resolve price and unit/weight
         let price = product.price;
         let discountedPrice = product.discounted_price;
         let availableStock = product.available_inventory ?? product.inventory ?? 99;
         let image = product.banner_image || product.images?.[0] || null;
+        let itemUnit =
+          product.weight?.trim() ||
+          product.unit?.trim() ||
+          (product.weight_in_grams ? `${product.weight_in_grams}g` : null);
 
         if (variantSku && product.variants) {
           const variant = product.variants.find((v) => v.sku === variantSku);
@@ -64,8 +80,26 @@ export const useCartStore = create<CartState>()(
             if (variant.images && variant.images.length > 0) {
               image = variant.images[0];
             }
+            if (variant.weight?.trim()) {
+              itemUnit = variant.weight.trim();
+            } else if (variant.weight_in_grams) {
+              itemUnit = `${variant.weight_in_grams}g`;
+            } else if (variant.name && variant.name.toLowerCase() !== product.name.toLowerCase()) {
+              itemUnit = variant.name;
+            }
           }
         }
+
+        const isProductDairy = Boolean(
+          product.isDairy !== false &&
+          (product as any).is_dairy !== false &&
+          (product as any).isDairy !== "false" &&
+          (product as any).is_dairy !== "false" &&
+          !product.name?.toLowerCase().includes("chura") &&
+          !product.name?.toLowerCase().includes("poha") &&
+          !product.name?.toLowerCase().includes("makhana") &&
+          !product.name?.toLowerCase().includes("sattu")
+        );
 
         const existingIndex = state.items.findIndex(
           (item) =>
@@ -79,6 +113,8 @@ export const useCartStore = create<CartState>()(
             ...updated[existingIndex],
             quantity: newQty,
             availableStock,
+            unit: itemUnit,
+            isDairy: isProductDairy,
           };
           set({ items: updated, outletId: effectiveOutletId });
         } else {
@@ -86,12 +122,13 @@ export const useCartStore = create<CartState>()(
             productId: product._id,
             variantSku: variantSku || null,
             name: product.name,
-            unit: product.unit || null,
+            unit: itemUnit,
             price,
             discountedPrice,
             image,
             quantity,
             availableStock,
+            isDairy: isProductDairy,
           };
           set({
             items: [...state.items, newItem],

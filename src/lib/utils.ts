@@ -5,9 +5,26 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatPrice(amount?: number | null): string {
+export function parseDecimal(val: any): number {
+  if (val === undefined || val === null) return 0;
+  if (typeof val === "number") return isNaN(val) ? 0 : val;
+  if (typeof val === "string") {
+    const parsed = parseFloat(val);
+    return isNaN(parsed) ? 0 : parsed;
+  }
+  if (typeof val === "object") {
+    if (val.$numberDecimal !== undefined) {
+      const parsed = parseFloat(val.$numberDecimal);
+      return isNaN(parsed) ? 0 : parsed;
+    }
+  }
+  return 0;
+}
+
+export function formatPrice(amount?: any): string {
   if (amount === undefined || amount === null) return "₹0";
-  return `₹${Number(amount).toLocaleString("en-IN")}`;
+  const num = parseDecimal(amount);
+  return `₹${Math.round(num).toLocaleString("en-IN")}`;
 }
 
 export function formatDateTime(dateStr?: string | null): string {

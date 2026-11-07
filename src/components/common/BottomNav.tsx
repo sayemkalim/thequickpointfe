@@ -53,7 +53,7 @@ function BottomNavContent() {
               className={`flex flex-col items-center justify-center flex-1 py-1 transition-all duration-200 relative group ${
                 isActive
                   ? "text-[#990000]"
-                  : "text-[#6F665C] hover:text-[#29231F]"
+                  : "text-[#1A1A1A] hover:text-black"
               }`}
             >
               {/* Active subtle pill highlight */}
@@ -73,7 +73,7 @@ function BottomNavContent() {
                 className={`text-[12px] tracking-wide transition-all mt-0.5 leading-none ${
                   isActive
                     ? "font-bold text-[#990000]"
-                    : "font-medium text-[#6F665C]"
+                    : "font-medium text-[#1A1A1A]"
                 }`}
               >
                 {item.label}
@@ -104,12 +104,12 @@ function BottomNavFallback() {
             <Link
               key={item.href}
               href={item.href}
-              className="flex flex-col items-center justify-center flex-1 py-1 text-[#6F665C]"
+              className="flex flex-col items-center justify-center flex-1 py-1 text-[#1A1A1A]"
             >
               <div className="flex items-center justify-center w-10 h-7 rounded-full bg-transparent">
                 <Icon className="w-4.5 h-4.5 stroke-[1.8]" />
               </div>
-              <span className="text-[12px] tracking-wide mt-0.5 leading-none font-medium text-[#6F665C]">
+              <span className="text-[12px] tracking-wide mt-0.5 leading-none font-medium text-[#1A1A1A]">
                 {item.label}
               </span>
             </Link>

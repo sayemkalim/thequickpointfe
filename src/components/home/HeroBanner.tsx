@@ -210,7 +210,7 @@ export default function HeroBanner({ onOpenOutletModal }: HeroBannerProps) {
                   e.preventDefault();
                   api?.scrollPrev();
                 }}
-                className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-[#E8DCC8]/80 bg-[#FFFCF5]/90 hover:bg-[#990000] hover:text-white hover:border-[#990000] text-[#29231F] flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 shadow-md cursor-pointer"
+                className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-[#E8DCC8]/80 bg-[#FFFCF5]/90 hover:bg-[#990000] hover:text-white hover:border-[#990000] text-black flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 shadow-md cursor-pointer"
                 aria-label="Previous banner"
               >
                 <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -220,7 +220,7 @@ export default function HeroBanner({ onOpenOutletModal }: HeroBannerProps) {
                   e.preventDefault();
                   api?.scrollNext();
                 }}
-                className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-[#E8DCC8]/80 bg-[#FFFCF5]/90 hover:bg-[#990000] hover:text-white hover:border-[#990000] text-[#29231F] flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 shadow-md cursor-pointer"
+                className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-[#E8DCC8]/80 bg-[#FFFCF5]/90 hover:bg-[#990000] hover:text-white hover:border-[#990000] text-black flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 shadow-md cursor-pointer"
                 aria-label="Next banner"
               >
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />

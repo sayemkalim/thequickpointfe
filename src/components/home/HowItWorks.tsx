@@ -15,7 +15,7 @@ const STEPS = [
     icon: ShoppingBag,
     title: "Reserve Live Stock Online",
     description:
-      "Select fresh milk, bilona ghee, or malai paneer. Your items are reserved in the branch chiller.",
+      "Select fresh milk, bilona ghee, or malai paneer. Your items are reserved at your chosen branch.",
   },
   {
     step: "03",
@@ -28,13 +28,13 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section className="py-8 sm:py-12 bg-[#FFF4B8]/20 border-t border-[#E8DCC8]">
+    <section className="py-8 sm:py-12 bg-[#F5EBD8]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-7">
           <span className="text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
             Effortless Collection
           </span>
-          <h2 className="font-serif font-normal text-2xl sm:text-3xl md:text-4xl text-[#29231F] tracking-tight">
+          <h2 className="font-serif font-normal text-2xl sm:text-3xl md:text-4xl text-black tracking-tight">
             How Counter Pickup Works
           </h2>
           <SectionDivider className="mt-2" />
@@ -57,10 +57,10 @@ export default function HowItWorks() {
                   <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
 
-                <h3 className="font-serif font-medium text-base sm:text-lg text-[#29231F] mb-1">
+                <h3 className="font-serif font-medium text-base sm:text-lg text-black mb-1">
                   {item.title}
                 </h3>
-                <p className="text-xs text-[#6F665C] leading-relaxed max-w-xs">
+                <p className="text-xs text-[#1A1A1A] leading-relaxed max-w-xs">
                   {item.description}
                 </p>
               </div>

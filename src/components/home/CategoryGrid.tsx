@@ -69,14 +69,14 @@ export default function CategoryGrid() {
   }, [api]);
 
   return (
-    <section className="py-8 sm:py-14 bg-[#F5EBD8] border-b border-[#E8DCC8]">
+    <section className="py-8 sm:py-14 bg-[#F5EBD8]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-8">
           <span className="text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
             Artisanal Selection
           </span>
-          <h2 className="font-serif font-normal text-2xl sm:text-4xl text-[#29231F] tracking-tight">
+          <h2 className="font-serif font-normal text-2xl sm:text-4xl text-black tracking-tight">
             Explore Handcrafted Categories
           </h2>
           <SectionDivider className="mt-2" />
@@ -111,7 +111,7 @@ export default function CategoryGrid() {
                       sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 20vw"
                       className="object-cover object-center group-hover:scale-106 transition-transform duration-500"
                     />
-                    <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-[#FFFCF5]/90 backdrop-blur-2xs text-[#29231F] text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full border border-[#E8DCC8] shadow-2xs">
+                    <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-[#FFFCF5]/90 backdrop-blur-2xs text-black text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full border border-[#E8DCC8] shadow-2xs">
                       {cat.badge}
                     </div>
                   </div>
@@ -119,12 +119,12 @@ export default function CategoryGrid() {
                   {/* Title & Subtitle */}
                   <div className="space-y-0.5 px-0.5 pb-0.5">
                     <div className="flex items-center justify-between gap-1">
-                      <h3 className="font-serif font-medium text-xs sm:text-sm text-[#29231F] group-hover:text-[#990000] transition-colors line-clamp-1">
+                      <h3 className="font-serif font-medium text-xs sm:text-sm text-black group-hover:text-[#990000] transition-colors line-clamp-1">
                         {cat.name}
                       </h3>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#6F665C] group-hover:text-[#990000] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#1A1A1A] group-hover:text-[#990000] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
                     </div>
-                    <p className="text-[12px] sm:text-[13px] text-[#6F665C] line-clamp-1">
+                    <p className="text-[12px] sm:text-[13px] text-[#1A1A1A] line-clamp-1">
                       {cat.subtitle}
                     </p>
                   </div>
@@ -145,10 +145,10 @@ export default function CategoryGrid() {
                   <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-widest text-[#990000] block">
                     Catalog
                   </span>
-                  <h3 className="font-serif font-medium text-xs sm:text-sm text-[#29231F]">
+                  <h3 className="font-serif font-medium text-xs sm:text-sm text-black">
                     All Products
                   </h3>
-                  <p className="text-[12px] text-[#6F665C] line-clamp-1">
+                  <p className="text-[12px] text-[#1A1A1A] line-clamp-1">
                     Explore full range
                   </p>
                 </div>

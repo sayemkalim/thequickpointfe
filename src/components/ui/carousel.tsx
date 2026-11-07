@@ -198,7 +198,7 @@ const CarouselPrevious = React.forwardRef<
       disabled={!canScrollPrev}
       aria-label="Previous slide"
       className={cn(
-        "absolute h-8 w-8 sm:h-10 sm:w-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[#29231F] shadow-md transition-all flex items-center justify-center cursor-pointer disabled:pointer-events-none disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#990000] hover:text-white hover:border-[#990000] active:scale-95 z-20",
+        "absolute h-8 w-8 sm:h-10 sm:w-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-black shadow-md transition-all flex items-center justify-center cursor-pointer disabled:pointer-events-none disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#990000] hover:text-white hover:border-[#990000] active:scale-95 z-20",
         orientation === "horizontal"
           ? "left-0 sm:-left-5 top-1/2 -translate-y-1/2"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
@@ -227,7 +227,7 @@ const CarouselNext = React.forwardRef<
       disabled={!canScrollNext}
       aria-label="Next slide"
       className={cn(
-        "absolute h-8 w-8 sm:h-10 sm:w-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[#29231F] shadow-md transition-all flex items-center justify-center cursor-pointer disabled:pointer-events-none disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#990000] hover:text-white hover:border-[#990000] active:scale-95 z-20",
+        "absolute h-8 w-8 sm:h-10 sm:w-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-black shadow-md transition-all flex items-center justify-center cursor-pointer disabled:pointer-events-none disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#990000] hover:text-white hover:border-[#990000] active:scale-95 z-20",
         orientation === "horizontal"
           ? "right-0 sm:-right-5 top-1/2 -translate-y-1/2"
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",

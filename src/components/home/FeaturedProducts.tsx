@@ -27,13 +27,16 @@ interface FeaturedProductsProps {
 export default function FeaturedProducts({
   onOpenOutletModal,
 }: FeaturedProductsProps) {
-  const { data, isLoading } = useProducts({ per_page: 8 });
+  const { data, isLoading } = useProducts({ per_page: 24 });
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(0);
 
+  // Strictly filter products where isDairy === true (Featured Dairy Essentials)
   const products: Product[] =
-    data?.data && Array.isArray(data.data) ? data.data : [];
+    data?.data && Array.isArray(data.data)
+      ? data.data.filter((p) => p.isDairy === true)
+      : [];
 
   useEffect(() => {
     if (!api) return;
@@ -51,15 +54,15 @@ export default function FeaturedProducts({
   }
 
   return (
-    <section className="py-8 sm:py-14 bg-[#FFF4B8]/20 border-y border-[#E8DCC8]">
+    <section className="pt-8 pb-4 sm:pt-14 sm:pb-6 bg-[#F5EBD8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Clean Editorial Header */}
         <div className="mb-5 sm:mb-7 max-w-2xl">
-          <h2 className="font-serif font-medium text-xl sm:text-3xl text-[#29231F] tracking-tight">
+          <h2 className="font-serif font-medium text-xl sm:text-3xl text-black tracking-tight">
             Featured Dairy Essentials
           </h2>
-          <p className="text-[13px] sm:text-sm text-[#6F665C] mt-1 leading-relaxed">
-            Handcrafted farm dairy reserved in cold chillers at your chosen Bihar branch.
+          <p className="text-[13px] sm:text-sm text-[#1A1A1A] mt-1 leading-relaxed">
+            Handcrafted farm dairy fresh from local Bihar farms.
           </p>
         </div>
 
@@ -113,10 +116,10 @@ export default function FeaturedProducts({
                     <span className="text-[10px] sm:text-[11px] uppercase font-semibold tracking-widest text-[#990000] block">
                       More Items
                     </span>
-                    <h3 className="font-serif font-medium text-sm sm:text-lg text-[#29231F]">
+                    <h3 className="font-serif font-medium text-sm sm:text-lg text-black">
                       Full Catalog
                     </h3>
-                    <p className="text-[10px] sm:text-[11px] text-[#6F665C] leading-tight line-clamp-2">
+                    <p className="text-[10px] sm:text-[11px] text-[#1A1A1A] leading-tight line-clamp-2">
                       See all fresh milk, bilona ghee, curd & paneer.
                     </p>
                   </div>

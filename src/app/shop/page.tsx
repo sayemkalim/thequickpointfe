@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import ProductCard from "@/components/product/ProductCard";
@@ -11,12 +12,7 @@ import { useOutletStore } from "@/store/useOutletStore";
 import { Button } from "@/ui/button";
 import { Product } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  MapPin,
-  Milk,
-  FilterX,
-  X,
-} from "lucide-react";
+import { FilterX, X } from "lucide-react";
 
 // Categorized Filter Chips
 const DAIRY_CATEGORIES = [
@@ -47,13 +43,13 @@ function ShopContent() {
     if (q !== null) setSearchQuery(q);
   }, [searchParams]);
 
-  // TanStack Query products call
+  // TanStack Query products call - strictly real backend data
   const { data: apiData, isLoading } = useProducts({
     search: searchQuery || undefined,
     category: selectedCategory !== "all" ? selectedCategory : undefined,
   });
 
-  // Extract products from API
+  // Extract products from API - strictly real products only, no mock/dummy data
   const rawProducts: Product[] = useMemo(() => {
     if (apiData?.data && Array.isArray(apiData.data)) {
       return apiData.data;
@@ -66,14 +62,23 @@ function ShopContent() {
     return rawProducts
       .filter((p) => {
         // Enforce in-stock only
-        const stock = p.available_inventory ?? p.inventory ?? 0;
-        if (stock <= 0 || p.is_out_of_stock) return false;
+        const stock = p.available_inventory ?? p.inventory;
+        if (p.is_out_of_stock || (stock !== undefined && stock <= 0)) return false;
 
         if (selectedCategory !== "all") {
           const cat = selectedCategory.toLowerCase();
           const pCat = p.dairyCategory?.toLowerCase() || "";
+          const catObjName =
+            typeof p.category === "object" && p.category?.name
+              ? p.category.name.toLowerCase()
+              : typeof p.category === "string"
+              ? p.category.toLowerCase()
+              : "";
           const nameLower = p.name.toLowerCase();
-          const matches = pCat.includes(cat) || nameLower.includes(cat);
+          const matches =
+            pCat.includes(cat) ||
+            catObjName.includes(cat) ||
+            nameLower.includes(cat);
           if (!matches) return false;
         }
 
@@ -111,99 +116,143 @@ function ShopContent() {
     <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
       <Header />
 
-      <main className="grow py-8 sm:py-12">
+      <main className="grow py-6 sm:py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          {/* Product Grid */}
-          <div>
-            {/* Top Bar: Product Count & Sort Filter */}
-            <div className="flex items-center justify-between gap-4 pb-3 mb-6 border-b border-[#E8DCC8]/70 flex-wrap">
-              {/* Left: Product Counter & Active Search Badge */}
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="font-serif font-bold text-base sm:text-lg text-[#29231F]">
-                  All Dairy Products
-                </span>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FAF5ED] border border-[#E8DCC8] text-[11px] sm:text-xs font-semibold text-[#6F665C]">
-                  Showing {filteredProducts.length} {filteredProducts.length === 1 ? "product" : "products"}
-                </span>
-
-                {searchQuery && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFF4B8] text-[#990000] text-xs font-medium border border-[#E8DCC8]">
-                    Search: &ldquo;{searchQuery}&rdquo;
-                    <button
-                      onClick={() => setSearchQuery("")}
-                      className="hover:text-black cursor-pointer text-xs font-bold leading-none ml-0.5"
-                      title="Clear search"
-                    >
-                      <X className="w-3 h-3 inline" />
-                    </button>
-                  </span>
+          {/* Shop Header & Controls */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E8DCC8]">
+            <div>
+              <nav className="text-[11px] text-[#444444] mb-1 flex items-center gap-1.5 font-medium">
+                <Link href="/" className="hover:text-[#990000] transition-colors">Home</Link>
+                <span>/</span>
+                <span className="text-black font-semibold">Shop</span>
+                {selectedCategory !== "all" && (
+                  <>
+                    <span>/</span>
+                    <span className="text-[#990000] capitalize">
+                      {DAIRY_CATEGORIES.find((c) => c.id === selectedCategory)?.label || selectedCategory}
+                    </span>
+                  </>
                 )}
-              </div>
-
-              {/* Right: Sorting Filter Dropdown */}
-              <div className="flex items-center gap-2.5 ml-auto">
-                <span className="text-xs text-[#6F665C] font-semibold hidden sm:inline">Sort by:</span>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
-                  aria-label="Sort products"
-                  className="bg-[#fefbf3] border border-[#E8DCC8] rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#29231F] focus:outline-none focus:ring-1 focus:ring-[#990000] cursor-pointer shadow-2xs hover:border-[#990000]/60 transition-colors"
-                >
-                  <option value="featured">Featured First</option>
-                  <option value="best_seller">Best Sellers</option>
-                  <option value="price_asc">Price: Low to High</option>
-                  <option value="price_desc">Price: High to Low</option>
-                </select>
-
-                {hasActiveFilters && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={clearAllFilters}
-                    className="text-xs text-[#990000] gap-1 h-8 px-2 hover:bg-[#990000]/10"
-                  >
-                    <FilterX className="w-3.5 h-3.5" />
-                    Reset
-                  </Button>
-                )}
-              </div>
+              </nav>
+              <h1 className="font-serif font-bold text-2xl sm:text-3xl text-black tracking-tight">
+                {selectedCategory === "all"
+                  ? "All Dairy Products"
+                  : DAIRY_CATEGORIES.find((c) => c.id === selectedCategory)?.label || "Dairy Collection"}
+              </h1>
+              <p className="text-xs text-[#1A1A1A] mt-1">
+                Showing <span className="font-bold text-black">{filteredProducts.length}</span> {filteredProducts.length === 1 ? "dairy item" : "dairy items"}
+              </p>
             </div>
 
-            {/* Skeletons while loading */}
+            {/* Right: Sort & Filter Reset */}
+            <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:ml-auto">
+              <label htmlFor="shop-sort" className="text-xs font-semibold text-[#1A1A1A] whitespace-nowrap">
+                Sort by:
+              </label>
+              <select
+                id="shop-sort"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                aria-label="Sort products"
+                className="bg-[#fefbf3] border border-[#E8DCC8] rounded-full px-3.5 py-1.5 text-xs font-semibold text-black focus:outline-none focus:ring-1 focus:ring-[#990000] cursor-pointer shadow-2xs hover:border-[#990000]/60 transition-colors"
+              >
+                <option value="featured">Featured First</option>
+                <option value="best_seller">Best Sellers</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+              </select>
+
+              {hasActiveFilters && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearAllFilters}
+                  className="text-xs text-[#990000] gap-1 h-8 px-2 hover:bg-[#990000]/10"
+                >
+                  <FilterX className="w-3.5 h-3.5" />
+                  Reset
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Category Filter Chips Bar */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+            {DAIRY_CATEGORIES.map((cat) => {
+              const isActive = selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer uppercase tracking-wider ${
+                    isActive
+                      ? "bg-[#990000] text-white shadow-xs"
+                      : "bg-[#fefbf3] border border-[#E8DCC8] text-black hover:border-[#990000] hover:bg-white"
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Search Indicator */}
+          {searchQuery && (
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF4B8] text-[#990000] text-xs font-medium border border-[#E8DCC8]">
+                Search: &ldquo;{searchQuery}&rdquo;
+                <button
+                  onClick={() => setSearchQuery("")}
+                  className="hover:text-black cursor-pointer text-xs font-bold leading-none ml-1"
+                  title="Clear search"
+                >
+                  <X className="w-3 h-3 inline" />
+                </button>
+              </span>
+            </div>
+          )}
+
+          {/* Product Grid / Empty State / Loading State */}
+          <div>
             {isLoading || !apiData ? (
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
+                {[1, 2, 3, 4].map((n) => (
                   <div
                     key={n}
-                    className="rounded-xl border border-[#E8DCC8] bg-[#FFFCF5] p-3 sm:p-3.5 space-y-3"
+                    className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-3 sm:p-3.5 space-y-3"
                   >
-                    <Skeleton className="w-full aspect-square rounded-lg" />
-                    <Skeleton className="h-4 w-3/4 rounded" />
-                    <Skeleton className="h-3 w-1/2 rounded" />
+                    <Skeleton className="w-full aspect-square rounded-lg bg-[#E8DCC8]/40" />
+                    <Skeleton className="h-4 w-3/4 rounded bg-[#E8DCC8]/40" />
+                    <Skeleton className="h-3 w-1/2 rounded bg-[#E8DCC8]/40" />
                     <div className="flex justify-between items-center pt-2">
-                      <Skeleton className="h-5 w-14 rounded" />
-                      <Skeleton className="h-7 w-20 rounded-md" />
+                      <Skeleton className="h-5 w-14 rounded bg-[#E8DCC8]/40" />
+                      <Skeleton className="h-7 w-20 rounded-md bg-[#E8DCC8]/40" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-12 text-center space-y-4 max-w-md mx-auto shadow-2xs">
-                <div className="w-14 h-14 rounded-2xl bg-[#FFF4B8] text-[#990000] flex items-center justify-center mx-auto">
-                  <FilterX className="w-6 h-6" />
+              <div className="rounded-2xl border border-[#E8DCC8] bg-[#fefbf3] p-8 sm:p-12 text-center space-y-4 max-w-md mx-auto shadow-2xs my-8">
+                <div className="w-14 h-14 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto">
+                  <FilterX className="w-6 h-6 stroke-[2]" />
                 </div>
-                <h3 className="font-serif font-bold text-xl text-[#29231F]">
+                <h3 className="font-serif font-bold text-xl text-black">
                   No products found
                 </h3>
-                <p className="text-xs text-[#6F665C]">
+                <p className="text-xs sm:text-sm text-[#1A1A1A] leading-relaxed">
                   Try adjusting your search terms or clearing selected category filters.
                 </p>
-                <Button variant="primary" size="sm" onClick={clearAllFilters}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={clearAllFilters}
+                  className="bg-[#990000] hover:bg-[#800000] text-white text-xs px-5 py-2 rounded-lg font-semibold cursor-pointer"
+                >
                   View All Products
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
                 {filteredProducts.map((product) => (
                   <ProductCard
                     key={product._id}
@@ -213,6 +262,40 @@ function ShopContent() {
                 ))}
               </div>
             )}
+          </div>
+
+          {/* Quality Trust Props */}
+          <div className="mt-14 pt-8 border-t border-[#E8DCC8]">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+              <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-4 text-center space-y-1">
+                <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
+                  ✓
+                </div>
+                <h4 className="font-serif font-bold text-sm text-black">100% Pure & Tested</h4>
+                <p className="text-[11px] text-[#1A1A1A]">Zero chemical additives or synthetic adulteration.</p>
+              </div>
+              <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-4 text-center space-y-1">
+                <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
+                  🌱
+                </div>
+                <h4 className="font-serif font-bold text-sm text-black">Daily Farm Fresh</h4>
+                <p className="text-[11px] text-[#1A1A1A]">Sourced directly from local indigenous farms.</p>
+              </div>
+              <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-4 text-center space-y-1">
+                <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
+                  🏺
+                </div>
+                <h4 className="font-serif font-bold text-sm text-black">Traditional Churn</h4>
+                <p className="text-[11px] text-[#1A1A1A]">Slow-crafted with heritage wooden bilona methods.</p>
+              </div>
+              <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-4 text-center space-y-1">
+                <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
+                  ⚡
+                </div>
+                <h4 className="font-serif font-bold text-sm text-black">Instant Outlet Pickup</h4>
+                <p className="text-[11px] text-[#1A1A1A]">Order online, collect immediately at counter.</p>
+              </div>
+            </div>
           </div>
         </div>
       </main>
@@ -231,7 +314,7 @@ export default function ShopPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-sm text-[#6F665C]">
+        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-sm text-[#1A1A1A]">
           Loading Shop...
         </div>
       }

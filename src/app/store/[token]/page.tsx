@@ -92,10 +92,10 @@ function QrStoreContent({
               <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
                 <QrCode className="w-6 h-6 animate-pulse" />
               </div>
-              <h2 className="font-serif font-medium text-2xl text-[#29231F]">
+              <h2 className="font-serif font-medium text-2xl text-black">
                 Connecting to Branch...
               </h2>
-              <p className="text-xs text-[#6F665C] leading-relaxed">
+              <p className="text-xs text-[#1A1A1A] leading-relaxed">
                 Reading QR token and securing live chiller inventory.
               </p>
             </div>
@@ -104,10 +104,10 @@ function QrStoreContent({
               <div className="w-14 h-14 rounded-full bg-red-50 border border-red-200 flex items-center justify-center mx-auto text-red-600">
                 <AlertCircle className="w-6 h-6" />
               </div>
-              <h2 className="font-serif font-medium text-2xl text-[#29231F]">
+              <h2 className="font-serif font-medium text-2xl text-black">
                 QR Code Not Found
               </h2>
-              <p className="text-xs text-[#6F665C] leading-relaxed">
+              <p className="text-xs text-[#1A1A1A] leading-relaxed">
                 {error}
               </p>
               <div className="pt-2">
@@ -131,20 +131,20 @@ function QrStoreContent({
                       <Badge variant="success" className="text-xs gap-1.5 rounded-full uppercase tracking-wider">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Connected
                       </Badge>
-                      <span className="text-xs font-mono text-[#6F665C] bg-[#FFF4B8] px-2.5 py-0.5 rounded-full border border-[#E8DCC8]">
+                      <span className="text-xs font-mono text-[#1A1A1A] bg-[#FFF4B8] px-2.5 py-0.5 rounded-full border border-[#E8DCC8]">
                         {scannedOutlet.code}
                       </span>
                     </div>
 
-                    <h1 className="font-serif font-medium text-3xl sm:text-4xl text-[#29231F] tracking-tight">
+                    <h1 className="font-serif font-medium text-3xl sm:text-4xl text-black tracking-tight">
                       QuickPoint — {scannedOutlet.name}
                     </h1>
 
-                    <p className="text-xs sm:text-sm text-[#6F665C] leading-relaxed max-w-xl">
+                    <p className="text-xs sm:text-sm text-[#1A1A1A] leading-relaxed max-w-xl">
                       Your browsing session is connected to this local branch. Orders placed now are reserved immediately in this store&apos;s cold chillers for instant collection.
                     </p>
 
-                    <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-[#6F665C]">
+                    <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-[#1A1A1A]">
                       <div className="flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-[#990000]" />
                         <span>
@@ -161,7 +161,7 @@ function QrStoreContent({
                       </div>
                       {scannedOutlet.phone && (
                         <div className="flex items-center gap-1.5">
-                          <Phone className="w-3.5 h-3.5 text-[#6F665C]" />
+                          <Phone className="w-3.5 h-3.5 text-[#1A1A1A]" />
                           <span>{scannedOutlet.phone}</span>
                         </div>
                       )}
@@ -173,10 +173,10 @@ function QrStoreContent({
                     <div className="w-10 h-10 rounded-full bg-[#FFFCF5] border border-[#E8DCC8] text-[#990000] flex items-center justify-center mx-auto shadow-xs">
                       <ShoppingBag className="w-4 h-4" />
                     </div>
-                    <h3 className="font-serif font-medium text-lg text-[#29231F]">
+                    <h3 className="font-serif font-medium text-lg text-black">
                       Direct Pickup Ready
                     </h3>
-                    <p className="text-xs text-[#6F665C] leading-relaxed">
+                    <p className="text-xs text-[#1A1A1A] leading-relaxed">
                       Collect items at the counter in under 3 minutes with your OTP.
                     </p>
                     <Link href="/shop" className="block pt-2">
@@ -195,10 +195,10 @@ function QrStoreContent({
                   <span className="text-[13px] font-semibold uppercase tracking-widest text-[#990000] block mb-1">
                     Live Stock
                   </span>
-                  <h2 className="font-serif font-medium text-2xl sm:text-3xl text-[#29231F] tracking-tight">
+                  <h2 className="font-serif font-medium text-2xl sm:text-3xl text-black tracking-tight">
                     In Stock at {scannedOutlet.name}
                   </h2>
-                  <p className="text-xs text-[#6F665C] mt-1">
+                  <p className="text-xs text-[#1A1A1A] mt-1">
                     Pure whole cow milk, handcrafted A2 bilona ghee, and fresh malai paneer ready for immediate pickup.
                   </p>
                 </div>
@@ -227,7 +227,7 @@ export default function QrStorePage({
   return (
     <React.Suspense
       fallback={
-        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-xs text-[#6F665C]">
+        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-xs text-[#1A1A1A]">
           Connecting to outlet...
         </div>
       }

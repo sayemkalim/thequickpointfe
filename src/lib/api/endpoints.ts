@@ -170,6 +170,8 @@ export const bannerApi = {
 // ==========================================
 // Order & Payment APIs
 // ==========================================
+import { DeliveryAddress, CashfreeGatewayDetails } from "@/types";
+
 export interface CheckoutRequest {
   franchiseId: string;
   items: {
@@ -184,19 +186,39 @@ export interface CheckoutRequest {
   isQrLocked?: boolean;
 }
 
+export interface CheckoutGatewayDetails {
+  provider: string;
+  payment_session_id?: string;
+  cf_order_id?: string;
+  order_status?: string;
+  razorpayOrderId?: string;
+  amount?: number;
+  currency?: string;
+  keyId?: string;
+}
+
 export interface CheckoutResponse {
   order: Order;
-  gatewayDetails: {
-    provider: string;
-    razorpayOrderId?: string;
-    amount?: number;
-    currency?: string;
-    keyId?: string;
-  };
-  pickupDetails: {
+  gatewayDetails: CheckoutGatewayDetails;
+  pickupDetails?: {
     fulfillmentType: string;
     franchiseId: string;
   };
+}
+
+export interface DeliveryCheckoutRequest {
+  items: {
+    product: string;
+    quantity: number;
+  }[];
+  address: DeliveryAddress;
+  paymentMode: "ONLINE" | "COD";
+  paymentGateway?: "cashfree" | "razorpay";
+}
+
+export interface ConfirmPaymentRequest {
+  orderId: string;
+  gateway: "cashfree" | "razorpay" | string;
 }
 
 export interface VerifyPaymentRequest {
@@ -221,6 +243,57 @@ export const orderApi = {
       data
     );
     return response.data;
+  },
+
+  checkoutDelivery: async (
+    data: DeliveryCheckoutRequest,
+    isGuest: boolean = false
+  ): Promise<ApiResponse<{ order: Order; gatewayDetails: CheckoutGatewayDetails }>> => {
+    const endpoint = isGuest ? "/api/order/guest" : "/api/order";
+    try {
+      const response = await apiClient.post<ApiResponse<{ order: Order; gatewayDetails: CheckoutGatewayDetails }>>(
+        endpoint,
+        data
+      );
+      return response.data;
+    } catch (err: unknown) {
+      if (!isGuest) {
+        // Fallback to guest endpoint if user endpoint fails
+        const fallback = await apiClient.post<ApiResponse<{ order: Order; gatewayDetails: CheckoutGatewayDetails }>>(
+          "/api/order/guest",
+          data
+        );
+        return fallback.data;
+      }
+      throw err;
+    }
+  },
+
+  confirmCashfreePayment: async (
+    data: ConfirmPaymentRequest
+  ): Promise<ApiResponse<Order>> => {
+    try {
+      const response = await apiClient.post<ApiResponse<Order>>(
+        "/api/dairy/orders/confirm-payment",
+        data
+      );
+      return response.data;
+    } catch (err: unknown) {
+      // Fallback for non-dairy / standard home delivery orders
+      try {
+        const fallback = await apiClient.post<ApiResponse<Order>>(
+          "/api/order/confirm-payment",
+          data
+        );
+        return fallback.data;
+      } catch {
+        const response = await apiClient.post<ApiResponse<Order>>(
+          "/api/dairy/orders/verify-payment",
+          data
+        );
+        return response.data;
+      }
+    }
   },
 
   verifyPayment: async (
@@ -252,10 +325,17 @@ export const orderApi = {
   },
 
   getOrderById: async (orderId: string): Promise<ApiResponse<Order>> => {
-    const response = await apiClient.get<ApiResponse<Order>>(
-      `/api/dairy/orders/${orderId}`
-    );
-    return response.data;
+    try {
+      const response = await apiClient.get<ApiResponse<Order>>(
+        `/api/dairy/orders/${orderId}`
+      );
+      return response.data;
+    } catch {
+      const response = await apiClient.get<ApiResponse<Order>>(
+        `/api/order/${orderId}`
+      );
+      return response.data;
+    }
   },
 
   getRazorpayConfig: async (): Promise<ApiResponse<RazorpayConfigResponse>> => {

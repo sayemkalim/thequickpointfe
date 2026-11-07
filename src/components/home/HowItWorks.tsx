@@ -1,5 +1,6 @@
 import React from "react";
 import { QrCode, ShoppingBag, KeyRound } from "lucide-react";
+import SectionDivider from "@/components/common/SectionDivider";
 
 const STEPS = [
   {
@@ -27,18 +28,16 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section className="py-8 sm:py-12 md:py-16 bg-[#FFF4B8]/20 border-t border-[#E8DCC8]">
+    <section className="py-8 sm:py-12 bg-[#FFF4B8]/20 border-t border-[#E8DCC8]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-8 md:mb-10">
+        <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-7">
           <span className="text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
             Effortless Collection
           </span>
           <h2 className="font-serif font-normal text-2xl sm:text-3xl md:text-4xl text-[#29231F] tracking-tight">
             How Counter Pickup Works
           </h2>
-          <p className="text-xs sm:text-sm text-[#6F665C] mt-1 sm:mt-1.5 leading-relaxed max-w-lg mx-auto">
-            Zero transit delays, zero delivery fees. Your fresh dairy reserved in commercial refrigeration until you arrive.
-          </p>
+          <SectionDivider className="mt-2" />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 md:gap-6">

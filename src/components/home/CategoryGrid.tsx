@@ -12,6 +12,7 @@ import {
   CarouselNext,
   type CarouselApi,
 } from "@/components/ui/carousel";
+import SectionDivider from "@/components/common/SectionDivider";
 
 const CATEGORIES = [
   {
@@ -68,19 +69,17 @@ export default function CategoryGrid() {
   }, [api]);
 
   return (
-    <section className="py-10 sm:py-20 bg-[#F5EBD8] border-b border-[#E8DCC8]">
+    <section className="py-8 sm:py-14 bg-[#F5EBD8] border-b border-[#E8DCC8]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-12">
+        <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-8">
           <span className="text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
             Artisanal Selection
           </span>
           <h2 className="font-serif font-normal text-2xl sm:text-4xl text-[#29231F] tracking-tight">
             Explore Handcrafted Categories
           </h2>
-          <p className="text-[13px] sm:text-sm text-[#6F665C] mt-1.5 leading-relaxed max-w-lg mx-auto">
-            Prepared exclusively from indigenous desi cow milk using age-old slow churn methods.
-          </p>
+          <SectionDivider className="mt-2" />
         </div>
 
         {/* Shadcn Horizontal Category Slider */}

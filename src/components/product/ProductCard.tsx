@@ -89,44 +89,37 @@ export default function ProductCard({
   };
 
   return (
-    <div className="group rounded-xl border border-[#E8DCC8] bg-[#FFFCF5] p-3 sm:p-3.5 flex flex-col justify-between transition-all duration-300 hover:shadow-lg hover:border-[#990000]/40 hover:-translate-y-0.5 relative h-full">
+    <div className="group rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-3 sm:p-3.5 flex flex-col justify-between transition-all duration-300 hover:shadow-md hover:border-[#990000]/40 relative h-full">
       <div>
         {/* Minimal Image Container with Clean Badges */}
         <Link
           href={`/shop/${product._id}`}
-          className="block relative aspect-square rounded-lg overflow-hidden bg-[#F5EBD8]/60 mb-2.5 sm:mb-3"
+          className="block relative aspect-square rounded-lg overflow-hidden bg-[#fefbf3] border border-[#E8DCC8]/60 p-2 mb-2.5 sm:mb-3 flex items-center justify-center"
         >
-          <Image
-            src={resolveImage()}
-            alt={product.name}
-            fill
-            unoptimized
-            sizes="(max-width: 640px) 48vw, (max-width: 1024px) 33vw, 20vw"
-            className="object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
-          />
+          <div className="relative w-full h-full flex items-center justify-center">
+            <Image
+              src={resolveImage()}
+              alt={product.name}
+              fill
+              unoptimized
+              sizes="(max-width: 640px) 48vw, (max-width: 1024px) 33vw, 20vw"
+              className="object-contain group-hover:scale-105 transition-transform duration-500 ease-out"
+            />
+          </div>
 
           {/* Unit Badge (e.g. 500ml / 1L / 500g) */}
           {product.unit && (
-            <div className="absolute top-2 left-2">
-              <span className="text-[11px] sm:text-[12px] font-medium tracking-wide bg-[#FFFCF5]/95 backdrop-blur-xs text-[#29231F] px-2 py-0.5 rounded-md border border-[#E8DCC8] shadow-2xs">
+            <div className="absolute top-2 left-2 z-10">
+              <span className="text-[10px] sm:text-[11px] font-bold tracking-wide bg-[#FAF5ED] text-[#29231F] px-2 py-0.5 rounded-md border border-[#E8DCC8] shadow-2xs">
                 {product.unit}
-              </span>
-            </div>
-          )}
-
-          {/* Discount Badge */}
-          {hasDiscount && (
-            <div className="absolute top-2 right-2">
-              <span className="text-[11px] sm:text-[12px] uppercase font-bold tracking-wider bg-[#990000] text-white px-2 py-0.5 rounded-md shadow-2xs">
-                {discountPercent}% OFF
               </span>
             </div>
           )}
 
           {/* Out of Stock Overlay */}
           {isOutOfStock && (
-            <div className="absolute inset-0 bg-[#29231F]/50 backdrop-blur-2xs flex items-center justify-center p-2 text-center">
-              <span className="bg-[#990000] text-white text-[11px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider shadow-sm">
+            <div className="absolute inset-0 bg-[#29231F]/50 backdrop-blur-2xs flex items-center justify-center p-2 text-center z-20">
+              <span className="bg-[#990000] text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider shadow-sm">
                 Out of Stock
               </span>
             </div>
@@ -134,15 +127,15 @@ export default function ProductCard({
         </Link>
 
         {/* Minimal Product Title & Category */}
-        <div className="space-y-0.5">
+        <div className="space-y-1">
           {product.dairyCategory && (
-            <span className="text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.18em] text-[#990000] block">
+            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#990000] block">
               {product.dairyCategory}
             </span>
           )}
 
           <Link href={`/shop/${product._id}`} className="block group-hover:text-[#990000] transition-colors">
-            <h3 className="font-serif font-semibold text-xs sm:text-[17px] text-[#29231F] line-clamp-1 leading-snug">
+            <h3 className="font-serif font-bold text-sm sm:text-base text-[#29231F] line-clamp-1 leading-snug">
               {product.name}
             </h3>
           </Link>
@@ -150,39 +143,46 @@ export default function ProductCard({
       </div>
 
       {/* Pricing and Animated Button */}
-      <div className="pt-2.5 sm:pt-3 mt-2 sm:mt-2.5 border-t border-[#E8DCC8]/60 space-y-2">
-        {/* Price Row */}
-        <div className="flex items-baseline gap-1.5">
-          <span className="font-serif font-bold text-sm sm:text-base text-[#29231F]">
+      <div className="pt-2.5 sm:pt-3 mt-2 sm:mt-2.5 border-t border-[#E8DCC8]/60 space-y-2.5">
+        {/* Price Row: Clean Sans-serif Numbers with Discount % */}
+        <div className="flex items-baseline gap-2 flex-wrap">
+          <span className="font-sans font-extrabold text-base sm:text-lg text-[#29231F] tracking-tight">
             {formatPrice(hasDiscount ? discountedPrice : price)}
           </span>
           {hasDiscount && (
-            <span className="text-[12px] sm:text-xs text-[#6F665C] line-through font-sans">
+            <span className="font-sans text-xs text-[#8C827A] line-through font-medium">
               {formatPrice(price)}
+            </span>
+          )}
+          {hasDiscount && discountPercent > 0 && (
+            <span className="font-sans text-xs font-bold text-[#990000]">
+              {discountPercent}% OFF
             </span>
           )}
         </div>
 
-        {/* Action Button with Hover Animation and Less Border Radius */}
+        {/* Symmetrical, Premium Brand Stepper */}
         {inCartQty > 0 ? (
-          <div className="flex items-center justify-between bg-[#FFF4B8] border border-[#E8DCC8] rounded-lg p-1 h-8 sm:h-9">
+          <div className="flex items-center justify-between bg-[#990000] text-white rounded-lg px-1.5 h-8 sm:h-9 shadow-xs transition-all duration-200">
             <button
+              type="button"
               onClick={handleDecrement}
-              className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#FFFCF5] border border-[#E8DCC8] flex items-center justify-center text-[#990000] hover:bg-white active:scale-95 transition-all cursor-pointer shadow-2xs"
+              className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-white/15 hover:bg-white/25 active:scale-90 flex items-center justify-center text-white transition-all cursor-pointer"
               aria-label="Decrease quantity"
             >
-              <Minus className="w-3 h-3 stroke-[2.2]" />
+              <Minus className="w-3.5 h-3.5 stroke-[2.5]" />
             </button>
-            <span className="font-bold text-[13px] sm:text-xs text-[#29231F] px-2 font-mono">
-              {inCartQty} in basket
+            <span className="font-sans font-bold text-xs sm:text-[13px] text-white tracking-wide select-none">
+              {inCartQty} in bag
             </span>
             <button
+              type="button"
               onClick={handleIncrement}
-              className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#990000] text-white flex items-center justify-center hover:bg-[#800000] active:scale-95 transition-all cursor-pointer shadow-2xs"
+              className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-white/15 hover:bg-white/25 active:scale-90 flex items-center justify-center text-white transition-all cursor-pointer"
               aria-label="Increase quantity"
               disabled={isOutOfStock}
             >
-              <Plus className="w-3 h-3 stroke-[2.2]" />
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             </button>
           </div>
         ) : (
@@ -203,7 +203,7 @@ export default function ProductCard({
             ) : (
               <span className="flex items-center gap-1.5 tracking-wide">
                 <ShoppingBasket className="w-3.5 h-3.5 transition-transform duration-300 group-hover/btn:scale-110 group-hover/btn:-rotate-6" />
-                <span>Add to Basket</span>
+                <span>Add to Bag</span>
               </span>
             )}
           </button>

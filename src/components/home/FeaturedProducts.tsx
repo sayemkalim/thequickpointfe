@@ -51,10 +51,10 @@ export default function FeaturedProducts({
   }
 
   return (
-    <section className="py-10 sm:py-20 bg-[#FFF4B8]/20 border-y border-[#E8DCC8]">
+    <section className="py-8 sm:py-14 bg-[#FFF4B8]/20 border-y border-[#E8DCC8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Clean Editorial Header */}
-        <div className="mb-6 sm:mb-8 max-w-2xl">
+        <div className="mb-5 sm:mb-7 max-w-2xl">
           <h2 className="font-serif font-medium text-xl sm:text-3xl text-[#29231F] tracking-tight">
             Featured Dairy Essentials
           </h2>

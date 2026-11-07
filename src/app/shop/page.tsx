@@ -113,36 +113,21 @@ function ShopContent() {
 
       <main className="grow py-8 sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          {/* Category Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-            {DAIRY_CATEGORIES.map((cat) => {
-              const isActive = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer uppercase tracking-wider ${
-                    isActive
-                      ? "bg-[#990000] text-white shadow-xs"
-                      : "bg-[#FFFCF5] border border-[#E8DCC8] text-[#29231F] hover:border-[#990000]"
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Results Summary & Product Grid */}
+          {/* Product Grid */}
           <div>
-            <div className="flex items-center justify-between text-xs text-[#6F665C] mb-4 gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
-                <span>
-                  Showing {filteredProducts.length} dairy{" "}
-                  {filteredProducts.length === 1 ? "product" : "products"}
+            {/* Top Bar: Product Count & Sort Filter */}
+            <div className="flex items-center justify-between gap-4 pb-3 mb-6 border-b border-[#E8DCC8]/70 flex-wrap">
+              {/* Left: Product Counter & Active Search Badge */}
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <span className="font-serif font-bold text-base sm:text-lg text-[#29231F]">
+                  All Dairy Products
                 </span>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FAF5ED] border border-[#E8DCC8] text-[11px] sm:text-xs font-semibold text-[#6F665C]">
+                  Showing {filteredProducts.length} {filteredProducts.length === 1 ? "product" : "products"}
+                </span>
+
                 {searchQuery && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFF4B8] text-[#990000] text-[13px] font-medium border border-[#E8DCC8]">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFF4B8] text-[#990000] text-xs font-medium border border-[#E8DCC8]">
                     Search: &ldquo;{searchQuery}&rdquo;
                     <button
                       onClick={() => setSearchQuery("")}
@@ -155,12 +140,14 @@ function ShopContent() {
                 )}
               </div>
 
-              {/* Sorting & Filter Reset */}
-              <div className="flex items-center gap-3">
+              {/* Right: Sorting Filter Dropdown */}
+              <div className="flex items-center gap-2.5 ml-auto">
+                <span className="text-xs text-[#6F665C] font-semibold hidden sm:inline">Sort by:</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="bg-[#FFFCF5] border border-[#E8DCC8] rounded-full px-3 py-1.5 text-xs text-[#29231F] focus:outline-none focus:ring-1 focus:ring-[#990000] cursor-pointer"
+                  aria-label="Sort products"
+                  className="bg-[#fefbf3] border border-[#E8DCC8] rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#29231F] focus:outline-none focus:ring-1 focus:ring-[#990000] cursor-pointer shadow-2xs hover:border-[#990000]/60 transition-colors"
                 >
                   <option value="featured">Featured First</option>
                   <option value="best_seller">Best Sellers</option>
@@ -173,7 +160,7 @@ function ShopContent() {
                     variant="ghost"
                     size="sm"
                     onClick={clearAllFilters}
-                    className="text-xs text-[#990000] gap-1 h-8.5 px-2"
+                    className="text-xs text-[#990000] gap-1 h-8 px-2 hover:bg-[#990000]/10"
                   >
                     <FilterX className="w-3.5 h-3.5" />
                     Reset

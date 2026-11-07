@@ -1,5 +1,6 @@
 import React from "react";
 import { ShieldCheck, Milk, HeartHandshake, Award, CheckCircle2 } from "lucide-react";
+import SectionDivider from "@/components/common/SectionDivider";
 
 const PILLARS = [
   {
@@ -34,18 +35,16 @@ const PILLARS = [
 
 export default function WhyChooseUs() {
   return (
-    <section className="py-16 sm:py-24 bg-[#F5EBD8]">
+    <section className="py-10 sm:py-16 bg-[#F5EBD8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-18">
+        <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
           <span className="text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
             The QuickPoint Standard
           </span>
           <h2 className="font-serif font-normal text-3xl sm:text-4xl text-[#29231F] tracking-tight">
             Why Families Across Bihar Trust Us
           </h2>
-          <p className="text-xs sm:text-sm text-[#6F665C] mt-2 leading-relaxed max-w-lg mx-auto">
-            Traditional honesty and modern food safety combined to create the purest dairy for your family.
-          </p>
+          <SectionDivider className="mt-2" />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

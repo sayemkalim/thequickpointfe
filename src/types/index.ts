@@ -149,10 +149,13 @@ export interface DeliveryAddress {
   name: string;
   mobile: string;
   street: string;
+  address_line?: string;
   city: string;
   state: string;
   pincode: string;
   landmark?: string;
+  locality?: string;
+  addressType?: string;
 }
 
 export interface CashfreeGatewayDetails {

@@ -76,7 +76,7 @@ export default function CategoryGrid() {
           <span className="text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
             Artisanal Selection
           </span>
-          <h2 className="font-serif font-normal text-2xl sm:text-4xl text-black tracking-tight">
+          <h2 className="font-sans font-bold text-2xl sm:text-4xl text-black tracking-tight">
             Explore Handcrafted Categories
           </h2>
           <SectionDivider className="mt-2" />
@@ -119,7 +119,7 @@ export default function CategoryGrid() {
                   {/* Title & Subtitle */}
                   <div className="space-y-0.5 px-0.5 pb-0.5">
                     <div className="flex items-center justify-between gap-1">
-                      <h3 className="font-serif font-medium text-xs sm:text-sm text-black group-hover:text-[#990000] transition-colors line-clamp-1">
+                      <h3 className="font-sans font-bold text-xs sm:text-sm text-black group-hover:text-[#990000] transition-colors line-clamp-1">
                         {cat.name}
                       </h3>
                       <ArrowUpRight className="w-3.5 h-3.5 text-[#1A1A1A] group-hover:text-[#990000] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
@@ -145,7 +145,7 @@ export default function CategoryGrid() {
                   <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-widest text-[#990000] block">
                     Catalog
                   </span>
-                  <h3 className="font-serif font-medium text-xs sm:text-sm text-black">
+                  <h3 className="font-sans font-bold text-xs sm:text-sm text-black">
                     All Products
                   </h3>
                   <p className="text-[12px] text-[#1A1A1A] line-clamp-1">

@@ -134,7 +134,7 @@ function ShopContent() {
                   </>
                 )}
               </nav>
-              <h1 className="font-serif font-bold text-2xl sm:text-3xl text-black tracking-tight">
+              <h1 className="font-sans font-bold text-2xl sm:text-3xl text-black tracking-tight">
                 {selectedCategory === "all"
                   ? "All Dairy Products"
                   : DAIRY_CATEGORIES.find((c) => c.id === selectedCategory)?.label || "Dairy Collection"}
@@ -236,7 +236,7 @@ function ShopContent() {
                 <div className="w-14 h-14 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto">
                   <FilterX className="w-6 h-6 stroke-[2]" />
                 </div>
-                <h3 className="font-serif font-bold text-xl text-black">
+                <h3 className="font-sans font-bold text-xl text-black">
                   No products found
                 </h3>
                 <p className="text-xs sm:text-sm text-[#1A1A1A] leading-relaxed">
@@ -271,28 +271,28 @@ function ShopContent() {
                 <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
                   ✓
                 </div>
-                <h4 className="font-serif font-bold text-sm text-black">100% Pure & Tested</h4>
+                <h4 className="font-sans font-bold text-sm text-black">100% Pure & Tested</h4>
                 <p className="text-[11px] text-[#1A1A1A]">Zero chemical additives or synthetic adulteration.</p>
               </div>
               <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-4 text-center space-y-1">
                 <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
                   🌱
                 </div>
-                <h4 className="font-serif font-bold text-sm text-black">Daily Farm Fresh</h4>
+                <h4 className="font-sans font-bold text-sm text-black">Daily Farm Fresh</h4>
                 <p className="text-[11px] text-[#1A1A1A]">Sourced directly from local indigenous farms.</p>
               </div>
               <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-4 text-center space-y-1">
                 <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
                   🏺
                 </div>
-                <h4 className="font-serif font-bold text-sm text-black">Traditional Churn</h4>
+                <h4 className="font-sans font-bold text-sm text-black">Traditional Churn</h4>
                 <p className="text-[11px] text-[#1A1A1A]">Slow-crafted with heritage wooden bilona methods.</p>
               </div>
               <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-4 text-center space-y-1">
                 <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
                   ⚡
                 </div>
-                <h4 className="font-serif font-bold text-sm text-black">Instant Outlet Pickup</h4>
+                <h4 className="font-sans font-bold text-sm text-black">Instant Outlet Pickup</h4>
                 <p className="text-[11px] text-[#1A1A1A]">Order online, collect immediately at counter.</p>
               </div>
             </div>

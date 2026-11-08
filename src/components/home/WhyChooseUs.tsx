@@ -41,7 +41,7 @@ export default function WhyChooseUs() {
           <span className="text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
             The QuickPoint Standard
           </span>
-          <h2 className="font-serif font-normal text-3xl sm:text-4xl text-black tracking-tight">
+          <h2 className="font-sans font-bold text-3xl sm:text-4xl text-black tracking-tight">
             Why Families Across Bihar Trust Us
           </h2>
           <SectionDivider className="mt-2" />
@@ -60,12 +60,12 @@ export default function WhyChooseUs() {
                     <div className="w-11 h-11 rounded-2xl bg-[#FFF4B8] border border-[#E8DCC8] text-[#990000] flex items-center justify-center">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="font-serif font-medium text-lg text-[#C5A88B]">
+                    <span className="font-sans font-bold text-lg text-[#C5A88B]">
                       {pillar.num}
                     </span>
                   </div>
 
-                  <h3 className="font-serif font-medium text-base text-black mb-2 leading-snug">
+                  <h3 className="font-sans font-bold text-base text-black mb-2 leading-snug">
                     {pillar.title}
                   </h3>
                   <p className="text-xs text-[#1A1A1A] leading-relaxed">

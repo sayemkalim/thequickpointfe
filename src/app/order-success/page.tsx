@@ -306,7 +306,7 @@ function OrderSuccessInner() {
               {order.address?.name || order.customerName || "Customer"}
             </p>
             <p className="text-xs text-[#555555] leading-relaxed">
-              {order.address?.street || ""}{" "}
+              {order.address?.street || order.address?.address_line || ""}{" "}
               {order.address?.city ? `, ${order.address.city}` : ""}{" "}
               {order.address?.state ? `, ${order.address.state}` : ""}{" "}
               {order.address?.pincode ? `- ${order.address.pincode}` : ""}

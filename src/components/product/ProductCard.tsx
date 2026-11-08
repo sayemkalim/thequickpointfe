@@ -7,7 +7,7 @@ import { Product, ProductVariant } from "@/types";
 import { useCartStore } from "@/store/useCartStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { formatPrice } from "@/lib/utils";
-import { Plus, Minus, ShoppingBasket, Check } from "lucide-react";
+import { Plus, Minus, ShoppingBasket, Check, Truck, Store } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
@@ -121,9 +121,33 @@ export default function ProductCard({
       ? Math.round(((price - discountedPrice!) / price) * 100)
       : 0;
 
-  // Resolve inventory
-  const stock = activeOption.inventory ?? (product.available_inventory ?? product.inventory ?? 0);
-  const isOutOfStock = stock <= 0 || (activeOption.isOutOfStock ?? product.is_out_of_stock);
+  const isProductDairy = Boolean(
+    product.isDairy !== false &&
+    (product as any).is_dairy !== false &&
+    (product as any).isDairy !== "false" &&
+    (product as any).is_dairy !== "false" &&
+    !product.name?.toLowerCase().includes("chura") &&
+    !product.name?.toLowerCase().includes("poha") &&
+    !product.name?.toLowerCase().includes("makhana") &&
+    !product.name?.toLowerCase().includes("sattu")
+  );
+
+  // Smart inventory resolution:
+  // - Outlet stock: inventory at user's selected outlet (0 for regional non-dairy specialties)
+  // - Central stock: central warehouse inventory (product.inventory)
+  const outletStock = !isProductDairy
+    ? 0
+    : (activeOption.inventory ?? (product.available_inventory ?? 0));
+  const centralStock = product.inventory ?? 99;
+
+  // Business Protection Rule:
+  // If an item has 0 stock at the selected outlet but is in Central Inventory,
+  // DO NOT mark it out of stock! It is "Available for Home Delivery Only".
+  const hasOutletStock = outletStock > 0;
+  const isCentralOnly = !isProductDairy || Boolean(selectedOutlet && outletStock <= 0 && centralStock > 0);
+  const isOutOfStock =
+    (activeOption.isOutOfStock ?? product.is_out_of_stock) ||
+    (outletStock <= 0 && centralStock <= 0);
 
   // Fallback image helper: Product card always uses banner_image as requested
   const resolveImage = () => {
@@ -207,6 +231,23 @@ export default function ProductCard({
             </div>
           )}
 
+          {/* Smart Inventory Badge (Delivery Only vs In Stock) */}
+          {isCentralOnly ? (
+            <div className="absolute top-2 right-2 z-10">
+              <span className="text-[9px] sm:text-[10px] font-extrabold tracking-wide bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-300 shadow-2xs flex items-center gap-1">
+                <Truck className="w-2.5 h-2.5" />
+                <span>Home Delivery Only</span>
+              </span>
+            </div>
+          ) : selectedOutlet && hasOutletStock ? (
+            <div className="absolute top-2 right-2 z-10">
+              <span className="text-[9px] sm:text-[10px] font-extrabold tracking-wide bg-[#FAF5ED] text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-300 shadow-2xs flex items-center gap-1">
+                <Store className="w-2.5 h-2.5" />
+                <span>In Stock</span>
+              </span>
+            </div>
+          ) : null}
+
           {/* Out of Stock Overlay */}
           {isOutOfStock && (
             <div className="absolute inset-0 bg-[#29231F]/50 backdrop-blur-2xs flex items-center justify-center p-2 text-center z-20">
@@ -233,6 +274,31 @@ export default function ProductCard({
               {product.name}
             </h3>
           </Link>
+
+          {/* Smart Fulfillment Modes Indicator */}
+          <div className="pt-0.5">
+            {isCentralOnly ? (
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800">
+                <Truck className="w-3 h-3 text-emerald-700 shrink-0" />
+                <span className="truncate">Available for Home Delivery Only</span>
+              </span>
+            ) : selectedOutlet && hasOutletStock ? (
+              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#444444]">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                <span className="truncate">In Stock at {selectedOutlet.name} — Pickup &amp; Delivery</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#666666]">
+                <span className="inline-flex items-center gap-0.5">
+                  <Truck className="w-2.5 h-2.5 text-emerald-700" /> Delivery
+                </span>
+                <span>•</span>
+                <span className="inline-flex items-center gap-0.5">
+                  <Store className="w-2.5 h-2.5 text-[#8b1e1e]" /> Pickup
+                </span>
+              </span>
+            )}
+          </div>
 
           {/* Variant Selector Chips: Box mein Weight show ho */}
           {allOptions.length > 1 && (

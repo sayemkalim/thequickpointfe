@@ -58,7 +58,7 @@ export default function FeaturedProducts({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Clean Editorial Header */}
         <div className="mb-5 sm:mb-7 max-w-2xl">
-          <h2 className="font-serif font-medium text-xl sm:text-3xl text-black tracking-tight">
+          <h2 className="font-sans font-bold text-xl sm:text-3xl text-black tracking-tight">
             Featured Dairy Essentials
           </h2>
           <p className="text-[13px] sm:text-sm text-[#1A1A1A] mt-1 leading-relaxed">
@@ -116,7 +116,7 @@ export default function FeaturedProducts({
                     <span className="text-[10px] sm:text-[11px] uppercase font-semibold tracking-widest text-[#990000] block">
                       More Items
                     </span>
-                    <h3 className="font-serif font-medium text-sm sm:text-lg text-black">
+                    <h3 className="font-sans font-bold text-sm sm:text-lg text-black">
                       Full Catalog
                     </h3>
                     <p className="text-[10px] sm:text-[11px] text-[#1A1A1A] leading-tight line-clamp-2">

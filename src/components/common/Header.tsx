@@ -79,15 +79,15 @@ function HeaderContent() {
               <span className="font-semibold text-[#FFF4B8]">
                 Pure Farm-Fresh Dairy & A2 Bilona Ghee
               </span>
-              <span className="text-[#FFF4B8]/60 font-serif">•</span>
+              <span className="text-[#FFF4B8]/60">•</span>
               <span className="font-medium">
                 Instant Counter Pickup Across Bihar
               </span>
-              <span className="text-[#FFF4B8]/60 font-serif">•</span>
+              <span className="text-[#FFF4B8]/60">•</span>
               <span className="text-[#A89E92]">
                 100% Raw & Unadulterated
               </span>
-              <span className="text-[#FFF4B8]/60 font-serif">•</span>
+              <span className="text-[#FFF4B8]/60">•</span>
               <span className="text-[#A89E92]">
                 Traditional Wooden Bilona Churn
               </span>

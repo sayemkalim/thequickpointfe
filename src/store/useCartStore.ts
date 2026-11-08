@@ -59,10 +59,24 @@ export const useCartStore = create<CartState>()(
 
         const effectiveOutletId = targetOutletId || state.outletId;
 
+        const isProductDairy = Boolean(
+          product.isDairy !== false &&
+          (product as any).is_dairy !== false &&
+          (product as any).isDairy !== "false" &&
+          (product as any).is_dairy !== "false" &&
+          !product.name?.toLowerCase().includes("chura") &&
+          !product.name?.toLowerCase().includes("poha") &&
+          !product.name?.toLowerCase().includes("makhana") &&
+          !product.name?.toLowerCase().includes("sattu")
+        );
+
         // Resolve price and unit/weight
         let price = product.price;
         let discountedPrice = product.discounted_price;
-        let availableStock = product.available_inventory ?? product.inventory ?? 99;
+        // For non-dairy regional specialties, outlet takeaway stock is strictly 0 (Central Warehouse fulfillment only)
+        let availableStock = !isProductDairy
+          ? 0
+          : (product.available_inventory ?? product.inventory ?? 99);
         let image = product.banner_image || product.images?.[0] || null;
         let itemUnit =
           product.weight?.trim() ||
@@ -74,7 +88,7 @@ export const useCartStore = create<CartState>()(
           if (variant) {
             price = variant.price;
             discountedPrice = variant.discounted_price;
-            if (variant.available_inventory !== undefined) {
+            if (isProductDairy && variant.available_inventory !== undefined) {
               availableStock = variant.available_inventory;
             }
             if (variant.images && variant.images.length > 0) {
@@ -89,17 +103,6 @@ export const useCartStore = create<CartState>()(
             }
           }
         }
-
-        const isProductDairy = Boolean(
-          product.isDairy !== false &&
-          (product as any).is_dairy !== false &&
-          (product as any).isDairy !== "false" &&
-          (product as any).is_dairy !== "false" &&
-          !product.name?.toLowerCase().includes("chura") &&
-          !product.name?.toLowerCase().includes("poha") &&
-          !product.name?.toLowerCase().includes("makhana") &&
-          !product.name?.toLowerCase().includes("sattu")
-        );
 
         const existingIndex = state.items.findIndex(
           (item) =>

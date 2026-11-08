@@ -11,7 +11,7 @@
   --color-brand-muted: #1A1A1A;
   --color-brand-border: #DECBB3;
 
-  --font-serif: "Playfair Display", "Cormorant Garamond", "Baskerville", "Georgia", serif;
+  --font-serif: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -38,15 +38,23 @@
 @layer base {
   * {
     border-color: var(--border);
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-sans);
+    font-weight: 700;
   }
 }
 
 html {
   scroll-behavior: smooth;
   background-color: #F5EBD8;
+  font-family: var(--font-sans);
 }
 
 body {
+  font-family: var(--font-sans);
   background-color: #F5EBD8;
   color: #000000;
   min-height: 100vh;

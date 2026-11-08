@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
             <span className="text-[13px] font-semibold text-[#990000] uppercase tracking-widest block">
               Customer Trust
             </span>
-            <h1 className="font-serif font-medium text-3xl sm:text-5xl text-black tracking-tight leading-tight">
+            <h1 className="font-sans font-bold text-3xl sm:text-5xl text-black tracking-tight leading-tight">
               Privacy Policy
             </h1>
             <p className="text-xs text-[#1A1A1A]">
@@ -25,7 +25,7 @@ export default function PrivacyPolicyPage() {
 
           <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-8 sm:p-12 space-y-8 text-xs sm:text-sm text-black leading-relaxed shadow-xs">
             <section className="space-y-2.5">
-              <h2 className="font-serif font-medium text-xl text-black">
+              <h2 className="font-sans font-bold text-xl text-black">
                 1. Data Collection & Purpose
               </h2>
               <p className="text-[#1A1A1A] leading-relaxed">
@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="space-y-2.5">
-              <h2 className="font-serif font-medium text-xl text-black">
+              <h2 className="font-sans font-bold text-xl text-black">
                 2. Location Information
               </h2>
               <p className="text-[#1A1A1A] leading-relaxed">
@@ -47,7 +47,7 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="space-y-2.5">
-              <h2 className="font-serif font-medium text-xl text-black">
+              <h2 className="font-sans font-bold text-xl text-black">
                 3. Payment Security & Encryption
               </h2>
               <p className="text-[#1A1A1A] leading-relaxed">
@@ -57,7 +57,7 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="space-y-2.5">
-              <h2 className="font-serif font-medium text-xl text-black">
+              <h2 className="font-sans font-bold text-xl text-black">
                 4. Third-Party Sharing Restrictions
               </h2>
               <p className="text-[#1A1A1A] leading-relaxed">

@@ -189,12 +189,37 @@ export interface CheckoutRequest {
 export interface CheckoutGatewayDetails {
   provider: string;
   payment_session_id?: string;
+  paymentSessionId?: string;
   cf_order_id?: string;
   order_status?: string;
   razorpayOrderId?: string;
   amount?: number;
   currency?: string;
   keyId?: string;
+}
+
+export interface CreateOrderItemPayload {
+  product: string;
+  quantity: number;
+  variant_sku?: string | null;
+}
+
+export interface CreateOrderPayload {
+  items: CreateOrderItemPayload[];
+  fulfillmentType: "delivery" | "pickup";
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  franchiseId?: string;
+  address?: DeliveryAddress;
+  shippingCost?: number;
+  paymentGateway?: "cashfree" | string;
+}
+
+export interface VerifyOrderPaymentPayload {
+  orderId: string;
+  cashfree_payment_id?: string;
+  gateway: "cashfree" | string;
 }
 
 export interface CheckoutResponse {
@@ -235,6 +260,26 @@ export interface RazorpayConfigResponse {
 }
 
 export const orderApi = {
+  createOrder: async (
+    data: CreateOrderPayload
+  ): Promise<ApiResponse<{ order: Order; gatewayDetails?: CheckoutGatewayDetails; paymentSessionId?: string; orderId?: string }>> => {
+    const response = await apiClient.post<ApiResponse<any>>(
+      "/api/order",
+      data
+    );
+    return response.data;
+  },
+
+  verifyOrderPayment: async (
+    data: VerifyOrderPaymentPayload
+  ): Promise<ApiResponse<any>> => {
+    const response = await apiClient.post<ApiResponse<any>>(
+      "/api/order/verify-payment",
+      data
+    );
+    return response.data;
+  },
+
   checkout: async (
     data: CheckoutRequest
   ): Promise<ApiResponse<CheckoutResponse>> => {

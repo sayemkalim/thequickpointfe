@@ -20,7 +20,7 @@ export default function AboutPage() {
             <span className="text-[13px] font-semibold text-[#990000] uppercase tracking-widest block">
               About QuickPoint
             </span>
-            <h1 className="font-serif font-medium text-3xl sm:text-5xl text-black tracking-tight leading-tight">
+            <h1 className="font-sans font-bold text-3xl sm:text-5xl text-black tracking-tight leading-tight">
               Pure Dairy from Bihar&apos;s Heritage Farms
             </h1>
             <p className="text-sm sm:text-base text-[#1A1A1A] leading-relaxed max-w-2xl">
@@ -46,7 +46,7 @@ export default function AboutPage() {
           {/* Pillars: Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-7 space-y-3 shadow-xs">
-              <h2 className="font-serif font-medium text-xl text-black">
+              <h2 className="font-sans font-bold text-xl text-black">
                 Ethical Farmer Partnerships
               </h2>
               <p className="text-xs sm:text-sm text-[#1A1A1A] leading-relaxed">
@@ -61,7 +61,7 @@ export default function AboutPage() {
             </div>
 
             <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-7 space-y-3 shadow-xs">
-              <h2 className="font-serif font-medium text-xl text-black">
+              <h2 className="font-sans font-bold text-xl text-black">
                 Traditional Craft & Freshness
               </h2>
               <p className="text-xs sm:text-sm text-[#1A1A1A] leading-relaxed">
@@ -81,7 +81,7 @@ export default function AboutPage() {
               <div className="w-12 h-12 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-[#990000] flex items-center justify-center mx-auto shadow-xs">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h3 className="font-serif font-medium text-base text-black">Lab-Tested Purity</h3>
+              <h3 className="font-sans font-bold text-base text-black">Lab-Tested Purity</h3>
               <p className="text-xs text-[#1A1A1A] leading-relaxed">
                 Daily testing for fat, SNF, and zero synthetic adulterants or starches.
               </p>
@@ -91,7 +91,7 @@ export default function AboutPage() {
               <div className="w-12 h-12 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-[#990000] flex items-center justify-center mx-auto shadow-xs">
                 <HeartHandshake className="w-5 h-5" />
               </div>
-              <h3 className="font-serif font-medium text-base text-black">Direct From Farmers</h3>
+              <h3 className="font-sans font-bold text-base text-black">Direct From Farmers</h3>
               <p className="text-xs text-[#1A1A1A] leading-relaxed">
                 Empowering Bihar&apos;s rural farmers with transparent and fair remuneration.
               </p>
@@ -101,7 +101,7 @@ export default function AboutPage() {
               <div className="w-12 h-12 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-[#990000] flex items-center justify-center mx-auto shadow-xs">
                 <MapPin className="w-5 h-5" />
               </div>
-              <h3 className="font-serif font-medium text-base text-black">Chilled Outlets</h3>
+              <h3 className="font-sans font-bold text-base text-black">Chilled Outlets</h3>
               <p className="text-xs text-[#1A1A1A] leading-relaxed">
                 Reserved counter pickup with zero transit heat or delivery damage.
               </p>
@@ -113,7 +113,7 @@ export default function AboutPage() {
             <div className="w-12 h-12 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
               <Milk className="w-5 h-5" />
             </div>
-            <h3 className="font-serif font-medium text-2xl sm:text-3xl text-black">
+            <h3 className="font-sans font-bold text-2xl sm:text-3xl text-black">
               Taste Authentic Heritage Purity
             </h3>
             <p className="text-xs sm:text-sm text-[#1A1A1A] max-w-md mx-auto leading-relaxed">

@@ -82,7 +82,7 @@ function OrderDetailsContent({
         <Header />
         <div className="grow max-w-7xl mx-auto px-4 py-24 text-center">
           <div className="w-12 h-12 border-2 border-[#990000] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-sm font-serif text-black">Loading order information...</p>
+          <p className="text-sm font-sans font-bold text-black">Loading order information...</p>
         </div>
         <Footer />
       </div>
@@ -97,7 +97,7 @@ function OrderDetailsContent({
           <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
             <ShoppingBag className="w-6 h-6" />
           </div>
-          <h2 className="font-serif font-medium text-2xl text-black">
+          <h2 className="font-sans font-bold text-2xl text-black">
             Order Not Found
           </h2>
           <p className="text-xs text-[#1A1A1A] leading-relaxed">
@@ -153,7 +153,7 @@ function OrderDetailsContent({
                     <KeyRound className="w-3.5 h-3.5" />
                     <span>Counter Pickup Verification</span>
                   </div>
-                  <h2 className="font-serif font-medium text-2xl sm:text-3xl text-black">
+                  <h2 className="font-sans font-bold text-2xl sm:text-3xl text-black">
                     Show Code at Outlet Counter
                   </h2>
                   <p className="text-xs sm:text-sm text-[#1A1A1A] max-w-lg leading-relaxed">
@@ -195,7 +195,7 @@ function OrderDetailsContent({
             <div className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-6 flex items-center gap-4 text-emerald-900 shadow-xs">
               <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
               <div>
-                <h3 className="font-serif font-medium text-base sm:text-lg">Order Successfully Collected</h3>
+                <h3 className="font-sans font-bold text-base sm:text-lg">Order Successfully Collected</h3>
                 <p className="text-xs sm:text-sm text-emerald-800 mt-0.5">
                   This order was verified with OTP and collected at {franchise?.name || "the branch counter"}.
                 </p>
@@ -211,7 +211,7 @@ function OrderDetailsContent({
               <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-5 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E8DCC8]">
                   <div>
-                    <h1 className="font-serif font-medium text-xl text-black">
+                    <h1 className="font-sans font-bold text-xl text-black">
                       Order #{order.orderNumber || order._id.slice(-6).toUpperCase()}
                     </h1>
                     <p className="text-xs text-[#1A1A1A] mt-0.5">
@@ -264,7 +264,7 @@ function OrderDetailsContent({
                             </div>
                           </div>
 
-                          <span className="font-serif font-medium text-sm text-black">
+                          <span className="font-sans font-bold text-sm text-black">
                             {formatPrice(itemTotal)}
                           </span>
                         </div>
@@ -278,7 +278,7 @@ function OrderDetailsContent({
               <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-4 shadow-xs">
                 <div className="flex items-center gap-2 pb-3 border-b border-[#E8DCC8]">
                   <Receipt className="w-4 h-4 text-[#990000]" />
-                  <h3 className="font-serif font-medium text-base text-black">
+                  <h3 className="font-sans font-bold text-base text-black">
                     Payment Summary
                   </h3>
                 </div>
@@ -286,7 +286,7 @@ function OrderDetailsContent({
                 <div className="space-y-2.5 text-xs">
                   <div className="flex justify-between text-[#1A1A1A]">
                     <span>Items Subtotal</span>
-                    <span className="font-serif font-medium text-sm text-black">
+                    <span className="font-sans font-bold text-sm text-black">
                       {formatPrice(order.totalAmount)}
                     </span>
                   </div>
@@ -299,8 +299,8 @@ function OrderDetailsContent({
                   </div>
 
                   <div className="pt-3 border-t border-[#E8DCC8] flex justify-between items-baseline">
-                    <span className="font-serif font-medium text-base text-black">Total Paid</span>
-                    <span className="font-serif font-normal text-xl text-black">
+                    <span className="font-sans font-bold text-base text-black">Total Paid</span>
+                    <span className="font-sans font-bold text-xl text-black">
                       {formatPrice(order.finalTotalAmount ?? order.totalAmount)}
                     </span>
                   </div>
@@ -323,7 +323,7 @@ function OrderDetailsContent({
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="font-serif font-medium text-base text-black">
+                    <h3 className="font-sans font-bold text-base text-black">
                       Pickup Branch
                     </h3>
                     <p className="text-[13px] text-[#1A1A1A]">
@@ -335,7 +335,7 @@ function OrderDetailsContent({
                 {franchise ? (
                   <div className="space-y-3 text-xs">
                     <div>
-                      <p className="font-serif font-medium text-base text-black">
+                      <p className="font-sans font-bold text-base text-black">
                         {franchise.name}
                       </p>
                       <Badge variant="outline" className="mt-1 text-[12px] font-mono rounded-full bg-[#FFF4B8] border-[#E8DCC8]">
@@ -374,7 +374,7 @@ function OrderDetailsContent({
 
               {/* Instructions Box */}
               <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-3 text-xs text-[#1A1A1A] shadow-xs">
-                <h4 className="font-serif font-medium text-base text-black flex items-center gap-2">
+                <h4 className="font-sans font-bold text-base text-black flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#990000]" />
                   Pickup Instructions
                 </h4>

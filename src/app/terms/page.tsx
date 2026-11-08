@@ -15,7 +15,7 @@ export default function TermsPage() {
             <span className="text-[13px] font-semibold text-[#990000] uppercase tracking-widest block">
               Legal & Compliance
             </span>
-            <h1 className="font-serif font-medium text-3xl sm:text-5xl text-black tracking-tight leading-tight">
+            <h1 className="font-sans font-bold text-3xl sm:text-5xl text-black tracking-tight leading-tight">
               Terms of Service & Policies
             </h1>
             <p className="text-xs text-[#1A1A1A]">
@@ -25,7 +25,7 @@ export default function TermsPage() {
 
           <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-8 sm:p-12 space-y-8 text-xs sm:text-sm text-black leading-relaxed shadow-xs">
             <section className="space-y-2.5">
-              <h2 className="font-serif font-medium text-xl text-black">
+              <h2 className="font-sans font-bold text-xl text-black">
                 1. Store Counter Pickup Model
               </h2>
               <p className="text-[#1A1A1A] leading-relaxed">
@@ -36,7 +36,7 @@ export default function TermsPage() {
             </section>
 
             <section className="space-y-2.5">
-              <h2 className="font-serif font-medium text-xl text-black">
+              <h2 className="font-sans font-bold text-xl text-black">
                 2. 6-Digit Counter Pickup OTP
               </h2>
               <p className="text-[#1A1A1A] leading-relaxed">
@@ -47,7 +47,7 @@ export default function TermsPage() {
             </section>
 
             <section className="space-y-2.5">
-              <h2 className="font-serif font-medium text-xl text-black">
+              <h2 className="font-sans font-bold text-xl text-black">
                 3. Pickup Window & Cold Storage Holds
               </h2>
               <p className="text-[#1A1A1A] leading-relaxed">
@@ -58,7 +58,7 @@ export default function TermsPage() {
             </section>
 
             <section id="shipping" className="space-y-2.5 pt-4 border-t border-[#E8DCC8]">
-              <h2 className="font-serif font-medium text-xl text-black">
+              <h2 className="font-sans font-bold text-xl text-black">
                 4. Shipping & Pickup Policy
               </h2>
               <p className="text-[#1A1A1A] leading-relaxed">
@@ -67,7 +67,7 @@ export default function TermsPage() {
             </section>
 
             <section id="refund" className="space-y-2.5 pt-4 border-t border-[#E8DCC8]">
-              <h2 className="font-serif font-medium text-xl text-black">
+              <h2 className="font-sans font-bold text-xl text-black">
                 5. Refund & Replacement Policy
               </h2>
               <p className="text-[#1A1A1A] leading-relaxed">

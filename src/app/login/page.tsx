@@ -147,7 +147,7 @@ function LoginContent() {
                 QUICKPOINT 
               </span>
 
-              <h1 className="font-serif font-medium text-2xl sm:text-3xl text-black tracking-tight">
+              <h1 className="font-sans font-bold text-2xl sm:text-3xl text-black tracking-tight">
                 {step === "phone" ? "Sign In with Mobile" : "Verification Code"}
               </h1>
               <p className="text-xs text-[#1A1A1A] leading-relaxed max-w-xs mx-auto">

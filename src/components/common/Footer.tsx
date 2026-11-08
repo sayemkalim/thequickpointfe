@@ -49,7 +49,7 @@ export default function Footer() {
 
           {/* Column 2: HELPFUL LINKS (2 cols) */}
           <div className="lg:col-span-2 space-y-3.5">
-            <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-black uppercase">
+            <h4 className="font-sans font-bold text-xs tracking-[0.18em] text-black uppercase">
               HELPFUL LINKS
             </h4>
             <ul className="space-y-2 text-xs sm:text-[15px] text-black">
@@ -93,7 +93,7 @@ export default function Footer() {
 
           {/* Column 3: POLICIES (2 cols) */}
           <div className="lg:col-span-2 space-y-3.5">
-            <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-black uppercase">
+            <h4 className="font-sans font-bold text-xs tracking-[0.18em] text-black uppercase">
               POLICIES
             </h4>
             <ul className="space-y-2 text-xs sm:text-[15px] text-black">
@@ -122,7 +122,7 @@ export default function Footer() {
 
           {/* Column 4: CONTACT US (2.5 cols) */}
           <div className="lg:col-span-2 space-y-3.5">
-            <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-black uppercase">
+            <h4 className="font-sans font-bold text-xs tracking-[0.18em] text-black uppercase">
               CONTACT US
             </h4>
             <div className="space-y-3 text-xs sm:text-[15px] text-black leading-snug">
@@ -145,7 +145,7 @@ export default function Footer() {
 
           {/* Column 5: Social Media & Download App (3 cols) */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="font-serif font-bold text-xs tracking-[0.18em] text-black uppercase">
+            <h4 className="font-sans font-bold text-xs tracking-[0.18em] text-black uppercase">
               FOLLOW US
             </h4>
 
@@ -193,7 +193,7 @@ export default function Footer() {
 
             {/* Download App Section */}
             <div className="pt-4 space-y-2.5">
-              <h4 className="font-serif font-medium text-sm sm:text-[17px] text-black tracking-tight">
+              <h4 className="font-sans font-bold text-sm sm:text-[17px] text-black tracking-tight">
                 Download App
               </h4>
               <div className="flex flex-wrap items-center gap-2.5">

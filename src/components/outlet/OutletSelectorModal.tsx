@@ -146,7 +146,7 @@ export default function OutletSelectorModal({
           <div className="p-4 rounded-2xl bg-[#FFF4B8] border border-[#E8DCC8] flex items-start gap-3">
             <Lock className="w-4 h-4 text-[#990000] shrink-0 mt-0.5" />
             <div className="text-xs">
-              <p className="font-serif font-bold text-black">
+              <p className="font-sans font-bold text-black">
                 Connected via Store QR: {selectedOutlet.name}
               </p>
               <p className="text-[#1A1A1A] mt-0.5">
@@ -170,7 +170,7 @@ export default function OutletSelectorModal({
             <div className="flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
               <div className="text-xs">
-                <p className="font-serif font-bold text-amber-900">Switching Outlet?</p>
+                <p className="font-sans font-bold text-amber-900">Switching Outlet?</p>
                 <p className="text-amber-800 mt-0.5">
                   You currently have {items.length} item(s) in your cart for{" "}
                   <strong>{selectedOutlet?.name}</strong>. Switching will reset your cart to match {showCartWarningFor.name}&apos;s live stock.
@@ -243,7 +243,7 @@ export default function OutletSelectorModal({
           ) : displayList.length === 0 ? (
             <div className="py-8 text-center text-xs text-[#1A1A1A] bg-[#FFF4B8]/30 rounded-2xl p-4">
               <Building2 className="w-6 h-6 text-[#1A1A1A]/50 mx-auto mb-1.5" />
-              <p className="font-serif font-bold text-black">No outlets found matching &quot;{searchQuery}&quot;</p>
+              <p className="font-sans font-bold text-black">No outlets found matching &quot;{searchQuery}&quot;</p>
               <p className="text-[#1A1A1A] mt-0.5">
                 Try searching for Patna, Gaya, Muzaffarpur, or check spelling.
               </p>
@@ -265,7 +265,7 @@ export default function OutletSelectorModal({
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="font-serif font-bold text-sm sm:text-base text-black">
+                        <h4 className="font-sans font-bold text-sm sm:text-base text-black">
                           {outlet.name}
                         </h4>
                       </div>

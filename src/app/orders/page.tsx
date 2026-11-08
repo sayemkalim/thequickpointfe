@@ -32,7 +32,7 @@ export default function OrdersHistoryPage() {
             <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
               <Lock className="w-6 h-6" />
             </div>
-            <h2 className="font-serif font-medium text-2xl text-black">
+            <h2 className="font-sans font-bold text-2xl text-black">
               Sign in to View Orders
             </h2>
             <p className="text-xs text-[#1A1A1A] leading-relaxed">
@@ -76,7 +76,7 @@ export default function OrdersHistoryPage() {
               <span className="text-[13px] font-semibold uppercase tracking-widest text-[#990000] block mb-1">
                 Account History
               </span>
-              <h1 className="text-3xl sm:text-4xl font-serif font-medium text-black tracking-tight">
+              <h1 className="text-3xl sm:text-4xl font-sans font-bold text-black tracking-tight">
                 My Orders
               </h1>
               <p className="text-xs text-[#1A1A1A] mt-1">
@@ -140,7 +140,7 @@ export default function OrdersHistoryPage() {
               <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
                 <PackageCheck className="w-6 h-6" />
               </div>
-              <h2 className="font-serif font-medium text-2xl text-black">
+              <h2 className="font-sans font-bold text-2xl text-black">
                 No orders found
               </h2>
               <p className="text-xs text-[#1A1A1A] leading-relaxed">
@@ -174,7 +174,7 @@ export default function OrdersHistoryPage() {
                     {/* Left: Order Info */}
                     <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-serif font-medium text-base text-black">
+                        <span className="font-sans font-bold text-base text-black">
                           #{order.orderNumber || order._id.slice(-6).toUpperCase()}
                         </span>
                         <Badge
@@ -218,7 +218,7 @@ export default function OrdersHistoryPage() {
                         <span className="text-[12px] text-[#1A1A1A] uppercase tracking-wider block">
                           Total
                         </span>
-                        <span className="font-serif font-normal text-xl text-black">
+                        <span className="font-sans font-bold text-xl text-black">
                           {formatPrice(total)}
                         </span>
                       </div>

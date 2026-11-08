@@ -50,11 +50,36 @@ export default function CartPage() {
     setMounted(true);
   }, []);
 
+  const isItemUnavailableForPickup = (item: {
+    name?: string;
+    isDairy?: boolean;
+    availableStock?: number;
+  }) => {
+    if (item.isDairy === false) return true;
+    const nameLower = (item.name || "").toLowerCase();
+    if (
+      nameLower.includes("chura") ||
+      nameLower.includes("poha") ||
+      nameLower.includes("makhana") ||
+      nameLower.includes("sattu")
+    ) {
+      return true;
+    }
+    if (item.availableStock !== undefined && item.availableStock <= 0) {
+      return true;
+    }
+    return false;
+  };
+
   const dairyItems = items.filter((item) => item.isDairy !== false);
   const nonDairyItems = items.filter((item) => item.isDairy === false);
   const hasDairy = dairyItems.length > 0;
   const hasNonDairy = nonDairyItems.length > 0;
   const isMixedCart = hasDairy && hasNonDairy;
+
+  // Smart Inventory Awareness:
+  // Detect if any items in cart are out of stock at selected outlet for pickup
+  const outOfStockPickupItems = items.filter(isItemUnavailableForPickup);
 
   const cartSubtotal = mounted ? subtotal() : 0;
   const count = mounted ? totalItems() : 0;
@@ -64,28 +89,10 @@ export default function CartPage() {
 
     if (items.length === 0) return;
 
-    if (isMixedCart) {
-      setStockValidationError(
-        "Dairy products (Store Pickup) and Non-Dairy products (Home Delivery) cannot be ordered together. Please select one category."
-      );
-      return;
-    }
-
     if (hasDairy && !selectedOutlet) {
-      setStockValidationError("Please select a QuickPoint pickup outlet for your dairy items.");
+      setStockValidationError("Please select a QuickPoint pickup outlet for your fresh dairy items.");
       setIsOutletModalOpen(true);
       return;
-    }
-
-    if (hasDairy && selectedOutlet) {
-      for (const item of dairyItems) {
-        if (item.availableStock !== undefined && item.quantity > item.availableStock) {
-          setStockValidationError(
-            `Only ${item.availableStock} units of "${item.name}" are available at ${selectedOutlet.name}. Please adjust quantity.`
-          );
-          return;
-        }
-      }
     }
 
     if (!isAuthenticated) {
@@ -139,99 +146,62 @@ export default function CartPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
               {/* Left Column: Cart Items List */}
               <div className="lg:col-span-8 space-y-3 sm:space-y-3.5">
-                {/* Fulfillment Status & Mixed Cart Warning */}
-                {isMixedCart ? (
-                  <div className="rounded-2xl border-2 border-[#8b1e1e] bg-amber-50 p-4 sm:p-5 space-y-3.5 shadow-xs">
-                    <div className="flex items-start gap-3.5">
-                      <div className="w-10 h-10 rounded-2xl bg-[#FFF4B8] border border-[#E3CD9E] flex items-center justify-center text-[#8b1e1e] shrink-0 shadow-2xs mt-0.5">
-                        <AlertTriangle className="w-5 h-5 stroke-[2]" />
+                {/* Smart Inventory Alert: If any item is out of stock at selected outlet for pickup */}
+                {outOfStockPickupItems.length > 0 && (
+                  <div className="rounded-2xl border-2 border-[#8b1e1e] bg-amber-50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs animate-in fade-in">
+                    <div className="flex items-start gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 text-[#8b1e1e] flex items-center justify-center shrink-0 mt-0.5">
+                        <AlertTriangle className="w-5 h-5 text-[#8b1e1e]" />
                       </div>
-                      <div className="space-y-1">
-                        <h3 className="font-sans font-black text-sm sm:text-base text-black">
-                          Dairy and Non-Dairy products cannot be ordered together
-                        </h3>
-                        <p className="text-xs text-black font-semibold leading-relaxed">
-                          Your cart contains both cold-chain fresh dairy and ambient non-dairy items. Due to different fulfillment logistics, please order them separately:
+                      <div className="space-y-0.5">
+                        <p className="font-sans font-bold text-xs sm:text-sm text-[#111111]">
+                          {outOfStockPickupItems.length === 1
+                            ? `"${outOfStockPickupItems[0].name}" is out of stock at this outlet for takeaway.`
+                            : "Some items in your cart are out of stock at this outlet for takeaway."}
+                          {" Please choose Home Delivery or select another outlet."}
                         </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
-                          <div className="p-2.5 rounded-xl bg-white border border-[#E8DCC8] flex items-center gap-2.5 shadow-2xs">
-                            <div className="w-7 h-7 rounded-lg bg-[#FFF4B8] border border-[#E3CD9E] flex items-center justify-center text-[#8b1e1e] shrink-0">
-                              <Store className="w-3.5 h-3.5 stroke-[2]" />
-                            </div>
-                            <span>
-                              <strong>Fresh Dairy ({dairyItems.length})</strong>: Store Counter Pickup only
-                            </span>
-                          </div>
-                          <div className="p-2.5 rounded-xl bg-white border border-[#E8DCC8] flex items-center gap-2.5 shadow-2xs">
-                            <div className="w-7 h-7 rounded-lg bg-[#FFF4B8] border border-[#E3CD9E] flex items-center justify-center text-[#8b1e1e] shrink-0">
-                              <Truck className="w-3.5 h-3.5 stroke-[2]" />
-                            </div>
-                            <span>
-                              <strong>Non-Dairy ({nonDairyItems.length})</strong>: Home Delivery only
-                            </span>
-                          </div>
-                        </div>
+                        <p className="text-xs text-[#555555]">
+                          Want this delivered to your doorstep instead? Our Central Warehouse has inventory ready to fulfill your entire order across PAN India.
+                        </p>
                       </div>
                     </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        if (!isAuthenticated) {
+                          router.push("/login?redirect=/checkout");
+                        } else {
+                          router.push("/checkout");
+                        }
+                      }}
+                      className="rounded-full bg-[#8b1e1e] hover:bg-[#731818] text-white font-bold text-xs h-9 px-4 shrink-0 shadow-xs cursor-pointer flex items-center gap-1.5"
+                    >
+                      <Truck className="w-3.5 h-3.5" />
+                      <span>Proceed with Home Delivery</span>
+                    </Button>
+                  </div>
+                )}
 
-                    <div className="border-t border-[#E8DCC8] pt-3 flex flex-wrap items-center justify-between gap-2.5">
-                      <span className="text-xs font-black text-black">
-                        Choose which items to order now:
-                      </span>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={removeNonDairyItems}
-                          className="rounded-full bg-[#8b1e1e] hover:bg-[#731818] text-white font-bold text-xs h-8 px-3.5 flex items-center gap-1.5"
-                        >
-                          <Store className="w-3.5 h-3.5" />
-                          <span>Order Dairy Only (Pickup)</span>
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={removeDairyItems}
-                          className="rounded-full border-black text-black hover:bg-black/5 font-bold text-xs h-8 px-3.5 flex items-center gap-1.5"
-                        >
-                          <Truck className="w-3.5 h-3.5" />
-                          <span>Order Non-Dairy Only (Delivery)</span>
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                ) : !hasDairy && hasNonDairy ? (
-                  /* Non-Dairy items only: Strictly Home Delivery (Free) */
+                {/* Fulfillment Status Banner */}
+                {hasDairy ? (
+                  /* Dairy items present: Store Counter Pickup */
                   <div className="rounded-2xl border border-[#E8DCC8] bg-[#fefbf3] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
                     <div className="flex items-center gap-3.5">
                       <div className="w-10 h-10 rounded-2xl bg-[#FFF4B8] border border-[#E3CD9E] flex items-center justify-center text-[#8b1e1e] shrink-0 shadow-2xs">
-                        <Truck className="w-5 h-5 stroke-[2]" />
+                        <Store className="w-5 h-5 stroke-[2]" />
                       </div>
                       <div>
-                        <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-wider text-[#8b1e1e] block">
-                          Fulfillment Method
-                        </span>
-                        <p className="font-sans font-bold text-sm sm:text-base text-black tracking-tight">
-                          Home Delivery Only (Free Shipping)
-                        </p>
-                        <p className="text-xs text-[#555555] font-normal">
-                          Non-dairy products are delivered directly to your doorstep across PAN India. Store takeaway is not available.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  /* Dairy items: Strictly Store Counter Pickup */
-                  <div className="rounded-2xl border border-[#E8DCC8] bg-[#fefbf3] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-10 h-10 rounded-2xl bg-[#FFF4B8] border border-[#E3CD9E] flex items-center justify-center text-[#8b1e1e] shrink-0 shadow-2xs">
-                        <MapPin className="w-5 h-5 stroke-[2]" />
-                      </div>
-                      <div>
-                        <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-wider text-[#8b1e1e] block">
-                          Pickup Location (Fresh Dairy Counter)
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-wider text-[#8b1e1e] block">
+                            Pickup Counter (Cold-Chain Dairy)
+                          </span>
+                          {hasNonDairy && (
+                            <span className="text-[10px] font-bold text-neutral-600 bg-neutral-100 px-2 py-0.5 rounded-full border border-neutral-200">
+                              + Non-Dairy items included
+                            </span>
+                          )}
+                        </div>
                         <p className="font-sans font-bold text-sm sm:text-base text-black tracking-tight">
                           {selectedOutlet ? selectedOutlet.name : "No Outlet Selected"}
                         </p>
@@ -250,6 +220,26 @@ export default function CartPage() {
                     >
                       {selectedOutlet ? "Change Outlet" : "Select Outlet"}
                     </Button>
+                  </div>
+                ) : (
+                  /* Non-Dairy items only: Flexible Delivery Options */
+                  <div className="rounded-2xl border border-[#E8DCC8] bg-[#fefbf3] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-10 h-10 rounded-2xl bg-[#FFF4B8] border border-[#E3CD9E] flex items-center justify-center text-[#8b1e1e] shrink-0 shadow-2xs">
+                        <Truck className="w-5 h-5 stroke-[2]" />
+                      </div>
+                      <div>
+                        <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-wider text-[#8b1e1e] block">
+                          Fulfillment Options
+                        </span>
+                        <p className="font-sans font-bold text-sm sm:text-base text-black tracking-tight">
+                          Home Delivery (Free Shipping) or Store Takeaway
+                        </p>
+                        <p className="text-xs text-[#555555] font-normal">
+                          Choose between doorstep delivery or counter takeaway during checkout.
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 )}
 
@@ -354,6 +344,13 @@ export default function CartPage() {
                                   Weight: {item.unit}
                                 </span>
                               )}
+
+                              {isItemUnavailableForPickup(item) && (
+                                <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
+                                  <Truck className="w-3 h-3 text-amber-800" />
+                                  <span>Home Delivery Only</span>
+                                </span>
+                              )}
                             </div>
 
                             {/* Price Row (Uske Niche Price): SellingPrice OriginalPrice DiscountOff */}
@@ -407,7 +404,7 @@ export default function CartPage() {
                     </div>
 
                     <div className="flex justify-between text-[#1A1A1A]">
-                      <span>Store Pickup</span>
+                      <span>{hasDairy ? "Store Pickup" : "Delivery / Pickup"}</span>
                       <span className="font-sans font-bold text-xs text-emerald-700 uppercase tracking-wider">
                         Free
                       </span>

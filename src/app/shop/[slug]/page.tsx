@@ -151,7 +151,7 @@ function ProductDetailsContent({
           <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
             <ShoppingBasket className="w-6 h-6" />
           </div>
-          <h2 className="font-serif font-normal text-2xl text-black">Product Not Found</h2>
+          <h2 className="font-sans font-bold text-2xl text-black">Product Not Found</h2>
           <p className="text-xs text-[#1A1A1A] leading-relaxed">
             The dairy product you are looking for is currently unavailable or has been archived.
           </p>
@@ -250,10 +250,6 @@ function ProductDetailsContent({
       ? Math.round(((price - discountedPrice!) / price) * 100)
       : 0;
 
-  const stock = activeOption.inventory ?? (product?.available_inventory ?? product?.inventory ?? 0);
-  const isOutOfStock = stock <= 0 || (activeOption.isOutOfStock ?? product?.is_out_of_stock);
-
-  const displayUnit = activeOption.weight || product?.unit || null;
   const isDairyProduct = Boolean(
     product &&
     product.isDairy !== false &&
@@ -265,6 +261,21 @@ function ProductDetailsContent({
     !product.name?.toLowerCase().includes("makhana") &&
     !product.name?.toLowerCase().includes("sattu")
   );
+
+  // Smart inventory resolution:
+  const outletStock = !isDairyProduct
+    ? 0
+    : (activeOption.inventory ?? (product?.available_inventory ?? 0));
+  const centralStock = product?.inventory ?? 99;
+  const hasOutletStock = outletStock > 0;
+  const isCentralOnly = !isDairyProduct || Boolean(selectedOutlet && outletStock <= 0 && centralStock > 0);
+  const isOutOfStock =
+    (activeOption.isOutOfStock ?? product?.is_out_of_stock) ||
+    (outletStock <= 0 && centralStock <= 0);
+
+  const stock = isCentralOnly ? centralStock : (outletStock > 0 ? outletStock : centralStock);
+
+  const displayUnit = activeOption.weight || product?.unit || null;
 
   const handleCheckPincode = async () => {
     const cleanPin = pincodeInput.replace(/\D/g, "");
@@ -438,7 +449,7 @@ function ProductDetailsContent({
             <div className="lg:col-span-6 space-y-6">
               {/* Product Title */}
               <div>
-                <h1 className="font-serif font-normal text-3xl sm:text-4xl lg:text-[44px] text-black tracking-tight leading-tight">
+                <h1 className="font-sans font-bold text-3xl sm:text-4xl lg:text-[44px] text-black tracking-tight leading-tight">
                   {product.name}
                 </h1>
               </div>
@@ -610,7 +621,7 @@ function ProductDetailsContent({
                     </div>
                     <div className="min-w-0">
                       <p className="text-[10px] text-[#8b1e1e] uppercase tracking-wider font-bold">Counter Pickup Outlet</p>
-                      <p className="font-serif font-bold text-sm sm:text-base text-black truncate">
+                      <p className="font-sans font-bold text-sm sm:text-base text-black truncate">
                         {selectedOutlet ? selectedOutlet.name : "Select Bihar Outlet"}
                       </p>
                       <p className="text-xs text-[#555555] font-normal">
@@ -627,16 +638,39 @@ function ProductDetailsContent({
                 </div>
               )}
 
-              {isOutOfStock && (
+              {/* Smart Inventory Availability Alert */}
+              {isCentralOnly ? (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-start gap-2.5 shadow-2xs">
+                  <Truck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-sans font-bold text-emerald-950">
+                      Available for Home Delivery Only
+                    </p>
+                    <p className="text-[11px] text-emerald-800 mt-0.5">
+                      This item is currently out of stock at {selectedOutlet?.name} counter, but Central Warehouse has stock ready for doorstep delivery across PAN India!
+                    </p>
+                  </div>
+                </div>
+              ) : selectedOutlet && hasOutletStock ? (
+                <div className="p-3 rounded-xl bg-[#FAF5ED] border border-[#DECBB3] text-xs text-[#333333] flex items-center justify-between gap-2 shadow-2xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
+                    <span className="font-bold text-black truncate">
+                      In Stock at {selectedOutlet.name} — Pickup &amp; Delivery available
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shrink-0">
+                    Verified Stock
+                  </span>
+                </div>
+              ) : isOutOfStock ? (
                 <div className="text-xs pt-0.5">
                   <span className="font-semibold text-rose-700 bg-rose-50 px-3 py-1 rounded-md border border-rose-200/80 inline-flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-rose-500" />
-                    {isDairyProduct
-                      ? "Currently Out of Stock at Selected Counter"
-                      : "Currently Out of Stock"}
+                    Currently Out of Stock Everywhere
                   </span>
                 </div>
-              )}
+              ) : null}
 
               {/* Purchase Actions: Quantity Stepper & Buttons */}
               <div className="space-y-3 pt-1">
@@ -685,7 +719,11 @@ function ProductDetailsContent({
                   disabled={isOutOfStock}
                   className="w-full h-12 rounded-lg text-xs sm:text-sm font-bold tracking-wider uppercase border-2 border-[#8b1e1e] text-[#8b1e1e] hover:bg-[#8b1e1e] hover:text-white transition-all shadow-2xs cursor-pointer"
                 >
-                  {isDairyProduct ? "Buy Now & Reserve Counter Pickup" : "Buy Now (Home Delivery)"}
+                  {isCentralOnly
+                    ? "Buy Now (Home Delivery)"
+                    : isDairyProduct
+                    ? "Buy Now & Reserve Counter Pickup"
+                    : "Buy Now (Home Delivery)"}
                 </Button>
               </div>
 

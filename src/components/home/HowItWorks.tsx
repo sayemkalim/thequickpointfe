@@ -34,7 +34,7 @@ export default function HowItWorks() {
           <span className="text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">
             Effortless Collection
           </span>
-          <h2 className="font-serif font-normal text-2xl sm:text-3xl md:text-4xl text-black tracking-tight">
+          <h2 className="font-sans font-bold text-2xl sm:text-3xl md:text-4xl text-black tracking-tight">
             How Counter Pickup Works
           </h2>
           <SectionDivider className="mt-2" />
@@ -49,7 +49,7 @@ export default function HowItWorks() {
                 className="relative rounded-2xl sm:rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-4 sm:p-5 md:p-6 flex flex-col items-center text-center shadow-2xs hover:shadow-md transition-all duration-300 group"
               >
                 {/* Step number badge */}
-                <span className="font-serif font-bold text-xs uppercase tracking-[0.18em] text-[#990000] mb-0.5 sm:mb-1">
+                <span className="font-sans font-bold text-xs uppercase tracking-[0.18em] text-[#990000] mb-0.5 sm:mb-1">
                   Step {item.step}
                 </span>
 
@@ -57,7 +57,7 @@ export default function HowItWorks() {
                   <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
 
-                <h3 className="font-serif font-medium text-base sm:text-lg text-black mb-1">
+                <h3 className="font-sans font-bold text-base sm:text-lg text-black mb-1">
                   {item.title}
                 </h3>
                 <p className="text-xs text-[#1A1A1A] leading-relaxed max-w-xs">

@@ -32,7 +32,7 @@ export default function BiharTreasures({ onOpenOutletModal }: BiharTreasuresProp
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-8">
-          <h2 className="font-serif font-normal text-2xl sm:text-4xl text-black tracking-tight">
+          <h2 className="font-sans font-bold text-2xl sm:text-4xl text-black tracking-tight">
             Treasures from Bihar&apos;s Soil
           </h2>
           <SectionDivider className="mt-2" />

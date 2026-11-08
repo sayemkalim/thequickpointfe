@@ -100,6 +100,16 @@ export function useBanners() {
   });
 }
 
+export function useSecondBanner() {
+  return useQuery({
+    queryKey: ["second-banner"],
+    queryFn: async () => {
+      const res = await bannerApi.getSecondBanner();
+      return res.data;
+    },
+  });
+}
+
 export function useOrderHistory() {
   const { isAuthenticated } = useAuthStore();
   return useQuery({

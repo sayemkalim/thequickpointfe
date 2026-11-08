@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useBanners } from "@/hooks/useDairyData";
+import { useSecondBanner } from "@/hooks/useDairyData";
 import { Banner } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -12,70 +12,85 @@ interface NormalizedBanner extends Banner {
 }
 
 export default function HomePromoBanner() {
-  const { data: apiData, isLoading, isPending } = useBanners();
+  const { data: apiData, isLoading, isPending } = useSecondBanner();
 
-  // Resolve active banners from API (supporting banner_url, banner_image & webp conversion)
-  const banners: NormalizedBanner[] = useMemo(() => {
-    if (apiData) {
-      const bannerList = Array.isArray(apiData)
-        ? apiData
-        : Array.isArray((apiData as { data?: Banner[] }).data)
-        ? (apiData as { data: Banner[] }).data
-        : null;
+  // Resolve active second banner from /api/second-banner endpoint
+  const banner: NormalizedBanner | null = useMemo(() => {
+    if (!apiData) return null;
 
-      if (bannerList && bannerList.length > 0) {
-        return bannerList
-          .filter((b: Banner) => b.is_active !== false)
-          .map((b: Banner) => {
-            const rawImg =
-              b.banner_url ||
-              b.banner_image ||
-              (b as unknown as { image?: string }).image ||
-              (b as unknown as { imageUrl?: string }).imageUrl ||
-              (b as unknown as { bannerImage?: string }).bannerImage ||
-              (b as unknown as { url?: string }).url ||
-              "";
-
-            let webpImg = rawImg;
-            // Cloudinary URL: Convert to .webp format dynamically
-            if (typeof webpImg === "string" && webpImg.includes("res.cloudinary.com")) {
-              if (webpImg.match(/\.(jpg|jpeg|png)$/i)) {
-                webpImg = webpImg.replace(/\.(jpg|jpeg|png)$/i, ".webp");
-              }
-            } else if (
-              typeof webpImg === "string" &&
-              webpImg.startsWith("/images/") &&
-              webpImg.endsWith(".jpg")
-            ) {
-              webpImg = webpImg.replace(".jpg", ".webp");
-            }
-
-            // Target navigation link
-            const targetLink =
-              b.link ||
-              (b.product ? `/shop/${b.product}` : null) ||
-              (b.products && b.products.length > 0 ? `/shop/${b.products[0]}` : null) ||
-              "/shop";
-
-            return {
-              ...b,
-              banner_url: webpImg,
-              banner_image: webpImg,
-              _raw_url: rawImg,
-              link: targetLink,
-            };
-          })
-          .filter((b) => Boolean(b.banner_url));
+    let rawItem: Record<string, unknown> | null = null;
+    if (Array.isArray(apiData)) {
+      rawItem = ((apiData[0] as unknown) as Record<string, unknown>) || null;
+    } else if (apiData && typeof apiData === "object") {
+      const dataObj = (apiData as unknown) as Record<string, unknown>;
+      if (Array.isArray(dataObj.data)) {
+        rawItem = ((dataObj.data[0] as unknown) as Record<string, unknown>) || null;
+      } else if (dataObj.data && typeof dataObj.data === "object") {
+        rawItem = (dataObj.data as unknown) as Record<string, unknown>;
+      } else {
+        rawItem = dataObj;
       }
     }
-    return [];
-  }, [apiData]);
 
-  // Use the banner from API: if multiple banners exist, pick index 1 (or 0 if only 1 exists)
-  const banner = useMemo(() => {
-    if (banners.length === 0) return null;
-    return banners.length > 1 ? banners[1] : banners[0];
-  }, [banners]);
+    if (!rawItem || typeof rawItem !== "object") return null;
+
+    const rawImg =
+      (rawItem.banner_url as string) ||
+      (rawItem.banner_image as string) ||
+      (rawItem.image as string) ||
+      (rawItem.imageUrl as string) ||
+      (rawItem.bannerImage as string) ||
+      (rawItem.url as string) ||
+      "";
+
+    if (!rawImg) return null;
+
+    let webpImg = rawImg;
+    // Cloudinary URL: Convert to .webp format dynamically
+    if (typeof webpImg === "string" && webpImg.includes("res.cloudinary.com")) {
+      if (webpImg.match(/\.(jpg|jpeg|png)$/i)) {
+        webpImg = webpImg.replace(/\.(jpg|jpeg|png)$/i, ".webp");
+      }
+    } else if (
+      typeof webpImg === "string" &&
+      webpImg.startsWith("/images/") &&
+      webpImg.endsWith(".jpg")
+    ) {
+      webpImg = webpImg.replace(".jpg", ".webp");
+    }
+
+    // Target navigation link: support populated product object or ID
+    let targetLink = (rawItem.link as string) || "";
+    if (!targetLink) {
+      if (
+        typeof rawItem.product === "object" &&
+        rawItem.product !== null &&
+        (rawItem.product as { _id?: string })._id
+      ) {
+        targetLink = `/shop/${(rawItem.product as { _id: string })._id}`;
+      } else if (typeof rawItem.product === "string" && rawItem.product) {
+        targetLink = `/shop/${rawItem.product}`;
+      } else if (Array.isArray(rawItem.products) && rawItem.products.length > 0) {
+        const firstProd = rawItem.products[0];
+        targetLink =
+          typeof firstProd === "object" &&
+          firstProd !== null &&
+          (firstProd as { _id?: string })._id
+            ? `/shop/${(firstProd as { _id: string })._id}`
+            : `/shop/${firstProd}`;
+      } else {
+        targetLink = "/shop";
+      }
+    }
+
+    return {
+      ...(rawItem as unknown as Banner),
+      banner_url: webpImg,
+      banner_image: webpImg,
+      _raw_url: rawImg,
+      link: targetLink,
+    };
+  }, [apiData]);
 
   const primarySrc = banner?.banner_url || banner?.banner_image || "";
   const [imgSrc, setImgSrc] = useState<string>(primarySrc);
@@ -95,36 +110,34 @@ export default function HomePromoBanner() {
     }
   };
 
-  // Loading skeleton
+  // Loading skeleton state
   if (isLoading || isPending || !apiData) {
     return (
       <section className="py-4 sm:py-8 bg-[#F5EBD8]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Skeleton className="w-full aspect-[1600/918] sm:aspect-[1600/650] md:aspect-[1600/500] rounded-2xl bg-[#DBC8AB] border border-[#D0BA98]/60" />
+        <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Skeleton className="w-full aspect-[16/7] rounded-2xl bg-[#DBC8AB] border border-[#D0BA98]/60" />
         </div>
       </section>
     );
   }
 
-  // If no banners from API, do not display empty section
+  // If no banner returned from /api/second-banner, do not display empty container
   if (!banner || !imgSrc) {
     return null;
   }
 
   return (
-    <section className="py-4 sm:py-8 bg-[#F5EBD8]" aria-label="Featured Farm Collection Banner">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-4 sm:py-8 bg-[#F5EBD8]" aria-label="Featured Collection Second Banner">
+      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href={banner.link || "/shop"}
-          className="group block relative w-full aspect-[1600/918] sm:aspect-[1600/650] md:aspect-[1600/500] rounded-2xl overflow-hidden border border-[#E8DCC8] shadow-xs bg-[#FFFCF5]"
+          className="group block relative w-full rounded-2xl overflow-hidden border border-[#E8DCC8] shadow-xs bg-[#FFFCF5] transition-all hover:shadow-md"
         >
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={imgSrc}
-            alt={banner.title || "QuickPoint Special"}
-            fill
-            unoptimized
-            sizes="(max-width: 1280px) 100vw, 1200px"
-            className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.008]"
+            alt={banner.title || "QuickPoint Special Banner"}
+            className="w-full h-auto block object-contain transition-transform duration-500 ease-out group-hover:scale-[1.005]"
             onError={handleError}
           />
         </Link>
@@ -132,4 +145,3 @@ export default function HomePromoBanner() {
     </section>
   );
 }
-

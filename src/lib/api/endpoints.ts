@@ -269,6 +269,13 @@ export const bannerApi = {
     );
     return response.data;
   },
+
+  getSecondBanner: async (): Promise<ApiResponse<Banner>> => {
+    const response = await apiClient.get<ApiResponse<Banner>>(
+      "/api/second-banner/active"
+    );
+    return response.data;
+  },
 };
 
 // ==========================================

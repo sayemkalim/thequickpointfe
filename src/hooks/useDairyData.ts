@@ -40,6 +40,24 @@ export function useNearbyOutlets(
   });
 }
 
+export function useOutletInventory(franchiseId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["outlet-inventory", franchiseId],
+    queryFn: async () => {
+      if (!franchiseId) return null;
+      try {
+        const res = await outletApi.getOutletInventory(franchiseId);
+        return res?.data?.items || [];
+      } catch (err) {
+        console.warn("Could not fetch outlet inventory:", err);
+        return [];
+      }
+    },
+    enabled: !!franchiseId,
+    staleTime: 30000,
+  });
+}
+
 export function useProducts(params?: ProductListParams) {
   return useQuery({
     queryKey: ["products", params],
@@ -50,12 +68,12 @@ export function useProducts(params?: ProductListParams) {
   });
 }
 
-export function useProduct(id: string | null) {
+export function useProduct(id: string | null, outletId?: string | null) {
   return useQuery({
-    queryKey: ["product", id],
+    queryKey: ["product", id, outletId],
     queryFn: async () => {
       if (!id) return null;
-      const res = await productApi.getProductById(id);
+      const res = await productApi.getProductById(id, outletId);
       return res.data;
     },
     enabled: !!id,

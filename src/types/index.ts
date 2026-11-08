@@ -108,9 +108,40 @@ export interface Banner {
 
 export interface User {
   id: string;
+  _id?: string;
   name?: string;
   phone: string;
   email?: string;
+}
+
+export interface SavedAddress {
+  _id: string;
+  user: string;
+  name: string;
+  mobile: string;
+  pincode: string;
+  address: string;
+  street?: string;
+  city: string;
+  state: string;
+  landmark?: string;
+  addressType?: "home" | "work" | "other" | string;
+  isPrimary?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreateAddressDto {
+  name: string;
+  mobile: string;
+  pincode: string;
+  address: string;
+  street?: string;
+  city: string;
+  state: string;
+  landmark?: string;
+  addressType?: "home" | "work" | "other" | string;
+  isPrimary?: boolean;
 }
 
 export interface CartItem {
@@ -146,8 +177,11 @@ export interface OrderItem {
 }
 
 export interface DeliveryAddress {
-  name: string;
+  fullName?: string;
+  name?: string;
   mobile: string;
+  phone?: string;
+  houseNo?: string;
   street: string;
   address_line?: string;
   city: string;
@@ -155,7 +189,7 @@ export interface DeliveryAddress {
   pincode: string;
   landmark?: string;
   locality?: string;
-  addressType?: string;
+  addressType?: "home" | "work" | "other" | string;
 }
 
 export interface CashfreeGatewayDetails {

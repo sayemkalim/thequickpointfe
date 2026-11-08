@@ -235,7 +235,16 @@ function HeaderContent() {
                         className="flex items-center gap-2 px-4 py-2.5 text-black hover:bg-[#FFF4B8]/40 transition-colors"
                       >
                         <PackageCheck className="w-3.5 h-3.5 text-[#990000]" />
-                        <span>My Pickup Orders</span>
+                        <span>My Orders</span>
+                      </Link>
+
+                      <Link
+                        href="/addresses"
+                        onClick={() => setIsUserDropdownOpen(false)}
+                        className="flex items-center gap-2 px-4 py-2.5 text-black hover:bg-[#FFF4B8]/40 transition-colors"
+                      >
+                        <MapPin className="w-3.5 h-3.5 text-[#990000]" />
+                        <span>Saved Addresses</span>
                       </Link>
 
                       <button
@@ -298,24 +307,26 @@ function HeaderContent() {
             </div>
           )}
 
-          {/* Mobile Outlet Selector Sub-Bar */}
-          <div className="md:hidden pb-2.5">
-            <button
-              onClick={() => setIsOutletModalOpen(true)}
-              className="w-full flex items-center justify-between px-3 py-1.5 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[13px] font-medium"
-            >
-              <div className="flex items-center gap-1.5 truncate">
-                <MapPin className="w-3 h-3 text-[#990000] shrink-0" />
-                <span className="text-[#1A1A1A] shrink-0">Outlet:</span>
-                <span className="font-semibold text-black truncate max-w-[190px]">
-                  {selectedOutlet ? `${selectedOutlet.name} (${selectedOutlet.address?.city || "Bihar"})` : "Select Bihar Outlet"}
-                </span>
-              </div>
-              <Badge variant="accent" className="text-[11px] px-2 py-0.5 shrink-0 ml-1">
-                {selectedOutlet ? "Change" : "Select"}
-              </Badge>
-            </button>
-          </div>
+          {/* Mobile Outlet Selector Sub-Bar: Only visible on Home screen */}
+          {pathname === "/" && (
+            <div className="md:hidden pb-2.5">
+              <button
+                onClick={() => setIsOutletModalOpen(true)}
+                className="w-full flex items-center justify-between px-3 py-1.5 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[13px] font-medium"
+              >
+                <div className="flex items-center gap-1.5 truncate">
+                  <MapPin className="w-3 h-3 text-[#990000] shrink-0" />
+                  <span className="text-[#1A1A1A] shrink-0">Outlet:</span>
+                  <span className="font-semibold text-black truncate max-w-[190px]">
+                    {selectedOutlet ? `${selectedOutlet.name} (${selectedOutlet.address?.city || "Bihar"})` : "Select Bihar Outlet"}
+                  </span>
+                </div>
+                <Badge variant="accent" className="text-[11px] px-2 py-0.5 shrink-0 ml-1">
+                  {selectedOutlet ? "Change" : "Select"}
+                </Badge>
+              </button>
+            </div>
+          )}
         </div>
       </header>
 

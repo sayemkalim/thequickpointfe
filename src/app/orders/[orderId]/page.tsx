@@ -10,7 +10,7 @@ import { orderApi } from "@/lib/api/endpoints";
 import { formatPrice, formatDateTime } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import { Badge } from "@/ui/badge";
-import { Outlet } from "@/types";
+import { Outlet, DeliveryAddress } from "@/types";
 import {
   MapPin,
   Clock,
@@ -25,6 +25,8 @@ import {
   Receipt,
   XCircle,
   ShoppingBag,
+  Truck,
+  Store,
 } from "lucide-react";
 
 function OrderDetailsContent({
@@ -39,11 +41,14 @@ function OrderDetailsContent({
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
 
+  const isPickup = (order?.fulfillmentType || "pickup") === "pickup";
   const franchise = order?.franchise as Outlet | undefined;
+  const deliveryAddress = (order?.deliveryAddress || order?.address) as DeliveryAddress | undefined;
   const isPaid = order?.paymentStatus === "paid";
   const isPickedUp = order?.pickupStatus === "picked_up";
+  const isDelivered = order?.status === "delivered";
   const canCancel =
-    order?.status === "pending" && order?.pickupStatus === "pending";
+    order?.status === "pending" && (isPickup ? order?.pickupStatus === "pending" : true);
 
   const handleCopyOtp = () => {
     if (order?.pickupOtp) {
@@ -54,7 +59,7 @@ function OrderDetailsContent({
   };
 
   const handleCancelOrder = async () => {
-    if (!confirm("Are you sure you want to cancel this dairy order? Reserved stock will be released.")) {
+    if (!confirm("Are you sure you want to cancel this order?")) {
       return;
     }
 
@@ -105,7 +110,7 @@ function OrderDetailsContent({
           </p>
           <div className="pt-2">
             <Link href="/orders">
-              <Button variant="primary" size="sm" className="rounded-full px-6">
+              <Button variant="primary" size="sm" className="rounded-full px-6 bg-[#990000] hover:bg-[#800000] text-white">
                 Back to My Orders
               </Button>
             </Link>
@@ -126,13 +131,13 @@ function OrderDetailsContent({
           <div className="flex items-center justify-between pb-4 border-b border-[#E8DCC8]">
             <Link
               href="/orders"
-              className="inline-flex items-center gap-2 text-xs font-medium text-[#1A1A1A] hover:text-black bg-[#FFFCF5] px-4 py-2 rounded-full border border-[#E8DCC8] shadow-xs transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-black hover:text-[#990000] bg-[#FFFCF5] px-4 py-2 rounded-full border border-[#E8DCC8] shadow-xs transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Orders</span>
+              <span>Back to My Orders</span>
             </Link>
 
-            <span className="text-xs text-[#1A1A1A] font-mono bg-[#FFFCF5] px-3 py-1.5 rounded-full border border-[#E8DCC8]">
+            <span className="text-xs text-[#1A1A1A] font-mono bg-[#FFFCF5] px-3.5 py-1.5 rounded-full border border-[#E8DCC8] font-bold">
               Order #{order.orderNumber || order._id.slice(-6).toUpperCase()}
             </span>
           </div>
@@ -144,66 +149,111 @@ function OrderDetailsContent({
             </div>
           )}
 
-          {/* Luxury Pickup OTP Card */}
-          {order.pickupOtp && !isPickedUp && (
-            <div className="rounded-3xl border border-[#E8DCC8] bg-linear-to-r from-[#FFF4B8]/60 via-[#FFFCF5] to-[#FFF4B8]/60 p-6 sm:p-8 shadow-xs">
+          {/* ==================================================== */}
+          {/* FULFILLMENT STATUS HERO BANNER */}
+          {/* ==================================================== */}
+          {isPickup ? (
+            /* Store Counter Takeaway Banner */
+            isPickedUp ? (
+              <div className="rounded-3xl border border-emerald-300 bg-emerald-50/70 p-6 sm:p-7 flex items-center gap-4 text-emerald-900 shadow-xs">
+                <CheckCircle2 className="w-7 h-7 text-emerald-600 shrink-0" />
+                <div>
+                  <h3 className="font-sans font-bold text-lg sm:text-xl">
+                    Order Successfully Collected
+                  </h3>
+                  <p className="text-xs sm:text-sm text-emerald-800 mt-0.5">
+                    This order was verified via counter OTP and collected at{" "}
+                    <strong>{franchise?.name || "the branch counter"}</strong>.
+                  </p>
+                </div>
+              </div>
+            ) : order.pickupOtp ? (
+              <div className="rounded-3xl border border-[#E8DCC8] bg-linear-to-r from-[#FFF4B8]/60 via-[#FFFCF5] to-[#FFF4B8]/60 p-6 sm:p-8 shadow-xs">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[#990000]">
+                      <KeyRound className="w-3.5 h-3.5" />
+                      <span>Counter Pickup Verification</span>
+                    </div>
+                    <h2 className="font-sans font-bold text-2xl sm:text-3xl text-black">
+                      Show Code at Outlet Counter
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#1A1A1A] max-w-lg leading-relaxed">
+                      Present this 6-digit verification code at{" "}
+                      <strong className="text-black font-semibold">{franchise?.name || "the outlet counter"}</strong> to collect your items.
+                    </p>
+                  </div>
+
+                  {/* Clean OTP Display */}
+                  <div className="bg-[#FFFCF5] border-2 border-[#990000]/40 rounded-2xl p-4 text-center shrink-0 min-w-[200px] shadow-sm">
+                    <span className="text-[12px] uppercase font-semibold tracking-widest text-[#1A1A1A] block">
+                      Pickup OTP
+                    </span>
+                    <p className="font-mono font-bold text-3xl sm:text-4xl text-[#990000] tracking-widest my-1.5">
+                      {order.pickupOtp}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleCopyOtp}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-black hover:text-[#990000] cursor-pointer pt-1"
+                    >
+                      {copiedOtp ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="text-emerald-700 font-semibold">Code Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5 text-[#1A1A1A]" />
+                          <span>Copy Code</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null
+          ) : (
+            /* Home Delivery Status Hero Banner */
+            <div className="rounded-3xl border border-amber-300 bg-linear-to-r from-amber-50/80 via-[#FFFCF5] to-amber-50/80 p-6 sm:p-8 shadow-xs">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
                 <div className="space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[#990000]">
-                    <KeyRound className="w-3.5 h-3.5" />
-                    <span>Counter Pickup Verification</span>
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-amber-900">
+                    <Truck className="w-3.5 h-3.5 text-amber-800" />
+                    <span>Doorstep Delivery</span>
                   </div>
                   <h2 className="font-sans font-bold text-2xl sm:text-3xl text-black">
-                    Show Code at Outlet Counter
+                    {order.status === "delivered"
+                      ? "Order Delivered"
+                      : order.status === "shipped"
+                      ? "Order Dispatched & In Transit"
+                      : order.status === "out_for_delivery"
+                      ? "Out for Delivery Today"
+                      : "Order Confirmed & Preparing for Dispatch"}
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#1A1A1A] max-w-lg leading-relaxed">
-                    Present this 6-digit verification code at{" "}
-                    <strong className="text-black font-semibold">{franchise?.name || "the branch"}</strong> to collect your chilled dairy items.
+                  <p className="text-xs sm:text-sm text-[#555555] max-w-lg leading-relaxed">
+                    Dispatched from our Central Warehouse with moisture-sealed, food-grade packaging directly to your doorstep.
                   </p>
                 </div>
 
-                {/* Clean OTP Display */}
-                <div className="bg-[#FFFCF5] border-2 border-[#990000]/40 rounded-2xl p-4 text-center shrink-0 min-w-[200px] shadow-sm">
-                  <span className="text-[12px] uppercase font-semibold tracking-widest text-[#1A1A1A] block">
-                    Pickup OTP
+                {/* Delivery Status Indicator */}
+                <div className="bg-[#FFFCF5] border-2 border-amber-300/80 rounded-2xl p-4 text-center shrink-0 min-w-[200px] shadow-sm">
+                  <span className="text-[11px] uppercase font-semibold tracking-widest text-[#555555] block">
+                    Courier Status
                   </span>
-                  <p className="font-mono font-bold text-3xl sm:text-4xl text-[#990000] tracking-widest my-1.5">
-                    {order.pickupOtp}
+                  <p className="font-sans font-bold text-xl sm:text-2xl text-amber-900 tracking-wide my-1 capitalize">
+                    {(order.status || "Confirmed").replace("_", " ")}
                   </p>
-                  <button
-                    onClick={handleCopyOtp}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-black hover:text-[#990000] cursor-pointer pt-1"
-                  >
-                    {copiedOtp ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        <span className="text-emerald-700 font-semibold">Code Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5 text-[#1A1A1A]" />
-                        <span>Copy Code</span>
-                      </>
-                    )}
-                  </button>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#666666]">
+                    <Clock className="w-3 h-3 text-[#990000]" />
+                    <span>5–7 Business Days</span>
+                  </span>
                 </div>
               </div>
             </div>
           )}
 
-          {isPickedUp && (
-            <div className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-6 flex items-center gap-4 text-emerald-900 shadow-xs">
-              <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
-              <div>
-                <h3 className="font-sans font-bold text-base sm:text-lg">Order Successfully Collected</h3>
-                <p className="text-xs sm:text-sm text-emerald-800 mt-0.5">
-                  This order was verified with OTP and collected at {franchise?.name || "the branch counter"}.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Main Grid: Order Details & Outlet Information */}
+          {/* Main Grid: Order Details & Information */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left: Items & Breakdown */}
             <div className="lg:col-span-7 space-y-5">
@@ -214,24 +264,45 @@ function OrderDetailsContent({
                     <h1 className="font-sans font-bold text-xl text-black">
                       Order #{order.orderNumber || order._id.slice(-6).toUpperCase()}
                     </h1>
-                    <p className="text-xs text-[#1A1A1A] mt-0.5">
+                    <p className="text-xs text-[#555555] mt-0.5">
                       Placed on {formatDateTime(order.createdAt)}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={isPaid ? "success" : "warning"} className="text-[12px] rounded-full uppercase tracking-wider">
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {/* Fulfillment Badge */}
+                    {isPickup ? (
+                      <span className="inline-flex items-center gap-1 bg-[#FFF4B8] text-[#8b1e1e] border border-[#E3CD9E] rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-2xs">
+                        <Store className="w-3 h-3 text-[#8b1e1e]" />
+                        <span>Store Takeaway</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-300 rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-2xs">
+                        <Truck className="w-3 h-3 text-amber-800" />
+                        <span>Home Delivery</span>
+                      </span>
+                    )}
+
+                    <Badge variant={isPaid ? "success" : "warning"} className="text-[11px] rounded-full uppercase tracking-wider">
                       {order.paymentStatus}
                     </Badge>
-                    <Badge variant="outline" className="text-[12px] rounded-full uppercase tracking-wider">
-                      {(order.pickupStatus || "pending").replace("_", " ")}
-                    </Badge>
+
+                    {isPickup ? (
+                      <Badge variant="outline" className="text-[11px] rounded-full uppercase tracking-wider">
+                        {(order.pickupStatus || "pending").replace("_", " ")}
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-[11px] rounded-full uppercase tracking-wider">
+                        {(order.status || "confirmed").replace("_", " ")}
+                      </Badge>
+                    )}
                   </div>
                 </div>
 
                 {/* Items List */}
                 <div className="space-y-4">
                   <h3 className="font-semibold text-xs uppercase tracking-wider text-[#1A1A1A]">
-                    Reserved Items ({order.items?.length || 0})
+                    Order Items ({order.items?.length || 0})
                   </h3>
 
                   <div className="divide-y divide-[#E8DCC8]/60">
@@ -241,23 +312,25 @@ function OrderDetailsContent({
                       return (
                         <div key={idx} className="py-3.5 flex items-center justify-between gap-4">
                           <div className="flex items-center gap-3.5">
-                            <div className="w-12 h-12 rounded-xl bg-[#F5EBD8] border border-[#E8DCC8] relative overflow-hidden shrink-0">
+                            <div className="w-12 h-12 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] relative overflow-hidden shrink-0 flex items-center justify-center">
                               <Image
                                 src={
                                   item.product?.banner_image ||
+                                  item.product?.image ||
                                   item.product?.images?.[0] ||
-                                  "/images/milk.jpg"
+                                  "/images/curd.webp"
                                 }
-                                alt={item.product?.name || "Dairy product"}
+                                alt={item.product?.name || "Product"}
                                 fill
-                                className="object-cover"
+                                className="object-contain p-1"
+                                unoptimized
                               />
                             </div>
                             <div>
                               <p className="font-medium text-sm text-black">
                                 {item.product?.name}
                               </p>
-                              <p className="text-xs text-[#1A1A1A]">
+                              <p className="text-xs text-[#555555]">
                                 Qty: {item.quantity}{" "}
                                 {item.product?.unit ? `• ${item.product.unit}` : ""}
                               </p>
@@ -274,7 +347,7 @@ function OrderDetailsContent({
                 </div>
               </div>
 
-              {/* Payment Receipt Card */}
+              {/* Payment Summary Card */}
               <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-4 shadow-xs">
                 <div className="flex items-center gap-2 pb-3 border-b border-[#E8DCC8]">
                   <Receipt className="w-4 h-4 text-[#990000]" />
@@ -292,98 +365,172 @@ function OrderDetailsContent({
                   </div>
 
                   <div className="flex justify-between text-[#1A1A1A]">
-                    <span>Store Counter Pickup</span>
-                    <span className="font-semibold text-[#990000] uppercase tracking-wider text-[13px]">
+                    <span>{isPickup ? "Store Counter Pickup" : "Home Delivery"}</span>
+                    <span className="font-semibold text-emerald-700 uppercase tracking-wider text-xs">
                       Free
                     </span>
                   </div>
 
+                  <div className="flex justify-between text-[#1A1A1A]">
+                    <span>Taxes &amp; Packaging</span>
+                    <span className="font-medium text-black">Included</span>
+                  </div>
+
                   <div className="pt-3 border-t border-[#E8DCC8] flex justify-between items-baseline">
                     <span className="font-sans font-bold text-base text-black">Total Paid</span>
-                    <span className="font-sans font-bold text-xl text-black">
+                    <span className="font-sans font-extrabold text-xl sm:text-2xl text-black">
                       {formatPrice(order.finalTotalAmount ?? order.totalAmount)}
                     </span>
                   </div>
                 </div>
 
-                {order.razorpayOrderId && (
-                  <p className="text-[13px] text-[#1A1A1A] pt-2 border-t border-[#E8DCC8] font-mono">
-                    Razorpay Order ID: {order.razorpayOrderId}
+                {order.paymentMode && (
+                  <p className="text-xs text-[#555555] pt-2 border-t border-[#E8DCC8]">
+                    Payment Mode: <strong className="text-black">{order.paymentMode}</strong>
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Right: Outlet Information & Instructions */}
+            {/* Right Column: Destination / Store Info & Instructions */}
             <div className="lg:col-span-5 space-y-4">
-              {/* Pickup Outlet Details */}
-              <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-4 shadow-xs">
-                <div className="flex items-center gap-2.5 pb-3 border-b border-[#E8DCC8]">
-                  <div className="w-8 h-8 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center text-[#990000]">
-                    <MapPin className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h3 className="font-sans font-bold text-base text-black">
-                      Pickup Branch
-                    </h3>
-                    <p className="text-[13px] text-[#1A1A1A]">
-                      Counter collection address
-                    </p>
-                  </div>
-                </div>
-
-                {franchise ? (
-                  <div className="space-y-3 text-xs">
+              {isPickup ? (
+                /* Store Takeaway Outlet Details */
+                <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-4 shadow-xs">
+                  <div className="flex items-center gap-2.5 pb-3 border-b border-[#E8DCC8]">
+                    <div className="w-8 h-8 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center text-[#990000]">
+                      <MapPin className="w-4 h-4" />
+                    </div>
                     <div>
-                      <p className="font-sans font-bold text-base text-black">
-                        {franchise.name}
+                      <h3 className="font-sans font-bold text-base text-black">
+                        Pickup Branch
+                      </h3>
+                      <p className="text-[12px] text-[#555555]">
+                        Counter collection outlet
                       </p>
-                      <Badge variant="outline" className="mt-1 text-[12px] font-mono rounded-full bg-[#FFF4B8] border-[#E8DCC8]">
-                        {franchise.code}
-                      </Badge>
-                    </div>
-
-                    <p className="text-[#1A1A1A] leading-relaxed">
-                      {franchise.address?.street}, {franchise.address?.locality},{" "}
-                      {franchise.address?.city}, {franchise.address?.state}{" "}
-                      {franchise.address?.pincode}
-                    </p>
-
-                    <div className="pt-3 space-y-2 border-t border-[#E8DCC8]">
-                      <div className="flex items-center gap-2 text-[#1A1A1A]">
-                        <Clock className="w-3.5 h-3.5 text-[#990000]" />
-                        <span>
-                          {franchise.operatingHours?.openingTime || "06:00"} –{" "}
-                          {franchise.operatingHours?.closingTime || "21:00"}
-                        </span>
-                      </div>
-                      {franchise.phone && (
-                        <div className="flex items-center gap-2 text-[#1A1A1A]">
-                          <Phone className="w-3.5 h-3.5 text-[#1A1A1A]" />
-                          <span>{franchise.phone}</span>
-                        </div>
-                      )}
                     </div>
                   </div>
-                ) : (
-                  <p className="text-xs text-[#1A1A1A]">
-                    Outlet details associated with this dairy pickup order.
-                  </p>
-                )}
-              </div>
 
-              {/* Instructions Box */}
-              <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-3 text-xs text-[#1A1A1A] shadow-xs">
-                <h4 className="font-sans font-bold text-base text-black flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#990000]" />
-                  Pickup Instructions
-                </h4>
-                <ul className="space-y-1.5 text-[#1A1A1A] list-disc pl-4 text-xs leading-relaxed">
-                  <li>Keep your 6-digit OTP ready when visiting the counter.</li>
-                  <li>Our staff will verify the OTP before handing over your fresh items.</li>
-                  <li>Refrigerate fresh dairy immediately after reaching home.</li>
-                </ul>
-              </div>
+                  {franchise ? (
+                    <div className="space-y-3 text-xs">
+                      <div>
+                        <p className="font-sans font-bold text-base text-black">
+                          {franchise.name}
+                        </p>
+                        {franchise.code && (
+                          <Badge variant="outline" className="mt-1 text-[11px] font-mono rounded-full bg-[#FFF4B8] border-[#E8DCC8]">
+                            {franchise.code}
+                          </Badge>
+                        )}
+                      </div>
+
+                      <p className="text-[#333333] leading-relaxed">
+                        {franchise.address?.street}, {franchise.address?.locality},{" "}
+                        {franchise.address?.city}, {franchise.address?.state}{" "}
+                        {franchise.address?.pincode}
+                      </p>
+
+                      <div className="pt-3 space-y-2 border-t border-[#E8DCC8]">
+                        <div className="flex items-center gap-2 text-[#333333]">
+                          <Clock className="w-3.5 h-3.5 text-[#990000]" />
+                          <span>
+                            {franchise.operatingHours?.openingTime || "06:00"} –{" "}
+                            {franchise.operatingHours?.closingTime || "21:00"}
+                          </span>
+                        </div>
+                        {franchise.phone && (
+                          <div className="flex items-center gap-2 text-[#333333]">
+                            <Phone className="w-3.5 h-3.5 text-[#1A1A1A]" />
+                            <span>{franchise.phone}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[#555555]">
+                      Outlet details associated with this store takeaway order.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                /* Home Delivery Address Details */
+                <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-4 shadow-xs">
+                  <div className="flex items-center gap-2.5 pb-3 border-b border-[#E8DCC8]">
+                    <div className="w-8 h-8 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center text-[#990000]">
+                      <MapPin className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="font-sans font-bold text-base text-black">
+                        Delivery Address
+                      </h3>
+                      <p className="text-[12px] text-[#555555]">
+                        Doorstep dispatch destination
+                      </p>
+                    </div>
+                  </div>
+
+                  {deliveryAddress ? (
+                    <div className="space-y-3 text-xs">
+                      <div className="flex items-center justify-between">
+                        <p className="font-sans font-bold text-sm text-black">
+                          {deliveryAddress.fullName || deliveryAddress.name || order.customerName || "Customer"}
+                        </p>
+                        {deliveryAddress.addressType && (
+                          <Badge variant="outline" className="text-[10px] uppercase font-bold rounded-full bg-[#FFF4B8] border-[#E8DCC8]">
+                            {deliveryAddress.addressType}
+                          </Badge>
+                        )}
+                      </div>
+
+                      <p className="text-[#333333] leading-relaxed">
+                        {deliveryAddress.houseNo ? `${deliveryAddress.houseNo}, ` : ""}
+                        {deliveryAddress.street || deliveryAddress.address_line}
+                        {deliveryAddress.locality && deliveryAddress.locality !== deliveryAddress.street ? `, ${deliveryAddress.locality}` : ""},<br />
+                        {deliveryAddress.city}, {deliveryAddress.state} {deliveryAddress.pincode}
+                        {deliveryAddress.landmark ? ` (Landmark: ${deliveryAddress.landmark})` : ""}
+                      </p>
+
+                      <div className="pt-2 border-t border-[#E8DCC8] flex items-center gap-2 text-[#333333]">
+                        <Phone className="w-3.5 h-3.5 text-[#990000]" />
+                        <span className="font-mono">{deliveryAddress.mobile || deliveryAddress.phone || order.customerPhone}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-1 text-xs text-[#333333]">
+                      <p className="font-semibold text-black">{order.customerName}</p>
+                      <p className="font-mono">{order.customerPhone}</p>
+                      <p className="text-[#555555]">Dispatched directly to your address.</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Instructions / Guarantee Box */}
+              {isPickup ? (
+                <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-3 text-xs text-[#1A1A1A] shadow-xs">
+                  <h4 className="font-sans font-bold text-base text-black flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-[#990000]" />
+                    Counter Pickup Instructions
+                  </h4>
+                  <ul className="space-y-1.5 text-[#555555] list-disc pl-4 text-xs leading-relaxed">
+                    <li>Keep your 6-digit OTP ready when visiting the counter.</li>
+                    <li>Our staff will verify the OTP before handing over your items.</li>
+                    <li>Refrigerate fresh dairy immediately upon reaching home.</li>
+                  </ul>
+                </div>
+              ) : (
+                <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 space-y-3 text-xs text-[#1A1A1A] shadow-xs">
+                  <h4 className="font-sans font-bold text-base text-black flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-[#990000]" />
+                    Packaging &amp; Dispatch Guarantee
+                  </h4>
+                  <ul className="space-y-1.5 text-[#555555] list-disc pl-4 text-xs leading-relaxed">
+                    <li>Safely packed and dispatched from QuickPoint Central Inventory.</li>
+                    <li>Moisture-sealed and tamper-evident packaging.</li>
+                    <li>Delivery updates are sent via SMS / WhatsApp to your mobile number.</li>
+                  </ul>
+                </div>
+              )}
 
               {/* Order Cancellation (if eligible) */}
               {canCancel && (
@@ -391,7 +538,7 @@ function OrderDetailsContent({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="w-full text-xs text-[#990000] hover:bg-red-50 border-red-200 rounded-full"
+                    className="w-full text-xs text-[#990000] hover:bg-red-50 border-red-200 rounded-full cursor-pointer"
                     onClick={handleCancelOrder}
                     disabled={isCancelling}
                   >

@@ -7,6 +7,8 @@ import {
   Banner,
   Order,
   User,
+  SavedAddress,
+  CreateAddressDto,
 } from "@/types";
 
 // ==========================================
@@ -15,6 +17,13 @@ import {
 export interface SendOtpResponse {
   phone: string;
   expiresInMinutes: number;
+  userExists?: boolean;
+  isExistingUser?: boolean;
+  isNewUser?: boolean;
+  isRegistered?: boolean;
+  registered?: boolean;
+  user?: User | null;
+  name?: string | null;
 }
 
 export interface VerifyOtpResponse {
@@ -46,6 +55,72 @@ export const authApi = {
   getProfile: async (userId: string): Promise<ApiResponse<User>> => {
     const response = await apiClient.get<ApiResponse<User>>(
       `/api/auth/user/${userId}`
+    );
+    return response.data;
+  },
+};
+
+// ==========================================
+// Saved Customer Address APIs
+// ==========================================
+export const addressApi = {
+  getUserAddresses: async (userId: string): Promise<ApiResponse<SavedAddress[]>> => {
+    try {
+      const response = await apiClient.get<ApiResponse<SavedAddress[]>>(
+        `/api/address/user/${userId}`
+      );
+      return response.data;
+    } catch (err: any) {
+      if (err?.response?.status === 404 || err?.response?.data?.statusCode === 404) {
+        return {
+          statusCode: 200,
+          data: [],
+          message: "No addresses found",
+          success: true,
+        };
+      }
+      throw err;
+    }
+  },
+
+  getAllAddresses: async (): Promise<ApiResponse<SavedAddress[]>> => {
+    const response = await apiClient.get<ApiResponse<SavedAddress[]>>(
+      "/api/address"
+    );
+    return response.data;
+  },
+
+  getAddressById: async (id: string): Promise<ApiResponse<SavedAddress>> => {
+    const response = await apiClient.get<ApiResponse<SavedAddress>>(
+      `/api/address/${id}`
+    );
+    return response.data;
+  },
+
+  createAddress: async (
+    payload: CreateAddressDto
+  ): Promise<ApiResponse<SavedAddress>> => {
+    const response = await apiClient.post<ApiResponse<SavedAddress>>(
+      "/api/address",
+      payload
+    );
+    return response.data;
+  },
+
+  updateAddress: async (
+    id: string,
+    payload: Partial<CreateAddressDto>
+  ): Promise<ApiResponse<SavedAddress>> => {
+    const response = await apiClient.put<ApiResponse<SavedAddress>>(
+      `/api/address/${id}`,
+      payload
+    );
+    return response.data;
+  },
+
+  deleteAddress: async (id: string): Promise<ApiResponse<null>> => {
+    const response = await apiClient.delete<ApiResponse<null>>(
+      `/api/address/${id}`
     );
     return response.data;
   },
@@ -104,6 +179,29 @@ export const outletApi = {
     );
     return response.data;
   },
+
+  getOutletInventory: async (
+    franchiseId: string
+  ): Promise<
+    ApiResponse<{
+      items: Array<{
+        _id: string;
+        franchise: string | Outlet;
+        product: string | Product;
+        variant_sku?: string | null;
+        quantity_on_hand: number;
+        reserved_quantity: number;
+        available_quantity: number;
+        is_low_stock?: boolean;
+      }>;
+      total: number;
+    }>
+  > => {
+    const response = await apiClient.get(
+      `/api/dairy/inventory/${franchiseId}`
+    );
+    return response.data;
+  },
 };
 
 // ==========================================
@@ -117,6 +215,8 @@ export interface ProductListParams {
   search?: string;
   sort_by?: string;
   is_best_seller?: boolean;
+  outletId?: string | null;
+  franchiseId?: string | null;
 }
 
 export interface ProductListResponse {
@@ -136,9 +236,13 @@ export const productApi = {
     return response.data;
   },
 
-  getProductById: async (id: string): Promise<ApiResponse<Product>> => {
+  getProductById: async (
+    id: string,
+    outletId?: string | null
+  ): Promise<ApiResponse<Product>> => {
     const response = await apiClient.get<ApiResponse<Product>>(
-      `/api/product/${id}`
+      `/api/product/${id}`,
+      { params: outletId ? { outletId } : undefined }
     );
     return response.data;
   },
@@ -198,22 +302,33 @@ export interface CheckoutGatewayDetails {
   keyId?: string;
 }
 
+export interface GuestInfo {
+  name: string;
+  mobile: string;
+  email?: string;
+}
+
 export interface CreateOrderItemPayload {
-  product: string;
+  productId?: string;
+  product?: string;
   quantity: number;
+  variantSku?: string | null;
   variant_sku?: string | null;
 }
 
 export interface CreateOrderPayload {
-  items: CreateOrderItemPayload[];
   fulfillmentType: "delivery" | "pickup";
-  customerName: string;
-  customerPhone: string;
-  customerEmail?: string;
+  outletId?: string;
   franchiseId?: string;
+  paymentMethod?: "online" | "cod" | string;
+  paymentGateway?: "cashfree" | "razorpay" | string;
+  customerName?: string;
+  customerPhone?: string;
+  customerEmail?: string;
+  guestInfo?: GuestInfo;
+  items: CreateOrderItemPayload[];
   address?: DeliveryAddress;
   shippingCost?: number;
-  paymentGateway?: "cashfree" | string;
 }
 
 export interface VerifyOrderPaymentPayload {
@@ -261,13 +376,37 @@ export interface RazorpayConfigResponse {
 
 export const orderApi = {
   createOrder: async (
-    data: CreateOrderPayload
+    data: CreateOrderPayload,
+    isGuest: boolean = false
   ): Promise<ApiResponse<{ order: Order; gatewayDetails?: CheckoutGatewayDetails; paymentSessionId?: string; orderId?: string }>> => {
-    const response = await apiClient.post<ApiResponse<any>>(
-      "/api/order",
-      data
-    );
-    return response.data;
+    const primaryEndpoint = isGuest ? "/api/order/guest" : "/api/order";
+    try {
+      const response = await apiClient.post<ApiResponse<any>>(
+        primaryEndpoint,
+        data
+      );
+      return response.data;
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        const altEndpoint = isGuest
+          ? "/api/v1/dairy/orders/guest-checkout"
+          : "/api/v1/dairy/orders/checkout";
+        try {
+          const altResponse = await apiClient.post<ApiResponse<any>>(
+            altEndpoint,
+            data
+          );
+          return altResponse.data;
+        } catch {
+          const fallbackRes = await apiClient.post<ApiResponse<any>>(
+            "/api/order",
+            data
+          );
+          return fallbackRes.data;
+        }
+      }
+      throw err;
+    }
   },
 
   verifyOrderPayment: async (

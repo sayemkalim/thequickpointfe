@@ -3,11 +3,11 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Product, ProductVariant } from "@/types";
-import { useCartStore } from "@/store/useCartStore";
+import { Product } from "@/types";
+import { useCartStore, resolveProductAvailability } from "@/store/useCartStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { formatPrice } from "@/lib/utils";
-import { Plus, Minus, ShoppingBasket, Check, Truck, Store } from "lucide-react";
+import { Plus, Minus, ShoppingBasket, Check, Truck } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
@@ -19,98 +19,18 @@ export default function ProductCard({
   product,
   onOpenOutletModal,
 }: ProductCardProps) {
-  const { items, addItem, updateQuantity } = useCartStore();
-  const { selectedOutlet } = useOutletStore();
+  const { items, addItem, updateQuantity, setFulfillmentType } = useCartStore();
+  const { selectedOutlet, outletInventoryMap } = useOutletStore();
   const [justAdded, setJustAdded] = useState(false);
 
-  // Variants & Options resolution
-  const rawVariants: ProductVariant[] =
-    product.variants && Array.isArray(product.variants) && product.variants.length > 0
-      ? product.variants
-      : [];
-
+  // Base Product Properties (Card strictly displays the Base Product)
   const baseWeight =
     product.weight?.trim() ||
     product.unit?.trim() ||
-    (product.weight_in_grams ? `${product.weight_in_grams}g` : "Standard");
+    (product.weight_in_grams ? `${product.weight_in_grams}g` : null);
 
-  const resolveVariantWeight = (v: ProductVariant) => {
-    if (v.weight?.trim()) return v.weight.trim();
-    if (v.weight_in_grams) return `${v.weight_in_grams}g`;
-    if (v.name && v.name.toLowerCase() !== product.name.toLowerCase()) return v.name.trim();
-    return v.sku;
-  };
-
-  const baseAlreadyInVariants = rawVariants.some(
-    (v) =>
-      v.sku === product.sku ||
-      (baseWeight && resolveVariantWeight(v).toLowerCase() === baseWeight.toLowerCase())
-  );
-
-  interface OptionItem {
-    sku: string | null;
-    weight: string;
-    price: number;
-    discountedPrice?: number | null;
-    inventory?: number;
-    isOutOfStock?: boolean;
-    images?: string[];
-  }
-
-  const allOptions: OptionItem[] = [];
-
-  if (!baseAlreadyInVariants) {
-    allOptions.push({
-      sku: null,
-      weight: baseWeight,
-      price: product.price,
-      discountedPrice: product.discounted_price,
-      inventory: product.available_inventory ?? product.inventory ?? 0,
-      isOutOfStock: product.is_out_of_stock,
-      images: product.images,
-    });
-  }
-
-  rawVariants.forEach((v) => {
-    allOptions.push({
-      sku: v.sku,
-      weight: resolveVariantWeight(v),
-      price: v.price,
-      discountedPrice: v.discounted_price,
-      inventory: v.available_inventory ?? v.inventory ?? 99,
-      isOutOfStock: v.is_out_of_stock,
-      images: v.images,
-    });
-  });
-
-  const [selectedVariantSku, setSelectedVariantSku] = useState<string | null>(
-    allOptions[0]?.sku ?? null
-  );
-
-  const activeOption: OptionItem =
-    allOptions.find((opt) => opt.sku === selectedVariantSku) ||
-    allOptions[0] || {
-      sku: null,
-      weight: baseWeight,
-      price: product.price,
-      discountedPrice: product.discounted_price,
-      inventory: product.available_inventory ?? product.inventory ?? 0,
-      isOutOfStock: product.is_out_of_stock,
-    };
-
-  const activeVariantSku = activeOption.sku;
-
-  // Cart item matching for active variant or base product
-  const cartItem = items.find(
-    (i) =>
-      i.productId === product._id &&
-      (i.variantSku || null) === (activeVariantSku || null)
-  );
-  const inCartQty = cartItem?.quantity || 0;
-
-  // Resolve prices based on selected option
-  const price = activeOption.price;
-  const discountedPrice = activeOption.discountedPrice;
+  const price = product.price;
+  const discountedPrice = product.discounted_price;
   const hasDiscount =
     discountedPrice !== null &&
     discountedPrice !== undefined &&
@@ -121,33 +41,22 @@ export default function ProductCard({
       ? Math.round(((price - discountedPrice!) / price) * 100)
       : 0;
 
-  const isProductDairy = Boolean(
-    product.isDairy !== false &&
-    (product as any).is_dairy !== false &&
-    (product as any).isDairy !== "false" &&
-    (product as any).is_dairy !== "false" &&
-    !product.name?.toLowerCase().includes("chura") &&
-    !product.name?.toLowerCase().includes("poha") &&
-    !product.name?.toLowerCase().includes("makhana") &&
-    !product.name?.toLowerCase().includes("sattu")
+  // Cart item matching for the base product
+  const cartItem = items.find(
+    (i) =>
+      i.productId === product._id &&
+      (!i.variantSku || i.variantSku === product.sku)
   );
+  const inCartQty = cartItem?.quantity || 0;
 
-  // Smart inventory resolution:
-  // - Outlet stock: inventory at user's selected outlet (0 for regional non-dairy specialties)
-  // - Central stock: central warehouse inventory (product.inventory)
-  const outletStock = !isProductDairy
-    ? 0
-    : (activeOption.inventory ?? (product.available_inventory ?? 0));
-  const centralStock = product.inventory ?? 99;
-
-  // Business Protection Rule:
-  // If an item has 0 stock at the selected outlet but is in Central Inventory,
-  // DO NOT mark it out of stock! It is "Available for Home Delivery Only".
-  const hasOutletStock = outletStock > 0;
-  const isCentralOnly = !isProductDairy || Boolean(selectedOutlet && outletStock <= 0 && centralStock > 0);
-  const isOutOfStock =
-    (activeOption.isOutOfStock ?? product.is_out_of_stock) ||
-    (outletStock <= 0 && centralStock <= 0);
+  // Smart inventory & badging resolution matrix for Base Product based on selected outlet
+  const availability = resolveProductAvailability(
+    product,
+    null,
+    selectedOutlet?._id,
+    outletInventoryMap
+  );
+  const isOutOfStock = !availability.isOrderable;
 
   // Fallback image helper: Product card always uses banner_image as requested
   const resolveImage = () => {
@@ -156,9 +65,6 @@ export default function ProductCard({
     }
     if (product.images && product.images.length > 0 && (product.images[0].startsWith("http") || product.images[0].startsWith("/"))) {
       return product.images[0];
-    }
-    if (activeOption.images && activeOption.images.length > 0 && activeOption.images[0].startsWith("http")) {
-      return activeOption.images[0];
     }
     const nameLower = product.name.toLowerCase();
     if (nameLower.includes("chura") || nameLower.includes("poha")) return "/images/chura.jpg";
@@ -170,7 +76,7 @@ export default function ProductCard({
     return "/images/milk.webp";
   };
 
-  const displayUnit = activeOption.weight || product.unit?.trim() || null;
+  const displayUnit = baseWeight || product.unit?.trim() || null;
 
   const displayCategory =
     (typeof product.category === "object" && product.category?.name
@@ -181,12 +87,19 @@ export default function ProductCard({
     e.preventDefault();
     e.stopPropagation();
 
-    if (!selectedOutlet && onOpenOutletModal) {
+    if (!availability.isOrderable) return;
+
+    if (availability.isDairy && !selectedOutlet && onOpenOutletModal) {
       onOpenOutletModal();
       return;
     }
 
-    addItem(product, 1, activeVariantSku, selectedOutlet?._id || null);
+    // On Add to Cart / Buy Now: sets fulfillment mode to "pickup"
+    if (availability.isDairy) {
+      setFulfillmentType("pickup");
+    }
+
+    addItem(product, 1, null, selectedOutlet?._id || null);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1200);
   };
@@ -194,13 +107,14 @@ export default function ProductCard({
   const handleIncrement = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    updateQuantity(product._id, inCartQty + 1, activeVariantSku);
+    if (!availability.isOrderable) return;
+    updateQuantity(product._id, inCartQty + 1, null);
   };
 
   const handleDecrement = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    updateQuantity(product._id, inCartQty - 1, activeVariantSku);
+    updateQuantity(product._id, inCartQty - 1, null);
   };
 
   return (
@@ -208,7 +122,7 @@ export default function ProductCard({
       <div>
         {/* Minimal Image Container with Clean Badges */}
         <Link
-          href={`/shop/${product._id}${activeVariantSku ? `?variant=${encodeURIComponent(activeVariantSku)}` : ""}`}
+          href={`/shop/${product._id}`}
           className="block relative aspect-square rounded-lg overflow-hidden bg-[#fefbf3] border border-[#E8DCC8]/60 p-2 mb-2.5 sm:mb-3 flex items-center justify-center"
         >
           <div className="relative w-full h-full flex items-center justify-center">
@@ -230,32 +144,6 @@ export default function ProductCard({
               </span>
             </div>
           )}
-
-          {/* Smart Inventory Badge (Delivery Only vs In Stock) */}
-          {isCentralOnly ? (
-            <div className="absolute top-2 right-2 z-10">
-              <span className="text-[9px] sm:text-[10px] font-extrabold tracking-wide bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-300 shadow-2xs flex items-center gap-1">
-                <Truck className="w-2.5 h-2.5" />
-                <span>Home Delivery Only</span>
-              </span>
-            </div>
-          ) : selectedOutlet && hasOutletStock ? (
-            <div className="absolute top-2 right-2 z-10">
-              <span className="text-[9px] sm:text-[10px] font-extrabold tracking-wide bg-[#FAF5ED] text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-300 shadow-2xs flex items-center gap-1">
-                <Store className="w-2.5 h-2.5" />
-                <span>In Stock</span>
-              </span>
-            </div>
-          ) : null}
-
-          {/* Out of Stock Overlay */}
-          {isOutOfStock && (
-            <div className="absolute inset-0 bg-[#29231F]/50 backdrop-blur-2xs flex items-center justify-center p-2 text-center z-20">
-              <span className="bg-[#990000] text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider shadow-sm">
-                Out of Stock
-              </span>
-            </div>
-          )}
         </Link>
 
         {/* Minimal Product Title & Category */}
@@ -267,7 +155,7 @@ export default function ProductCard({
           )}
 
           <Link
-            href={`/shop/${product._id}${activeVariantSku ? `?variant=${encodeURIComponent(activeVariantSku)}` : ""}`}
+            href={`/shop/${product._id}`}
             className="block group-hover:text-[#990000] transition-colors"
           >
             <h3 className="font-sans font-extrabold text-sm sm:text-base text-black line-clamp-1 leading-snug">
@@ -275,55 +163,13 @@ export default function ProductCard({
             </h3>
           </Link>
 
-          {/* Smart Fulfillment Modes Indicator */}
-          <div className="pt-0.5">
-            {isCentralOnly ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800">
-                <Truck className="w-3 h-3 text-emerald-700 shrink-0" />
-                <span className="truncate">Available for Home Delivery Only</span>
+          {/* Home Delivery Badge below Title */}
+          {availability.badgeColor === "blue" && (
+            <div className="pt-0.5">
+              <span className="inline-flex items-center gap-1.5 text-[9px] sm:text-[10px] font-bold tracking-tight bg-sky-50 text-sky-900 px-2 py-0.5 rounded-md border border-sky-200 shadow-2xs">
+                <Truck className="w-3 h-3 text-sky-700 shrink-0" />
+                <span>Home Delivery Only</span>
               </span>
-            ) : selectedOutlet && hasOutletStock ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#444444]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-                <span className="truncate">In Stock at {selectedOutlet.name} — Pickup &amp; Delivery</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#666666]">
-                <span className="inline-flex items-center gap-0.5">
-                  <Truck className="w-2.5 h-2.5 text-emerald-700" /> Delivery
-                </span>
-                <span>•</span>
-                <span className="inline-flex items-center gap-0.5">
-                  <Store className="w-2.5 h-2.5 text-[#8b1e1e]" /> Pickup
-                </span>
-              </span>
-            )}
-          </div>
-
-          {/* Variant Selector Chips: Box mein Weight show ho */}
-          {allOptions.length > 1 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto py-1 no-scrollbar mt-1.5">
-              {allOptions.map((opt) => {
-                const isSelected = activeVariantSku === opt.sku;
-                return (
-                  <button
-                    key={opt.sku || "base"}
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setSelectedVariantSku(opt.sku);
-                    }}
-                    className={`text-[10px] sm:text-[11px] font-extrabold px-2 py-0.5 rounded-md border transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
-                      isSelected
-                        ? "bg-[#990000] text-white border-[#990000] shadow-2xs"
-                        : "bg-[#FFFCF5] text-black border-[#DECBB3] hover:border-black"
-                    }`}
-                  >
-                    {opt.weight}
-                  </button>
-                );
-              })}
             </div>
           )}
         </div>
@@ -349,7 +195,7 @@ export default function ProductCard({
         </div>
 
         {/* Stepper (Rectangular / Non-rounded) */}
-        {inCartQty > 0 ? (
+        {inCartQty > 0 && !isOutOfStock ? (
           <div className="w-full h-8 sm:h-9 rounded-md bg-[#FAF5ED] border border-[#DECBB3] p-0.5 sm:p-1 flex items-center justify-between shadow-2xs transition-all duration-200">
             {/* Minus Button: Square light button with subtle border */}
             <button
@@ -391,6 +237,10 @@ export default function ProductCard({
               <span className="flex items-center gap-1.5 font-semibold text-[#FFF4B8] animate-in zoom-in-90 duration-200">
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>Added</span>
+              </span>
+            ) : isOutOfStock ? (
+              <span className="flex items-center gap-1.5 tracking-wide text-white/90">
+                <span>{availability.badgeText || "Out of Stock"}</span>
               </span>
             ) : (
               <span className="flex items-center gap-1.5 tracking-wide">

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Product } from "@/types";
 import { useProducts } from "@/hooks/useDairyData";
+import { useOutletStore } from "@/store/useOutletStore";
 import ProductCard from "@/components/product/ProductCard";
 import { Button } from "@/ui/button";
 import {
@@ -27,7 +28,11 @@ interface FeaturedProductsProps {
 export default function FeaturedProducts({
   onOpenOutletModal,
 }: FeaturedProductsProps) {
-  const { data, isLoading } = useProducts({ per_page: 24 });
+  const { selectedOutlet } = useOutletStore();
+  const { data, isLoading } = useProducts({
+    per_page: 24,
+    outletId: selectedOutlet?._id || undefined,
+  });
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(0);

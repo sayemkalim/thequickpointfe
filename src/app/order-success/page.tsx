@@ -291,7 +291,7 @@ function OrderSuccessInner() {
           <div className="flex items-center justify-between pb-3 border-b border-[#E8DCC8]/70">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
               <Truck className="w-3.5 h-3.5" />
-              <span>Standard PAN India Delivery</span>
+              <span>Standard Doorstep Delivery</span>
             </div>
             <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
               Estimated 6 – 7 Days

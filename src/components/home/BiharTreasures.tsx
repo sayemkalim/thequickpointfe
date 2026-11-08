@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Product } from "@/types";
 import { useProducts } from "@/hooks/useDairyData";
+import { useOutletStore } from "@/store/useOutletStore";
 import ProductCard from "@/components/product/ProductCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowRight } from "lucide-react";
@@ -14,7 +15,11 @@ interface BiharTreasuresProps {
 }
 
 export default function BiharTreasures({ onOpenOutletModal }: BiharTreasuresProps) {
-  const { data, isLoading } = useProducts({ per_page: 24 });
+  const { selectedOutlet } = useOutletStore();
+  const { data, isLoading } = useProducts({
+    per_page: 24,
+    outletId: selectedOutlet?._id || undefined,
+  });
 
   // Strictly real products from API where isDairy === false
   const products: Product[] =

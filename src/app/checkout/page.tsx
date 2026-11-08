@@ -1,20 +1,30 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
-import { useCartStore } from "@/store/useCartStore";
+import { useCartStore, isItemUnavailableForTakeaway, isDairyItem } from "@/store/useCartStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
   orderApi,
   outletApi,
+  addressApi,
   CreateOrderPayload,
 } from "@/lib/api/endpoints";
+import { SavedAddress } from "@/types";
+import SavedAddressesSection from "@/components/address/SavedAddressesSection";
 import { formatPrice, cn } from "@/lib/utils";
 import { lookupPincode, fetchLocationByPincode } from "@/lib/pincode";
 import { Button } from "@/ui/button";
@@ -36,6 +46,8 @@ import {
   ArrowRight,
   Home,
   Briefcase,
+  CreditCard,
+  Trash2,
 } from "lucide-react";
 
 declare global {
@@ -88,69 +100,104 @@ export default function CheckoutPage() {
     subtotal,
     totalItems,
     clearCart,
+    fulfillmentType,
+    setFulfillmentType,
+    removeDairyItems,
+    removeTakeawayUnavailableItems,
   } = useCartStore();
   const { selectedOutlet, setOutlet } = useOutletStore();
   const { isAuthenticated, user } = useAuthStore();
 
-  // Smart Inventory Awareness helper:
-  // Detect if any items in cart cannot be fulfilled via store takeaway at physical outlet
-  // (e.g. non-dairy regional items shipped only from Central Warehouse, or items with 0 stock at outlet)
-  const isItemUnavailableForPickup = (item: {
-    name?: string;
-    isDairy?: boolean;
-    availableStock?: number;
-  }) => {
-    if (item.isDairy === false) return true;
-    const nameLower = (item.name || "").toLowerCase();
-    if (
-      nameLower.includes("chura") ||
-      nameLower.includes("poha") ||
-      nameLower.includes("makhana") ||
-      nameLower.includes("sattu")
-    ) {
-      return true;
-    }
-    if (item.availableStock !== undefined && item.availableStock <= 0) {
-      return true;
-    }
-    return false;
-  };
+  // Smart Inventory Scanning:
+  // Detect if any items in cart cannot be fulfilled via store takeaway at selected outlet
+  const dairyItems = items.filter(isDairyItem);
+  const nonDairyItems = items.filter((i) => !isDairyItem(i));
+  const hasDairy = dairyItems.length > 0;
+  const hasNonDairy = nonDairyItems.length > 0;
+  const isMixedCart = hasDairy && hasNonDairy;
 
-  const outOfStockForPickup = items.filter(isItemUnavailableForPickup);
-  const hasUnavailablePickupItems = outOfStockForPickup.length > 0;
-
-  // Fulfillment Selection:
-  // Default to delivery if items are unavailable at outlet, otherwise pickup/delivery
-  const [fulfillmentType, setFulfillmentType] = useState<"delivery" | "pickup">(
-    hasUnavailablePickupItems ? "delivery" : "pickup"
+  const homeDeliveryOnlyItems = items.filter(
+    (i) => !isDairyItem(i) && isItemUnavailableForTakeaway(i)
   );
-
-  useEffect(() => {
-    if (hasUnavailablePickupItems) {
-      setFulfillmentType("delivery");
-    }
-  }, [hasUnavailablePickupItems]);
+  const outOfStockForPickup = items.filter(isItemUnavailableForTakeaway);
+  const hasUnavailablePickupItems = outOfStockForPickup.length > 0;
+  const isFulfillmentConflict = hasDairy && homeDeliveryOnlyItems.length > 0;
 
   // Contact Details: Automatically pre-filled with logged-in user credentials
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
 
-  // Home Delivery Address fields
+  // Home Delivery Address fields (as requested with full address fields)
+  const [houseNo, setHouseNo] = useState("");
   const [street, setStreet] = useState("");
   const [locality, setLocality] = useState("");
+  const [landmark, setLandmark] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [pincode, setPincode] = useState("");
-  const [landmark, setLandmark] = useState("");
-  const [addressType, setAddressType] = useState<"home" | "work">("home");
+  const [addressType, setAddressType] = useState<"home" | "work" | "other">("home");
+
+  // Saved Addresses State
+  const [selectedSavedAddressId, setSelectedSavedAddressId] = useState<string | null>(null);
+  const [savedAddressesList, setSavedAddressesList] = useState<SavedAddress[]>([]);
+  const [isEnteringNewAddress, setIsEnteringNewAddress] = useState(false);
+  const [shouldSaveNewAddress, setShouldSaveNewAddress] = useState(false);
+
+  const handleSelectSavedAddress = useCallback((addr: SavedAddress) => {
+    setSelectedSavedAddressId(addr._id);
+    setIsEnteringNewAddress(false);
+    if (addr.name) setCustomerName(addr.name);
+    if (addr.mobile) {
+      const cleanDigits = addr.mobile.replace(/\D/g, "");
+      setCustomerPhone(cleanDigits.length > 10 ? cleanDigits.slice(-10) : cleanDigits);
+    }
+    const fullAddr = addr.address || addr.street || "";
+    if (fullAddr.includes(",")) {
+      const parts = fullAddr.split(",");
+      setHouseNo(parts[0].trim());
+      setStreet(parts.slice(1).join(", ").trim());
+    } else {
+      setHouseNo(fullAddr);
+      setStreet(addr.street || fullAddr);
+    }
+    setCity(addr.city || "");
+    setState(addr.state || "");
+    setPincode(addr.pincode || "");
+    if (addr.landmark) setLandmark(addr.landmark);
+    if (addr.addressType) setAddressType((addr.addressType as any) || "home");
+  }, []);
+
+  // Payment Method: "online" (Cashfree) or "cod"
+  const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">("online");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [stockSwitchAlert, setStockSwitchAlert] = useState<string | null>(null);
+  const [backendStockModal, setBackendStockModal] = useState<{
+    isOpen: boolean;
+    type: "switch_to_delivery" | "switch_to_pickup";
+    message: string;
+  } | null>(null);
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+
+  // If a mixed cart with conflict reaches checkout, redirect to cart for clean 1-click split
+  useEffect(() => {
+    if (mounted && isFulfillmentConflict) {
+      router.push("/cart");
+    }
+  }, [mounted, isFulfillmentConflict, router]);
+
+  // Auto-switch to Home Delivery when takeaway is impossible, provided cart has no dairy items
+  useEffect(() => {
+    if (hasDairy && fulfillmentType !== "pickup") {
+      setFulfillmentType("pickup");
+    } else if (hasUnavailablePickupItems && !hasDairy && fulfillmentType === "pickup") {
+      setFulfillmentType("delivery");
+    }
+  }, [hasUnavailablePickupItems, hasDairy, fulfillmentType, setFulfillmentType]);
 
   useEffect(() => {
     setMounted(true);
@@ -282,12 +329,30 @@ export default function CheckoutPage() {
 
     if (isSubmitting || isVerifyingPayment) return;
 
-    // Prevent lost sales: If user is on Store Takeaway and item is out of stock at outlet,
-    // immediately show smart alert with one-click switch to Home Delivery!
+    // Rule 1: Fresh dairy products are strictly Store Takeaway only
+    if (fulfillmentType === "delivery" && hasDairy) {
+      const dairyMsg = `Fresh dairy products (${dairyItems.map((i) => `"${i.name}"`).join(", ")}) are only available for Store Takeaway. Please remove them or switch to Store Takeaway.`;
+      setErrorMessage(dairyMsg);
+      setBackendStockModal({
+        isOpen: true,
+        type: "switch_to_pickup",
+        message: dairyMsg,
+      });
+      return;
+    }
+
+    // Rule 2: Non-dairy items out of stock for takeaway must switch to Home Delivery
     if (fulfillmentType === "pickup" && hasUnavailablePickupItems) {
-      setStockSwitchAlert(
-        `"${outOfStockForPickup[0].name}" is out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`
-      );
+      const bannerMsg =
+        outOfStockForPickup.length === 1
+          ? `"${outOfStockForPickup[0].name}" is out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`
+          : `"${outOfStockForPickup.map((i) => i.name).join('", "')}" are out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`;
+      setStockSwitchAlert(bannerMsg);
+      setBackendStockModal({
+        isOpen: true,
+        type: "switch_to_delivery",
+        message: bannerMsg,
+      });
       return;
     }
 
@@ -302,10 +367,20 @@ export default function CheckoutPage() {
       return;
     }
 
+    // Email is optional: validate format only if provided
+    if (customerEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail.trim())) {
+      setErrorMessage("Please enter a valid email address.");
+      return;
+    }
+
     // Validation by fulfillment type
     if (fulfillmentType === "delivery") {
+      if (!houseNo.trim()) {
+        setErrorMessage("Please enter your House / Flat / Building No.");
+        return;
+      }
       if (!street.trim()) {
-        setErrorMessage("Please enter your flat / house number and street address.");
+        setErrorMessage("Please enter your Street / Road / Area Name.");
         return;
       }
       const cleanPincode = pincode.replace(/\D/g, "");
@@ -333,28 +408,64 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
 
     try {
-      // Step 1 (Initiate Order): Call POST /api/order
+      // Step 1 (Initiate Order): Call POST /api/order (or /api/v1/dairy/orders/checkout)
       // Backend reserves stock and returns gatewayDetails.paymentSessionId
       let payload: CreateOrderPayload;
 
       const orderItems = items.map((i) => ({
+        productId: i.productId,
         product: i.productId,
         quantity: i.quantity,
-        variant_sku: i.variantSku || "base",
+        variantSku: i.variantSku && i.variantSku !== "base" ? i.variantSku : null,
+        variant_sku: i.variantSku && i.variantSku !== "base" ? i.variantSku : null,
       }));
 
+      const clean10Phone = cleanPhone.slice(-10);
+      const guestInfoData = !isAuthenticated
+        ? {
+            name: customerName.trim(),
+            mobile: clean10Phone,
+            email: customerEmail.trim() || undefined,
+          }
+        : undefined;
+
       if (fulfillmentType === "delivery") {
+        // If user opted to save this newly entered address to their account
+        if (shouldSaveNewAddress && isAuthenticated && user) {
+          addressApi
+            .createAddress({
+              name: customerName.trim(),
+              mobile: clean10Phone,
+              pincode: pincode.trim(),
+              address: `${houseNo.trim()}, ${street.trim()}`,
+              street: street.trim(),
+              city: city.trim(),
+              state: state.trim(),
+              landmark: landmark.trim() || undefined,
+              isPrimary: savedAddressesList.length === 0,
+            })
+            .catch((e) => console.warn("Failed to auto-save address:", e));
+        }
+
         payload = {
           items: orderItems,
           fulfillmentType: "delivery",
+          outletId: selectedOutlet?._id,
+          franchiseId: selectedOutlet?._id,
+          paymentMethod: paymentMethod,
+          paymentGateway: "cashfree",
           customerName: customerName.trim(),
-          customerPhone: cleanPhone.slice(-10),
+          customerPhone: clean10Phone,
           customerEmail: customerEmail.trim() || undefined,
+          guestInfo: guestInfoData,
           address: {
+            fullName: customerName.trim(),
             name: customerName.trim(),
-            mobile: cleanPhone.slice(-10),
+            mobile: clean10Phone,
+            phone: clean10Phone,
+            houseNo: houseNo.trim(),
             street: street.trim(),
-            address_line: street.trim(),
+            address_line: `${houseNo.trim()}, ${street.trim()}`,
             city: city.trim(),
             state: state.trim(),
             pincode: pincode.trim(),
@@ -363,26 +474,47 @@ export default function CheckoutPage() {
             addressType: addressType || "home",
           },
           shippingCost: 0,
-          paymentGateway: "cashfree",
         };
       } else {
         payload = {
           items: orderItems,
           fulfillmentType: "pickup",
+          outletId: selectedOutlet!._id,
           franchiseId: selectedOutlet!._id,
-          customerName: customerName.trim(),
-          customerPhone: cleanPhone.slice(-10),
-          customerEmail: customerEmail.trim() || undefined,
+          paymentMethod: paymentMethod,
           paymentGateway: "cashfree",
+          customerName: customerName.trim(),
+          customerPhone: clean10Phone,
+          customerEmail: customerEmail.trim() || undefined,
+          guestInfo: guestInfoData,
         };
       }
 
-      const res = await orderApi.createOrder(payload);
+      const res = await orderApi.createOrder(payload, !isAuthenticated);
 
       if (!res || !res.success || !res.data) {
         const errMsg = res?.message || "Failed to initiate order. Please try again.";
+        const isDairyError =
+          errMsg.toLowerCase().includes("dairy") ||
+          errMsg.toLowerCase().includes("store takeaway (pickup) only") ||
+          errMsg.toLowerCase().includes("takeaway only") ||
+          errMsg.toLowerCase().includes("pickup only");
+
+        if (isDairyError) {
+          setBackendStockModal({
+            isOpen: true,
+            type: "switch_to_pickup",
+            message: errMsg,
+          });
+          setErrorMessage(errMsg);
+          setIsSubmitting(false);
+          setIsVerifyingPayment(false);
+          return;
+        }
+
         const isStockIssue =
           errMsg.toLowerCase().includes("stock") ||
+          errMsg.toLowerCase().includes("not available for store pickup") ||
           errMsg.toLowerCase().includes("out of stock") ||
           errMsg.toLowerCase().includes("outlet") ||
           errMsg.toLowerCase().includes("takeaway") ||
@@ -390,6 +522,11 @@ export default function CheckoutPage() {
           errMsg.toLowerCase().includes("home delivery");
 
         if (fulfillmentType === "pickup" && isStockIssue) {
+          setBackendStockModal({
+            isOpen: true,
+            type: "switch_to_delivery",
+            message: errMsg,
+          });
           setStockSwitchAlert(errMsg);
           setErrorMessage(null);
           setIsSubmitting(false);
@@ -404,6 +541,13 @@ export default function CheckoutPage() {
         (res.data as any)?._id ||
         (res.data as any)?.orderId ||
         (res as any)?.order?._id;
+
+      // For Cash on Delivery (COD), order is confirmed without online payment gateway modal
+      if (paymentMethod === "cod") {
+        clearCart();
+        router.push(`/order-success?orderId=${orderId}`);
+        return;
+      }
 
       const paymentSessionId =
         res.data.gatewayDetails?.payment_session_id ||
@@ -504,15 +648,34 @@ export default function CheckoutPage() {
         error?.message ||
         "Checkout failed. Selected item may be out of stock in this outlet.";
 
+      const isDairyError =
+        errMsg.toLowerCase().includes("dairy") ||
+        errMsg.toLowerCase().includes("store takeaway (pickup) only") ||
+        errMsg.toLowerCase().includes("takeaway only") ||
+        errMsg.toLowerCase().includes("pickup only");
+
       const isStockIssue =
         errMsg.toLowerCase().includes("stock") ||
+        errMsg.toLowerCase().includes("not available for store pickup") ||
         errMsg.toLowerCase().includes("out of stock") ||
         errMsg.toLowerCase().includes("outlet") ||
         errMsg.toLowerCase().includes("takeaway") ||
         errMsg.toLowerCase().includes("inventory") ||
         errMsg.toLowerCase().includes("home delivery");
 
-      if (fulfillmentType === "pickup" && isStockIssue) {
+      if (isDairyError) {
+        setBackendStockModal({
+          isOpen: true,
+          type: "switch_to_pickup",
+          message: errMsg,
+        });
+        setErrorMessage(errMsg);
+      } else if (fulfillmentType === "pickup" && isStockIssue) {
+        setBackendStockModal({
+          isOpen: true,
+          type: "switch_to_delivery",
+          message: errMsg,
+        });
         setStockSwitchAlert(errMsg);
         setErrorMessage(null);
       } else {
@@ -544,27 +707,24 @@ export default function CheckoutPage() {
           </div>
 
           {/* ==================================================== */}
-          {/* SMART INVENTORY ALERT: OUT OF STOCK AT OUTLET FOR TAKEAWAY */}
-          {/* Proactively shown right when Store Takeaway is selected BEFORE placing order */}
+          {/* SMART INVENTORY ALERT: OUT OF STOCK AT OUTLET FOR TAKEAWAY (Image 2 style) */}
           {/* ==================================================== */}
-          {(fulfillmentType === "pickup" && hasUnavailablePickupItems) || stockSwitchAlert ? (
-            <div className="rounded-2xl border-2 border-[#8b1e1e] bg-amber-50 p-4 sm:p-5 space-y-3 animate-in fade-in shadow-xs">
+          {fulfillmentType === "pickup" && hasUnavailablePickupItems && (
+            <div className="rounded-2xl border border-[#8b1e1e] bg-[#FFF9F2] p-4 sm:p-5 space-y-3 animate-in fade-in shadow-xs">
               <div className="flex items-start gap-3">
                 <AlertTriangle className="w-5 h-5 text-[#8b1e1e] shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-sans font-bold text-sm text-[#111111]">
-                    {stockSwitchAlert
-                      ? stockSwitchAlert
-                      : outOfStockForPickup.length === 1
+                  <p className="font-sans font-bold text-sm sm:text-base text-[#111111]">
+                    {outOfStockForPickup.length === 1
                       ? `"${outOfStockForPickup[0].name}" is out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`
                       : `"${outOfStockForPickup.map((i) => i.name).join('", "')}" are out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`}
                   </p>
-                  <p className="text-xs text-[#555555] leading-relaxed">
-                    Want this delivered to your doorstep instead? Our Central Warehouse has inventory ready to fulfill your entire order across PAN India.
+                  <p className="text-xs sm:text-[13px] text-[#555555] leading-relaxed">
+                    Want this delivered to your doorstep instead? Switch to Home Delivery to get your order delivered to your address.
                   </p>
                 </div>
               </div>
-              <div className="pt-1 flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <Button
                   type="button"
                   onClick={() => {
@@ -572,14 +732,80 @@ export default function CheckoutPage() {
                     setStockSwitchAlert(null);
                     setErrorMessage(null);
                   }}
-                  className="rounded-full bg-[#8b1e1e] hover:bg-[#731818] text-white font-bold text-xs h-9 px-5 cursor-pointer shadow-xs flex items-center gap-1.5 transition-all"
+                  className="rounded-full bg-[#8b1e1e] hover:bg-[#721818] text-white text-xs font-bold uppercase tracking-wider px-4 sm:px-5 py-2.5 inline-flex items-center gap-2 cursor-pointer shadow-xs transition-all"
                 >
-                  <Truck className="w-3.5 h-3.5" />
-                  <span>Switch to Home Delivery &amp; Continue</span>
+                  <Truck className="w-4 h-4" />
+                  <span>SWITCH TO HOME DELIVERY &amp; CONTINUE</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsOutletModalOpen(true)}
+                  className="rounded-full border-black text-black hover:bg-black hover:text-white text-xs font-semibold px-4 py-2.5 cursor-pointer"
+                >
+                  <span>Select Another Outlet</span>
+                </Button>
+                {isMixedCart && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      removeTakeawayUnavailableItems();
+                      setErrorMessage(null);
+                    }}
+                    className="rounded-full border-[#8b1e1e] text-[#8b1e1e] hover:bg-[#8b1e1e]/10 text-xs font-bold px-4 py-2.5 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Remove Unavailable Items</span>
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ==================================================== */}
+          {/* DAIRY WARNING ALERT: FRESH DAIRY PRODUCTS ON HOME DELIVERY */}
+          {/* ==================================================== */}
+          {fulfillmentType === "delivery" && hasDairy && (
+            <div className="rounded-2xl border border-[#8b1e1e] bg-[#FFF9F2] p-4 sm:p-5 space-y-3 animate-in fade-in shadow-xs">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-[#8b1e1e] shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <p className="font-sans font-bold text-sm sm:text-base text-[#111111]">
+                    🥛 Fresh dairy products ({dairyItems.map((i) => `"${i.name}"`).join(", ")}) are only available for Store Takeaway. Please remove them or switch to Store Takeaway.
+                  </p>
+                  <p className="text-xs sm:text-[13px] text-[#555555] leading-relaxed">
+                    Fresh farm milk, bilona curd, and malai paneer are cold-chain perishable items served strictly at physical store counters and cannot be delivered via central home delivery.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setFulfillmentType("pickup");
+                    setErrorMessage(null);
+                  }}
+                  className="rounded-full bg-[#8b1e1e] hover:bg-[#721818] text-white text-xs font-bold uppercase tracking-wider px-4 sm:px-5 py-2.5 inline-flex items-center gap-2 cursor-pointer shadow-xs transition-all"
+                >
+                  <Store className="w-4 h-4" />
+                  <span>SWITCH TO STORE TAKEAWAY &amp; CONTINUE</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    removeDairyItems();
+                    setErrorMessage(null);
+                  }}
+                  className="rounded-full border-[#8b1e1e] text-[#8b1e1e] hover:bg-[#8b1e1e]/10 text-xs font-bold px-4 py-2.5 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Remove Dairy Items</span>
                 </Button>
               </div>
             </div>
-          ) : null}
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             {/* Left Column: Form Details (8 Cols) */}
@@ -587,78 +813,8 @@ export default function CheckoutPage() {
               <form id="checkout-form" onSubmit={handleCheckoutAndPay} className="space-y-6">
 
                 {/* ==================================================== */}
-                {/* SECTION 1: FULFILLMENT SELECTOR */}
-                {/* ==================================================== */}
-                <div className="rounded-3xl border border-[#E8DCC8] bg-[#fefbf3] p-5 sm:p-6 shadow-xs space-y-3.5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <h2 className="font-sans font-bold text-base sm:text-lg text-[#111111]">
-                        Fulfillment Method
-                      </h2>
-                      <p className="text-xs text-[#555555] font-normal">
-                        {fulfillmentType === "delivery"
-                          ? "Fulfilled by Central Warehouse or local outlet directly to your address."
-                          : "Counter takeaway from physical store outlet."}
-                      </p>
-                    </div>
-
-                    {/* Interactive Dual Toggle */}
-                    <div className="inline-flex rounded-full bg-[#FAF5ED] p-1 border border-[#E8DCC8] self-start sm:self-auto shadow-2xs">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFulfillmentType("delivery");
-                          setStockSwitchAlert(null);
-                          setErrorMessage(null);
-                        }}
-                        className={cn(
-                          "flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer",
-                          fulfillmentType === "delivery"
-                            ? "bg-[#8b1e1e] text-white shadow-xs"
-                            : "text-[#555555] hover:text-[#111111]"
-                        )}
-                      >
-                        <Truck className="w-3.5 h-3.5" />
-                        <span>Home Delivery</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFulfillmentType("pickup");
-                          setErrorMessage(null);
-                        }}
-                        className={cn(
-                          "flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer relative",
-                          fulfillmentType === "pickup"
-                            ? "bg-[#8b1e1e] text-white shadow-xs"
-                            : "text-[#555555] hover:text-[#111111]"
-                        )}
-                      >
-                        <Store className="w-3.5 h-3.5" />
-                        <span>Store Takeaway</span>
-                        {hasUnavailablePickupItems && (
-                          <span className="text-[10px] font-bold text-amber-900 bg-amber-200/90 px-1.5 py-0.2 rounded-full">
-                            Notice
-                          </span>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Reassuring Note for Home Delivery when Cart has Takeaway-Unavailable Items */}
-                  {fulfillmentType === "delivery" && hasUnavailablePickupItems && (
-                    <div className="rounded-2xl border border-emerald-300 bg-emerald-50/80 p-3.5 flex items-center gap-2.5 text-xs text-emerald-950 font-medium animate-in fade-in">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                      <span>
-                        <strong>Home Delivery Active:</strong> All items in your cart (including {outOfStockForPickup.map((i) => `"${i.name}"`).join(", ")}) are fulfilled safely via Central Warehouse PAN India doorstep dispatch.
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* ==================================================== */}
-                {/* SECTION 2: ADDRESS (IF DELIVERY) OR OUTLET (IF PICKUP) */}
+                {/* SECTION 1: ADDRESS (IF DELIVERY) OR OUTLET (IF PICKUP) */}
+                {/* Selected in Bag - address form appears only for Home Delivery */}
                 {/* ==================================================== */}
                 {fulfillmentType === "delivery" ? (
                   /* HOME DELIVERY: Full shipping address (Outlet is NOT needed) */
@@ -669,149 +825,34 @@ export default function CheckoutPage() {
                           <Truck className="w-5 h-5 stroke-[2]" />
                         </div>
                         <div>
+                          <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-wider text-[#8b1e1e] block font-sans">
+                            Home Delivery Dispatch
+                          </span>
                           <h2 className="font-sans font-bold text-base sm:text-lg text-[#111111]">
-                            Home Delivery Address
+                            Delivery Address
                           </h2>
                           <p className="text-xs text-[#555555] font-normal">
-                            Direct dispatch to your doorstep across PAN India
+                            Direct dispatch to your doorstep
                           </p>
                         </div>
                       </div>
-                      <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
-                        FREE SHIPPING
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {/* Street / Address Line */}
-                      <div className="sm:col-span-2 space-y-1.5">
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
-                          Flat / House No., Apartment &amp; Street Address <span className="text-[#8b1e1e]">*</span>
-                        </label>
-                        <div className="relative">
-                          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
-                            <MapPin className="w-4 h-4" />
-                          </div>
-                          <Input
-                            type="text"
-                            required
-                            value={street}
-                            onChange={(e) => setStreet(e.target.value)}
-                            placeholder="House/Flat no., building, street address"
-                            className="pl-10 h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Locality */}
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
-                          Locality / Area
-                        </label>
-                        <Input
-                          type="text"
-                          value={locality}
-                          onChange={(e) => setLocality(e.target.value)}
-                          placeholder="Locality, colony or area"
-                          className="h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
-                        />
-                      </div>
-
-                      {/* Landmark */}
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
-                          Landmark (Optional)
-                        </label>
-                        <Input
-                          type="text"
-                          value={landmark}
-                          onChange={(e) => setLandmark(e.target.value)}
-                          placeholder="Nearby landmark (e.g. Near SBI Bank)"
-                          className="h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
-                        />
-                      </div>
-
-                      {/* Pincode */}
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
-                          Postal Pincode <span className="text-[#8b1e1e]">*</span>
-                        </label>
-                        <Input
-                          type="text"
-                          required
-                          maxLength={6}
-                          value={pincode}
-                          onChange={handlePincodeChange}
-                          placeholder="6-digit pincode"
-                          className="h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
-                        />
-                      </div>
-
-                      {/* City */}
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
-                          City / District <span className="text-[#8b1e1e]">*</span>
-                        </label>
-                        <Input
-                          type="text"
-                          required
-                          value={city}
-                          onChange={(e) => setCity(e.target.value)}
-                          placeholder="City / District"
-                          className="h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
-                        />
-                      </div>
-
-                      {/* State */}
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
-                          State <span className="text-[#8b1e1e]">*</span>
-                        </label>
-                        <Input
-                          type="text"
-                          required
-                          value={state}
-                          onChange={(e) => setState(e.target.value)}
-                          placeholder="State"
-                          className="h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
-                        />
-                      </div>
-
-                      {/* Address Type */}
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
-                          Address Type
-                        </label>
-                        <div className="flex items-center gap-2 pt-0.5">
-                          <button
-                            type="button"
-                            onClick={() => setAddressType("home")}
-                            className={cn(
-                              "flex items-center gap-1.5 px-4 h-11 rounded-xl text-xs font-bold border transition-all cursor-pointer",
-                              addressType === "home"
-                                ? "bg-[#8b1e1e] text-white border-[#8b1e1e] shadow-xs"
-                                : "bg-white text-[#444444] border-[#D8CAB3] hover:bg-[#FAF5ED]"
-                            )}
-                          >
-                            <Home className="w-3.5 h-3.5" />
-                            <span>Home</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setAddressType("work")}
-                            className={cn(
-                              "flex items-center gap-1.5 px-4 h-11 rounded-xl text-xs font-bold border transition-all cursor-pointer",
-                              addressType === "work"
-                                ? "bg-[#8b1e1e] text-white border-[#8b1e1e] shadow-xs"
-                                : "bg-white text-[#444444] border-[#D8CAB3] hover:bg-[#FAF5ED]"
-                            )}
-                          >
-                            <Briefcase className="w-3.5 h-3.5" />
-                            <span>Work / Office</span>
-                          </button>
-                        </div>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href="/cart"
+                          className="text-xs font-semibold text-[#8b1e1e] hover:underline shrink-0"
+                        >
+                          Change in Bag
+                        </Link>
                       </div>
                     </div>
+
+                    {/* Delivery Address Section (Clean address display & Add/Edit Dialog Modal) */}
+                    <SavedAddressesSection
+                      variant="checkout"
+                      selectedAddressId={selectedSavedAddressId}
+                      onAddressesLoaded={setSavedAddressesList}
+                      onSelectAddress={handleSelectSavedAddress}
+                    />
                   </div>
                 ) : (
                   /* STORE TAKEAWAY (PICKUP): Outlet Selection (Delivery address is NOT needed) */
@@ -822,6 +863,9 @@ export default function CheckoutPage() {
                           <MapPin className="w-5 h-5 stroke-[2]" />
                         </div>
                         <div>
+                          <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-wider text-[#8b1e1e] block font-sans">
+                            PICKUP COUNTER (COLD-CHAIN DAIRY)
+                          </span>
                           <h2 className="font-sans font-bold text-base sm:text-lg text-[#111111]">
                             Pickup Branch Outlet
                           </h2>
@@ -831,32 +875,44 @@ export default function CheckoutPage() {
                         </div>
                       </div>
 
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setIsOutletModalOpen(true)}
-                        className="rounded-full text-xs font-semibold border-black text-black hover:bg-black hover:text-white transition-colors h-8 px-3.5 cursor-pointer"
-                      >
-                        Change Branch
-                      </Button>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setIsOutletModalOpen(true)}
+                          className="rounded-full text-xs font-semibold border-black text-black hover:bg-black hover:text-white transition-colors h-8 px-3.5 cursor-pointer"
+                        >
+                          Change Branch
+                        </Button>
+                        {hasNonDairy && (
+                          <Link
+                            href="/cart"
+                            className="text-xs font-semibold text-[#8b1e1e] hover:underline shrink-0"
+                          >
+                            Change in Bag
+                          </Link>
+                        )}
+                      </div>
                     </div>
 
-                    {/* Notice if items in cart are unavailable for this outlet */}
+                    {/* Notice if items in cart are unavailable for this outlet (Image 2 style) */}
                     {hasUnavailablePickupItems && (
-                      <div className="rounded-2xl border-2 border-[#8b1e1e] bg-amber-50 p-4 space-y-2 animate-in fade-in">
-                        <div className="flex items-start gap-2.5">
-                          <AlertTriangle className="w-4.5 h-4.5 text-[#8b1e1e] shrink-0 mt-0.5" />
-                          <div className="text-xs space-y-0.5">
-                            <p className="font-sans font-bold text-[#111111]">
-                              {outOfStockForPickup.map((i) => `"${i.name}"`).join(", ")} cannot be picked up at {selectedOutlet?.name || "this outlet"}.
+                      <div className="rounded-2xl border border-[#8b1e1e] bg-[#FFF9F2] p-4 sm:p-5 space-y-3 animate-in fade-in shadow-xs">
+                        <div className="flex items-start gap-3">
+                          <AlertTriangle className="w-5 h-5 text-[#8b1e1e] shrink-0 mt-0.5" />
+                          <div className="space-y-1">
+                            <p className="font-sans font-bold text-sm text-[#111111]">
+                              {outOfStockForPickup.length === 1
+                                ? `"${outOfStockForPickup[0].name}" is out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`
+                                : `"${outOfStockForPickup.map((i) => i.name).join('", "')}" are out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`}
                             </p>
-                            <p className="text-[#555555]">
-                              These items are stocked at our Central Warehouse and can only be fulfilled via Home Delivery.
+                            <p className="text-xs text-[#555555] leading-relaxed">
+                              Want this delivered to your doorstep instead? Switch to Home Delivery to get your order delivered to your address.
                             </p>
                           </div>
                         </div>
-                        <div className="pt-1">
+                        <div className="flex flex-wrap items-center gap-2.5 pt-1">
                           <Button
                             type="button"
                             size="sm"
@@ -865,10 +921,19 @@ export default function CheckoutPage() {
                               setStockSwitchAlert(null);
                               setErrorMessage(null);
                             }}
-                            className="rounded-full bg-[#8b1e1e] hover:bg-[#731818] text-white font-bold text-xs h-8 px-4 cursor-pointer shadow-xs flex items-center gap-1.5"
+                            className="rounded-full bg-[#8b1e1e] hover:bg-[#721818] text-white font-bold text-xs h-9 px-4 cursor-pointer shadow-xs flex items-center gap-2 uppercase tracking-wider"
                           >
                             <Truck className="w-3.5 h-3.5" />
-                            <span>Switch to Home Delivery</span>
+                            <span>SWITCH TO HOME DELIVERY &amp; CONTINUE</span>
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setIsOutletModalOpen(true)}
+                            className="rounded-full border-black text-black hover:bg-black hover:text-white text-xs font-semibold h-9 px-4 cursor-pointer"
+                          >
+                            <span>Select Another Outlet</span>
                           </Button>
                         </div>
                       </div>
@@ -992,7 +1057,7 @@ export default function CheckoutPage() {
                     {/* Email */}
                     <div className="space-y-1.5">
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
-                        Email Address (Optional)
+                        Email Address <span className="text-neutral-400 font-normal lowercase">(optional)</span>
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
@@ -1000,12 +1065,48 @@ export default function CheckoutPage() {
                         </div>
                         <Input
                           type="email"
+                          required={false}
                           value={customerEmail}
                           onChange={(e) => setCustomerEmail(e.target.value)}
                           placeholder="Enter email address (optional)"
                           className="pl-10 h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
                         />
                       </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ==================================================== */}
+                {/* SECTION 4: PAYMENT METHOD (ONLINE ONLY) */}
+                {/* ==================================================== */}
+                <div className="rounded-3xl border border-[#E8DCC8] bg-[#fefbf3] p-5 sm:p-7 shadow-xs space-y-4">
+                  <div className="flex items-center gap-3.5 border-b border-[#E8DCC8] pb-3.5">
+                    <div className="w-10 h-10 rounded-2xl bg-[#FFF4B8] border border-[#E3CD9E] flex items-center justify-center text-[#8b1e1e] shrink-0 shadow-2xs">
+                      <CreditCard className="w-5 h-5 stroke-[2]" />
+                    </div>
+                    <div>
+                      <h2 className="font-sans font-bold text-base sm:text-lg text-[#111111]">
+                        Payment Method
+                      </h2>
+                      <p className="text-xs text-[#555555] font-normal">
+                        Secure instant online payment via Cashfree Gateway
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-1">
+                    <div className="p-4 rounded-2xl border-2 border-[#8b1e1e] bg-[#FFFBF0] shadow-xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-sans font-bold text-xs sm:text-sm text-[#111111]">
+                          Online Payment
+                        </span>
+                        <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                          100% Secure
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#666666]">
+                        UPI (GPay, PhonePe, Paytm), Credit/Debit Cards &amp; NetBanking via Cashfree
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -1030,7 +1131,7 @@ export default function CheckoutPage() {
                 {/* Items List preview */}
                 <div className="space-y-3 max-h-56 overflow-y-auto pr-1 divide-y divide-[#E8DCC8]/60">
                   {items.map((item) => {
-                    const isItemUnavailableAtOutlet = isItemUnavailableForPickup(item);
+                    const isItemUnavailableAtOutlet = isItemUnavailableForTakeaway(item);
 
                     return (
                       <div key={`${item.productId}-${item.variantSku || ""}`} className="pt-3 first:pt-0 flex items-center gap-3">
@@ -1056,8 +1157,14 @@ export default function CheckoutPage() {
                             </p>
                             {fulfillmentType === "pickup" && isItemUnavailableAtOutlet ? (
                               <span className="text-[9px] font-bold uppercase tracking-wider text-amber-900 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded shrink-0 flex items-center gap-1">
-                                <Truck className="w-2.5 h-2.5" />
-                                <span>Delivery Only</span>
+                                {!isDairyItem(item) ? (
+                                  <>
+                                    <Truck className="w-2.5 h-2.5" />
+                                    <span>Delivery Only</span>
+                                  </>
+                                ) : (
+                                  <span>Out of Stock</span>
+                                )}
                               </span>
                             ) : (
                               <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded shrink-0 flex items-center gap-0.5">
@@ -1123,7 +1230,19 @@ export default function CheckoutPage() {
                 </div>
 
                 {/* Pay Button */}
-                {fulfillmentType === "pickup" && hasUnavailablePickupItems ? (
+                {fulfillmentType === "delivery" && hasDairy ? (
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setFulfillmentType("pickup");
+                      setErrorMessage(null);
+                    }}
+                    className="w-full h-12 rounded-xl font-sans font-bold text-sm text-white tracking-wider uppercase shadow-xs transition-colors flex items-center justify-center gap-2 bg-[#8b1e1e] hover:bg-[#731818] active:bg-[#5e1313] cursor-pointer"
+                  >
+                    <Store className="w-4 h-4" />
+                    <span>Switch to Store Takeaway to Pay ({formatPrice(totalAmount)})</span>
+                  </Button>
+                ) : fulfillmentType === "pickup" && hasUnavailablePickupItems ? (
                   <Button
                     type="button"
                     onClick={() => {
@@ -1151,11 +1270,15 @@ export default function CheckoutPage() {
                     ) : isSubmitting ? (
                       <>
                         <Loader2 className="w-5 h-5 animate-spin" />
-                        <span>Opening Cashfree...</span>
+                        <span>{paymentMethod === "online" ? "Opening Cashfree..." : "Placing Order..."}</span>
                       </>
                     ) : (
                       <>
-                        <span>Pay {formatPrice(totalAmount)}</span>
+                        <span>
+                          {paymentMethod === "cod"
+                            ? `Place Order (COD) • ${formatPrice(totalAmount)}`
+                            : `Pay ${formatPrice(totalAmount)}`}
+                        </span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}
@@ -1167,7 +1290,7 @@ export default function CheckoutPage() {
                   <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#111111]">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
                     <span>
-                      {fulfillmentType === "delivery" ? "PAN India Doorstep Delivery" : "Instant Counter Reservation"}
+                      {fulfillmentType === "delivery" ? "Doorstep Delivery" : "Instant Counter Reservation"}
                     </span>
                   </div>
                   <p className="text-[11px] text-[#666666] font-normal">
@@ -1193,6 +1316,109 @@ export default function CheckoutPage() {
       </main>
 
       <Footer />
+
+      {/* Backend Stock Issue Modal: Switch to Home Delivery or Switch to Store Takeaway */}
+      <Dialog
+        open={Boolean(backendStockModal?.isOpen)}
+        onOpenChange={(open) => {
+          if (!open) setBackendStockModal(null);
+        }}
+      >
+        <DialogContent className="max-w-md w-full rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 sm:p-7 shadow-xl space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#FFF4B8] border border-[#E3CD9E] text-[#8b1e1e] flex items-center justify-center mx-auto shadow-2xs">
+            {backendStockModal?.type === "switch_to_pickup" ? (
+              <Store className="w-6 h-6 stroke-[2]" />
+            ) : (
+              <Truck className="w-6 h-6 stroke-[2]" />
+            )}
+          </div>
+
+          <DialogHeader className="text-center space-y-1.5">
+            <DialogTitle className="font-sans font-bold text-xl text-black">
+              {backendStockModal?.type === "switch_to_pickup"
+                ? "Switch to Store Takeaway"
+                : "Switch to Home Delivery"}
+            </DialogTitle>
+            <DialogDescription className="text-xs text-[#444444] leading-relaxed">
+              {backendStockModal?.message ||
+                (backendStockModal?.type === "switch_to_pickup"
+                  ? "Fresh dairy products are only available for Store Takeaway. Please switch to Store Takeaway or remove dairy items."
+                  : "Some items in your cart are not available for store pickup at this outlet. Switch to Home Delivery to get all items delivered to your doorstep!")}
+            </DialogDescription>
+          </DialogHeader>
+
+          {backendStockModal?.type === "switch_to_pickup" ? (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950 font-medium text-center">
+              Farm-fresh dairy items require cold-chain counter collection at your local outlet and cannot be shipped via central home delivery.
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950 font-medium text-center">
+              Want this delivered to your doorstep instead? Switch to Home Delivery to get your order delivered to your address.
+            </div>
+          )}
+
+          <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
+            {backendStockModal?.type === "switch_to_pickup" ? (
+              <>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setFulfillmentType("pickup");
+                    setBackendStockModal(null);
+                    setStockSwitchAlert(null);
+                    setErrorMessage(null);
+                  }}
+                  className="w-full rounded-full bg-[#8b1e1e] hover:bg-[#731818] text-white font-bold text-xs h-10.5 shadow-xs flex items-center justify-center gap-2 cursor-pointer uppercase tracking-wider"
+                >
+                  <Store className="w-4 h-4" />
+                  <span>SWITCH TO STORE TAKEAWAY</span>
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    removeDairyItems();
+                    setBackendStockModal(null);
+                    setErrorMessage(null);
+                  }}
+                  className="w-full sm:w-auto rounded-full text-xs font-semibold border-[#8b1e1e] text-[#8b1e1e] hover:bg-[#8b1e1e]/10 transition-colors h-10.5 px-4 cursor-pointer"
+                >
+                  Remove Dairy
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setFulfillmentType("delivery");
+                    setBackendStockModal(null);
+                    setStockSwitchAlert(null);
+                    setErrorMessage(null);
+                  }}
+                  className="w-full rounded-full bg-[#8b1e1e] hover:bg-[#731818] text-white font-bold text-xs h-10.5 shadow-xs flex items-center justify-center gap-2 cursor-pointer uppercase tracking-wider"
+                >
+                  <Truck className="w-4 h-4" />
+                  <span>SWITCH TO HOME DELIVERY</span>
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setBackendStockModal(null);
+                    setIsOutletModalOpen(true);
+                  }}
+                  className="w-full sm:w-auto rounded-full text-xs font-semibold border-black text-black hover:bg-black hover:text-white transition-colors h-10.5 px-4 cursor-pointer"
+                >
+                  Change Outlet
+                </Button>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Outlet Selector Modal */}
       <OutletSelectorModal

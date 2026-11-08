@@ -8,7 +8,7 @@ import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
 import { useProduct } from "@/hooks/useDairyData";
-import { useCartStore } from "@/store/useCartStore";
+import { useCartStore, resolveProductAvailability } from "@/store/useCartStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { formatPrice } from "@/lib/utils";
 import { lookupPincode, fetchLocationByPincode, PincodeLocation } from "@/lib/pincode";
@@ -30,6 +30,7 @@ import {
   Truck,
   ShieldCheck,
   Package,
+  Zap,
 } from "lucide-react";
 
 // Helper to filter out keyboard-mash dummy database entries (e.g. "sjwnje", "test")
@@ -51,8 +52,8 @@ function ProductDetailsContent({
   const initialVariantParam = searchParams.get("variant");
   const { slug } = use(params);
 
-  const { addItem } = useCartStore();
-  const { selectedOutlet } = useOutletStore();
+  const { addItem, setFulfillmentType } = useCartStore();
+  const { selectedOutlet, outletInventoryMap } = useOutletStore();
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
   const [selectedVariantSku, setSelectedVariantSku] = useState<string | null>(
     initialVariantParam || null
@@ -75,7 +76,7 @@ function ProductDetailsContent({
   }, [initialVariantParam]);
 
   // Fetch product from API
-  const { data: apiProduct, isLoading } = useProduct(slug);
+  const { data: apiProduct, isLoading } = useProduct(slug, selectedOutlet?._id || undefined);
   const product: Product | null = apiProduct || null;
 
   // Resolve product images
@@ -183,12 +184,6 @@ function ProductDetailsContent({
     return v.sku;
   };
 
-  const baseAlreadyInVariants = rawVariants.some(
-    (v) =>
-      v.sku === product?.sku ||
-      (baseWeight && resolveVariantWeight(v).toLowerCase() === baseWeight.toLowerCase())
-  );
-
   interface OptionItem {
     sku: string | null;
     weight: string;
@@ -197,11 +192,13 @@ function ProductDetailsContent({
     inventory?: number;
     isOutOfStock?: boolean;
     images?: string[];
+    isBase?: boolean;
   }
 
   const allOptions: OptionItem[] = [];
 
-  if (!baseAlreadyInVariants && product) {
+  // Inside PDP: ALWAYS include BOTH the Base Product AND all Variants with their actual weight
+  if (product) {
     allOptions.push({
       sku: null,
       weight: baseWeight,
@@ -210,6 +207,7 @@ function ProductDetailsContent({
       inventory: product.available_inventory ?? product.inventory ?? 0,
       isOutOfStock: product.is_out_of_stock,
       images: product.images,
+      isBase: true,
     });
   }
 
@@ -222,6 +220,7 @@ function ProductDetailsContent({
       inventory: v.available_inventory ?? v.inventory ?? 99,
       isOutOfStock: v.is_out_of_stock,
       images: v.images,
+      isBase: false,
     });
   });
 
@@ -250,30 +249,27 @@ function ProductDetailsContent({
       ? Math.round(((price - discountedPrice!) / price) * 100)
       : 0;
 
-  const isDairyProduct = Boolean(
-    product &&
-    product.isDairy !== false &&
-    (product as any).is_dairy !== false &&
-    (product as any).isDairy !== "false" &&
-    (product as any).is_dairy !== "false" &&
-    !product.name?.toLowerCase().includes("chura") &&
-    !product.name?.toLowerCase().includes("poha") &&
-    !product.name?.toLowerCase().includes("makhana") &&
-    !product.name?.toLowerCase().includes("sattu")
-  );
+  // Smart inventory & badging resolution matrix based on selected outlet
+  const availability = product
+    ? resolveProductAvailability(product, activeOption, selectedOutlet?._id, outletInventoryMap)
+    : {
+        isDairy: false,
+        outletStock: 0,
+        centralStock: 0,
+        badgeType: "nondairy_out_of_stock" as const,
+        badgeText: "Out of Stock",
+        badgeColor: "red" as const,
+        isOrderable: false,
+      };
 
-  // Smart inventory resolution:
-  const outletStock = !isDairyProduct
-    ? 0
-    : (activeOption.inventory ?? (product?.available_inventory ?? 0));
-  const centralStock = product?.inventory ?? 99;
-  const hasOutletStock = outletStock > 0;
-  const isCentralOnly = !isDairyProduct || Boolean(selectedOutlet && outletStock <= 0 && centralStock > 0);
-  const isOutOfStock =
-    (activeOption.isOutOfStock ?? product?.is_out_of_stock) ||
-    (outletStock <= 0 && centralStock <= 0);
-
-  const stock = isCentralOnly ? centralStock : (outletStock > 0 ? outletStock : centralStock);
+  const isDairyProduct = availability.isDairy;
+  const isOutOfStock = !availability.isOrderable;
+  const stock =
+    availability.outletStock > 0
+      ? availability.outletStock
+      : availability.centralStock > 0
+      ? availability.centralStock
+      : 0;
 
   const displayUnit = activeOption.weight || product?.unit || null;
 
@@ -327,20 +323,34 @@ function ProductDetailsContent({
   const deliveryDates = getDeliveryDateRange();
 
   const handleAddToCart = () => {
-    // Non-dairy products do not require outlet selection (strictly Home Delivery)
+    if (!product || !availability.isOrderable) return;
+
     if (isDairyProduct && !selectedOutlet) {
       setIsOutletModalOpen(true);
       return;
     }
+
+    // On Add to Cart / Buy Now: sets fulfillment mode to "pickup"
+    if (isDairyProduct) {
+      setFulfillmentType("pickup");
+    }
+
     addItem(product, quantity, activeVariantSku, selectedOutlet?._id);
   };
 
   const handleBuyNow = () => {
-    // Non-dairy products do not require outlet selection (strictly Home Delivery)
+    if (!product || !availability.isOrderable) return;
+
     if (isDairyProduct && !selectedOutlet) {
       setIsOutletModalOpen(true);
       return;
     }
+
+    // On Add to Cart / Buy Now: sets fulfillment mode to "pickup"
+    if (isDairyProduct) {
+      setFulfillmentType("pickup");
+    }
+
     addItem(product, quantity, activeVariantSku, selectedOutlet?._id);
     router.push("/cart");
   };
@@ -479,12 +489,9 @@ function ProductDetailsContent({
               {/* Variant / Size Selector (if product has multiple options) */}
               {allOptions.length > 1 && (
                 <div className="space-y-2.5 pt-1">
-                  <div className="flex items-center justify-between">
+                  <div>
                     <span className="text-xs uppercase font-bold tracking-wider text-[#1A1A1A]">
                       Select Variant / Size:
-                    </span>
-                    <span className="text-xs font-bold text-[#990000]">
-                      {activeOption.weight}
                     </span>
                   </div>
 
@@ -561,7 +568,14 @@ function ProductDetailsContent({
               {/* Fulfillment Method: Compact Pincode Delivery Check for Non-Dairy vs Counter Pickup for Dairy */}
               {!isDairyProduct ? (
                 /* NON-DAIRY: COMPACT PINCODE DELIVERY CHECKER */
-                <div className="space-y-2">
+                <div className="space-y-1.5">
+                  {availability.badgeColor === "blue" && (
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#8b1e1e]">
+                      <Truck className="w-3.5 h-3.5 shrink-0" />
+                      <span>Home Delivery Only</span>
+                    </div>
+                  )}
+
                   <div className="relative flex items-center">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8b1e1e]">
                       <Truck className="w-4 h-4 stroke-[2]" />
@@ -638,40 +652,6 @@ function ProductDetailsContent({
                 </div>
               )}
 
-              {/* Smart Inventory Availability Alert */}
-              {isCentralOnly ? (
-                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-start gap-2.5 shadow-2xs">
-                  <Truck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-sans font-bold text-emerald-950">
-                      Available for Home Delivery Only
-                    </p>
-                    <p className="text-[11px] text-emerald-800 mt-0.5">
-                      This item is currently out of stock at {selectedOutlet?.name} counter, but Central Warehouse has stock ready for doorstep delivery across PAN India!
-                    </p>
-                  </div>
-                </div>
-              ) : selectedOutlet && hasOutletStock ? (
-                <div className="p-3 rounded-xl bg-[#FAF5ED] border border-[#DECBB3] text-xs text-[#333333] flex items-center justify-between gap-2 shadow-2xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
-                    <span className="font-bold text-black truncate">
-                      In Stock at {selectedOutlet.name} — Pickup &amp; Delivery available
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shrink-0">
-                    Verified Stock
-                  </span>
-                </div>
-              ) : isOutOfStock ? (
-                <div className="text-xs pt-0.5">
-                  <span className="font-semibold text-rose-700 bg-rose-50 px-3 py-1 rounded-md border border-rose-200/80 inline-flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-rose-500" />
-                    Currently Out of Stock Everywhere
-                  </span>
-                </div>
-              ) : null}
-
               {/* Purchase Actions: Quantity Stepper & Buttons */}
               <div className="space-y-3 pt-1">
                 <div className="flex items-center gap-3">
@@ -690,7 +670,7 @@ function ProductDetailsContent({
                     </span>
                     <button
                       onClick={() => setQuantity((q) => q + 1)}
-                      disabled={isOutOfStock || quantity >= stock}
+                      disabled={isOutOfStock || (stock > 0 && quantity >= stock)}
                       className="w-10 h-10 rounded-md flex items-center justify-center text-black hover:bg-[#E8DCC8]/40 active:scale-95 disabled:opacity-30 cursor-pointer transition-colors"
                       aria-label="Increase quantity"
                     >
@@ -704,10 +684,10 @@ function ProductDetailsContent({
                     size="lg"
                     onClick={handleAddToCart}
                     disabled={isOutOfStock}
-                    className="grow h-12 rounded-lg text-xs sm:text-sm font-bold tracking-wider uppercase gap-2 bg-[#8b1e1e] hover:bg-[#731818] text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
+                    className="grow h-12 rounded-lg text-xs sm:text-sm font-bold tracking-wider uppercase gap-2 bg-[#8b1e1e] hover:bg-[#731818] text-white shadow-sm hover:shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ShoppingBasket className="w-4 h-4 stroke-[2.2]" />
-                    <span>Add to Bag</span>
+                    <span>{isOutOfStock ? (availability.badgeText || "Out of Stock") : "Add to Bag"}</span>
                   </Button>
                 </div>
 
@@ -717,13 +697,9 @@ function ProductDetailsContent({
                   size="lg"
                   onClick={handleBuyNow}
                   disabled={isOutOfStock}
-                  className="w-full h-12 rounded-lg text-xs sm:text-sm font-bold tracking-wider uppercase border-2 border-[#8b1e1e] text-[#8b1e1e] hover:bg-[#8b1e1e] hover:text-white transition-all shadow-2xs cursor-pointer"
+                  className="w-full h-12 rounded-lg text-xs sm:text-sm font-bold tracking-wider uppercase border-2 border-[#8b1e1e] text-[#8b1e1e] hover:bg-[#8b1e1e] hover:text-white transition-all shadow-2xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {isCentralOnly
-                    ? "Buy Now (Home Delivery)"
-                    : isDairyProduct
-                    ? "Buy Now & Reserve Counter Pickup"
-                    : "Buy Now (Home Delivery)"}
+                  {isOutOfStock ? (availability.badgeText || "Out of Stock") : "Buy Now"}
                 </Button>
               </div>
 
@@ -756,7 +732,7 @@ function ProductDetailsContent({
                     </div>
                     <div className="p-2.5 rounded-lg bg-[#fefbf3] border border-[#E8DCC8]/60 space-y-1">
                       <Truck className="w-4 h-4 text-[#8b1e1e] mx-auto" />
-                      <p className="text-[11px] font-bold text-black">PAN India Shipping</p>
+                      <p className="text-[11px] font-bold text-black">Doorstep Delivery</p>
                       <p className="text-[10px] text-[#555555]">6–7 days delivery</p>
                     </div>
                     <div className="p-2.5 rounded-lg bg-[#fefbf3] border border-[#E8DCC8]/60 space-y-1">

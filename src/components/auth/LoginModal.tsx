@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import {
   Dialog,
   DialogContent,
@@ -12,7 +13,7 @@ import { authApi } from "@/lib/api/endpoints";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
-import { ArrowRight, ShieldCheck, CheckCircle2, AlertCircle } from "lucide-react";
+import { ArrowRight, ShieldCheck, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -30,6 +31,7 @@ export default function LoginModal({
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [name, setName] = useState("");
+  const [isNewUser, setIsNewUser] = useState(false);
   const [otp, setOtp] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -42,6 +44,8 @@ export default function LoginModal({
     if (isOpen) {
       setStep("phone");
       setOtp("");
+      setName("");
+      setIsNewUser(false);
       setErrorMessage(null);
       setSuccessMessage(null);
       setTimer(60);
@@ -76,6 +80,14 @@ export default function LoginModal({
     try {
       const res = await authApi.sendOtp(cleanPhone);
       if (res.success) {
+        const resData = (res.data || {}) as Record<string, any>;
+        const isBrandNew =
+          resData.isNewUser === true ||
+          resData.userExists === false ||
+          resData.isRegistered === false ||
+          resData.registered === false;
+
+        setIsNewUser(Boolean(isBrandNew));
         setStep("otp");
         setTimer(60);
         setCanResend(false);
@@ -106,7 +118,7 @@ export default function LoginModal({
 
     setIsLoading(true);
     try {
-      const res = await authApi.verifyOtp(cleanPhone, cleanOtp, name.trim() || undefined);
+      const res = await authApi.verifyOtp(cleanPhone, cleanOtp, isNewUser && name.trim() ? name.trim() : undefined);
       if (res.success && res.data) {
         login(res.data.accessToken, res.data.user);
         onClose();
@@ -146,24 +158,19 @@ export default function LoginModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md w-full rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 sm:p-8 shadow-xl">
         <DialogHeader className="text-center space-y-2">
-          {/* Artisanal Seal Emblem */}
-          <div className="w-13 h-13 rounded-full border border-[#C5A88B] bg-[#FAF5ED] p-1 flex items-center justify-center mx-auto shadow-2xs">
-            <svg
-              viewBox="0 0 100 100"
-              className="w-9 h-9 text-black"
-              fill="currentColor"
-            >
-              <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 2" />
-              <path d="M50 20 C42 30 35 42 42 56 C45 62 50 66 50 78 C50 66 55 62 58 56 C65 42 58 30 50 20 Z" fill="#990000" opacity="0.95" />
-              <circle cx="50" cy="36" r="3" fill="#FFF4B8" />
-              <path d="M38 45 C32 48 30 55 35 60 C38 60 41 57 40 52 Z" fill="#29231F" />
-              <path d="M62 45 C68 48 70 55 65 60 C62 60 59 57 60 52 Z" fill="#29231F" />
-            </svg>
+          {/* Brand Logo & Name */}
+          <div className="flex justify-center pt-1 pb-1">
+            <div className="relative h-10 sm:h-11 w-48 sm:w-56 aspect-[1024/177] shrink-0">
+              <Image
+                src="/images/logo.png"
+                alt="The Quick Point"
+                fill
+                priority
+                sizes="(max-width: 640px) 200px, 240px"
+                className="object-contain"
+              />
+            </div>
           </div>
-
-          <span className="text-[12px] uppercase font-semibold tracking-[0.25em] text-[#1A1A1A] block">
-            QUICKPOINT 
-          </span>
 
           <DialogTitle className="font-sans font-bold text-2xl sm:text-3xl text-black tracking-tight">
             {step === "phone" ? "Sign In with Mobile" : "Verification Code"}
@@ -198,19 +205,21 @@ export default function LoginModal({
                 <label className="text-xs font-semibold uppercase tracking-wider text-black block">
                   Mobile Number
                 </label>
-                <div className="relative">
-                  <span className="absolute left-4 top-3 text-xs font-medium text-[#1A1A1A]">
+                <div className="flex items-center h-12 w-full rounded-xl border border-[#E8DCC8] bg-[#FFFCF5] px-3.5 focus-within:border-[#990000] focus-within:ring-1 focus-within:ring-[#990000] transition-colors">
+                  <span className="text-sm font-semibold text-black select-none shrink-0 pr-3 border-r border-[#E8DCC8] flex items-center leading-none">
                     +91
                   </span>
-                  <Input
+                  <input
                     type="tel"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     maxLength={10}
                     placeholder="9876543210"
                     value={phoneNumber}
                     onChange={(e) =>
                       setPhoneNumber(e.target.value.replace(/\D/g, ""))
                     }
-                    className="pl-12 text-sm h-11 bg-[#FFFCF5] border-[#E8DCC8] rounded-xl font-mono focus:border-[#990000]"
+                    className="w-full bg-transparent pl-3 text-sm font-medium text-black placeholder:text-[#A89E92] focus:outline-hidden leading-none tracking-wide"
                     required
                     autoFocus
                   />
@@ -221,11 +230,17 @@ export default function LoginModal({
                 type="submit"
                 variant="primary"
                 size="default"
-                className="w-full font-medium gap-2 rounded-full h-11 text-xs shadow-xs uppercase tracking-wider"
+                className="w-full font-medium rounded-full h-11 text-xs shadow-xs uppercase tracking-wider flex items-center justify-center transition-all bg-[#990000] hover:bg-[#800000] text-white disabled:opacity-60 cursor-pointer"
                 disabled={isLoading || phoneNumber.length < 10}
               >
-                {isLoading ? "Sending OTP..." : "Continue"}
-                <ArrowRight className="w-4 h-4" />
+                {isLoading ? (
+                  <Loader2 className="w-5 h-5 animate-spin text-white" />
+                ) : (
+                  <div className="flex items-center justify-center gap-2">
+                    <span>Continue</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </div>
+                )}
               </Button>
             </form>
           ) : (
@@ -247,28 +262,37 @@ export default function LoginModal({
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-black block">
-                  Your Name (Optional)
-                </label>
-                <Input
-                  type="text"
-                  placeholder="e.g. Anand Kumar"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="h-10 text-xs bg-[#FFFCF5] border-[#E8DCC8] rounded-xl focus:border-[#990000]"
-                />
-              </div>
+              {/* Only prompt name if user is genuinely a new user */}
+              {isNewUser && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-black block">
+                    Your Full Name
+                  </label>
+                  <Input
+                    type="text"
+                    placeholder="Enter your name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="h-11 text-sm bg-[#FFFCF5] border-[#E8DCC8] rounded-xl focus:border-[#990000]"
+                  />
+                </div>
+              )}
 
               <Button
                 type="submit"
                 variant="primary"
                 size="default"
-                className="w-full font-medium gap-2 rounded-full h-11 text-xs shadow-xs uppercase tracking-wider"
+                className="w-full font-medium rounded-full h-11 text-xs shadow-xs uppercase tracking-wider flex items-center justify-center transition-all bg-[#990000] hover:bg-[#800000] text-white disabled:opacity-60 cursor-pointer"
                 disabled={isLoading || otp.length < 4}
               >
-                {isLoading ? "Verifying..." : "Verify & Sign In"}
-                <ArrowRight className="w-4 h-4" />
+                {isLoading ? (
+                  <Loader2 className="w-5 h-5 animate-spin text-white" />
+                ) : (
+                  <div className="flex items-center justify-center gap-2">
+                    <span>Verify & Sign In</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </div>
+                )}
               </Button>
 
               <div className="flex items-center justify-between text-xs pt-1">

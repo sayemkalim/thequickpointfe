@@ -1,10 +1,373 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { CartItem, Product } from "@/types";
+import { useOutletStore } from "./useOutletStore";
+
+export const isDairyItem = (item: {
+  name?: string;
+  isDairy?: boolean;
+}): boolean => {
+  if (item.isDairy === false) return false;
+  if (item.isDairy === true) return true;
+  const nameLower = (item.name || "").toLowerCase();
+  if (
+    nameLower.includes("chura") ||
+    nameLower.includes("poha") ||
+    nameLower.includes("makhana") ||
+    nameLower.includes("sattu")
+  ) {
+    return false;
+  }
+  return true;
+};
+
+export const isItemUnavailableForTakeaway = (item: {
+  name?: string;
+  isDairy?: boolean;
+  availableStock?: number;
+}): boolean => {
+  // Non-dairy items: if outlet stock <= 0, takeaway is unavailable (Central warehouse delivery only)
+  if (!isDairyItem(item)) {
+    if (item.availableStock === undefined || item.availableStock <= 0) {
+      return true;
+    }
+  }
+
+  // If local outlet stock is explicitly 0 or negative
+  if (item.availableStock !== undefined && item.availableStock <= 0) {
+    return true;
+  }
+
+  return false;
+};
+
+export interface ProductAvailability {
+  isDairy: boolean;
+  outletStock: number;
+  centralStock: number;
+  badgeType:
+    | "dairy_pickup_only"
+    | "dairy_out_of_stock"
+    | "nondairy_both"
+    | "nondairy_delivery_only"
+    | "nondairy_out_of_stock";
+  badgeText: string | null;
+  badgeColor: "blue" | "red" | null;
+  isOrderable: boolean;
+}
+
+export function resolveProductAvailability(
+  product: Product,
+  variant?: {
+    sku?: string | null;
+    inventory?: number;
+    available_inventory?: number;
+    isOutOfStock?: boolean;
+    is_out_of_stock?: boolean;
+    outletInventory?: { quantity_on_hand?: number; reserved_quantity?: number };
+    centralInventory?: { quantity_on_hand?: number; reserved_quantity?: number };
+    outletStock?: number;
+    centralStock?: number;
+  } | null,
+  selectedOutletId?: string | null,
+  customInventoryMap?: Record<string, number> | null
+): ProductAvailability {
+  const isProductDairy = isDairyItem(product);
+  const targetOutletId =
+    selectedOutletId ??
+    (typeof window !== "undefined"
+      ? useOutletStore.getState()?.selectedOutlet?._id
+      : null);
+
+  // 1. Resolve outletStock for the selected outlet
+  let outletStock = 0;
+  let outletStockResolved = false;
+
+  // A. Check live outlet inventory map from useOutletStore or custom parameter
+  const outletMap =
+    customInventoryMap ??
+    (typeof window !== "undefined"
+      ? useOutletStore.getState()?.outletInventoryMap
+      : null);
+
+  if (targetOutletId && outletMap && typeof outletMap === "object" && Object.keys(outletMap).length > 0) {
+    const prodIdStr = product._id ? String(product._id) : "";
+    const vSkuStr = variant?.sku ? String(variant.sku) : "";
+    const pSkuStr = product.sku ? String(product.sku) : "";
+
+    const hasVariantKey = Boolean(vSkuStr && `${prodIdStr}_${vSkuStr}` in outletMap);
+    const hasProdKey = Boolean(prodIdStr && prodIdStr in outletMap);
+    const hasSkuKey = Boolean(pSkuStr && pSkuStr in outletMap);
+
+    if (hasVariantKey) {
+      outletStock = Math.max(0, Number(outletMap[`${prodIdStr}_${vSkuStr}`] || 0));
+      outletStockResolved = true;
+    } else if (hasProdKey) {
+      outletStock = Math.max(0, Number(outletMap[prodIdStr] || 0));
+      outletStockResolved = true;
+    } else if (hasSkuKey) {
+      outletStock = Math.max(0, Number(outletMap[pSkuStr] || 0));
+      outletStockResolved = true;
+    } else {
+      // User rule:
+      // "agar is diary product true ya false ho selected outlet me inventory nhi hai toh out of stock show hoga"
+      // "agar outlet invetory dekhna jo selected ha usme ye product hai ki nhi is dairy true"
+      // Product does NOT exist in the selected outlet's physical shelf inventory!
+      outletStock = 0;
+      outletStockResolved = true;
+    }
+  }
+
+  // B. Check if product is explicitly linked to a specific outlet or franchise
+  const directOutlet =
+    (product as any).outletId ||
+    (product as any).outlet ||
+    (product as any).franchiseId ||
+    (product as any).franchise ||
+    (product as any).outlet_id;
+
+  if (!outletStockResolved && targetOutletId && directOutlet) {
+    const directOutletId =
+      typeof directOutlet === "object" ? directOutlet._id : String(directOutlet);
+    if (directOutletId && directOutletId !== targetOutletId) {
+      // Product belongs to another outlet, NOT the selected outlet!
+      outletStock = 0;
+      outletStockResolved = true;
+    }
+  }
+
+  // C. Check if product has an outlets list or available_outlets
+  if (!outletStockResolved && targetOutletId) {
+    const outletsList =
+      (product as any).outlets ||
+      (product as any).available_outlets ||
+      (product as any).franchiseIds ||
+      (variant as any)?.outlets;
+
+    if (Array.isArray(outletsList) && outletsList.length > 0) {
+      const match = outletsList.find((o: any) => {
+        if (typeof o === "string") return o === targetOutletId;
+        if (typeof o === "object" && o) {
+          return (
+            o._id === targetOutletId ||
+            o.outletId === targetOutletId ||
+            o.outlet === targetOutletId ||
+            o.franchiseId === targetOutletId
+          );
+        }
+        return false;
+      });
+
+      if (match) {
+        if (typeof match === "object") {
+          const qty = Number(match.stock ?? match.available_inventory ?? match.quantity ?? match.inventory ?? -1);
+          if (qty >= 0) {
+            outletStock = qty;
+            outletStockResolved = true;
+          }
+        }
+      } else {
+        // Product is not stocked at this selected outlet!
+        outletStock = 0;
+        outletStockResolved = true;
+      }
+    }
+  }
+
+  // D. Check outletInventories array
+  const outletInventories =
+    (product as any).outletInventories || (variant as any)?.outletInventories;
+  if (!outletStockResolved && targetOutletId && Array.isArray(outletInventories)) {
+    const match = outletInventories.find(
+      (inv: any) =>
+        inv.outletId === targetOutletId ||
+        inv.outlet === targetOutletId ||
+        inv.outlet_id === targetOutletId ||
+        inv.franchiseId === targetOutletId
+    );
+    if (match) {
+      const qoh = Number(match.quantity_on_hand ?? match.qoh ?? match.inventory ?? 0);
+      const res = Number(match.reserved_quantity ?? match.reserved ?? 0);
+      outletStock = Math.max(0, qoh - res);
+      outletStockResolved = true;
+    } else {
+      outletStock = 0;
+      outletStockResolved = true;
+    }
+  }
+
+  // E. Check outlets array with stock
+  if (!outletStockResolved && targetOutletId) {
+    const outlets = (product as any).outlets || (variant as any)?.outlets;
+    if (Array.isArray(outlets)) {
+      const match = outlets.find(
+        (o: any) =>
+          o._id === targetOutletId ||
+          o.outletId === targetOutletId ||
+          o.outlet === targetOutletId
+      );
+      if (match) {
+        outletStock = Math.max(0, Number(match.stock ?? match.available_inventory ?? match.inventory ?? 0));
+        outletStockResolved = true;
+      } else {
+        outletStock = 0;
+        outletStockResolved = true;
+      }
+    }
+  }
+
+  // F. Check outletInventory object (keyed by outletId or single object)
+  if (!outletStockResolved) {
+    const outletInv = (product as any).outletInventory || (variant as any)?.outletInventory;
+    if (outletInv && typeof outletInv === "object") {
+      if (targetOutletId && outletInv[targetOutletId]) {
+        const entry = outletInv[targetOutletId];
+        const qoh = Number(entry.quantity_on_hand ?? entry.qoh ?? entry.inventory ?? 0);
+        const res = Number(entry.reserved_quantity ?? entry.reserved ?? 0);
+        outletStock = Math.max(0, qoh - res);
+        outletStockResolved = true;
+      } else if (targetOutletId && typeof outletInv === "object" && !outletInv.quantity_on_hand && !outletInv.qoh) {
+        outletStock = 0;
+        outletStockResolved = true;
+      } else if (outletInv.quantity_on_hand !== undefined || outletInv.qoh !== undefined) {
+        const qoh = Number(outletInv.quantity_on_hand ?? outletInv.qoh ?? 0);
+        const res = Number(outletInv.reserved_quantity ?? outletInv.reserved ?? 0);
+        outletStock = Math.max(0, qoh - res);
+        outletStockResolved = true;
+      }
+    }
+  }
+
+  // G. Check direct outletStock property attached by API
+  if (!outletStockResolved) {
+    if ((variant as any)?.outletStock !== undefined) {
+      outletStock = Math.max(0, Number((variant as any).outletStock));
+      outletStockResolved = true;
+    } else if ((product as any).outletStock !== undefined) {
+      outletStock = Math.max(0, Number((product as any).outletStock));
+      outletStockResolved = true;
+    }
+  }
+
+  // H. Fallback rules:
+  if (!outletStockResolved) {
+    if (targetOutletId && isProductDairy) {
+      // User rule:
+      // "agar outlet invetory dekhna jo selected ha usme ye product hai ki nhi is dairy true"
+      // Fresh dairy items MUST come strictly from the selected outlet's physical shelf.
+      // Central warehouse stock can NEVER be used for dairy takeaway at an outlet!
+      outletStock = 0;
+      outletStockResolved = true;
+    } else {
+      const isMarkedOOS = Boolean(variant?.isOutOfStock ?? variant?.is_out_of_stock ?? product.is_out_of_stock);
+      if (isMarkedOOS) {
+        outletStock = 0;
+      } else if (isProductDairy) {
+        outletStock = 0;
+      } else {
+        outletStock = Math.max(
+          0,
+          Number(variant?.available_inventory ?? product.available_inventory ?? 0)
+        );
+      }
+    }
+  }
+
+  // 2. Resolve centralStock for non-dairy items ("sath isdairy false central inventory")
+  let centralStock = 0;
+  if (!isProductDairy) {
+    const centralInv = (product as any).centralInventory || (variant as any)?.centralInventory;
+    if (centralInv && typeof centralInv === "object") {
+      const qoh = Number(centralInv.quantity_on_hand ?? centralInv.qoh ?? 0);
+      const res = Number(centralInv.reserved_quantity ?? centralInv.reserved ?? 0);
+      centralStock = Math.max(0, qoh - res);
+    } else if ((product as any).centralStock !== undefined) {
+      centralStock = Math.max(0, Number((product as any).centralStock));
+    } else if ((variant as any)?.centralStock !== undefined) {
+      centralStock = Math.max(0, Number((variant as any).centralStock));
+    } else {
+      const isMarkedOOS = Boolean(variant?.isOutOfStock ?? variant?.is_out_of_stock ?? product.is_out_of_stock);
+      if (isMarkedOOS) {
+        centralStock = 0;
+      } else {
+        centralStock = Math.max(
+          0,
+          Number(variant?.inventory ?? product.inventory ?? (product as any).central_inventory ?? 99)
+        );
+      }
+    }
+  }
+
+  // 3. User Rule:
+  // "agar outlet invetory dekhna jo selected ha usme ye product hai ki nhi is dairy true aur false dono sath isdairy false central inventory"
+  if (isProductDairy) {
+    // Dairy products: strictly selected outlet inventory only
+    if (outletStock > 0) {
+      return {
+        isDairy: true,
+        outletStock,
+        centralStock: 0,
+        badgeType: "dairy_pickup_only",
+        badgeText: null, // No store pickup badge
+        badgeColor: null,
+        isOrderable: true,
+      };
+    } else {
+      return {
+        isDairy: true,
+        outletStock: 0,
+        centralStock: 0,
+        badgeType: "dairy_out_of_stock",
+        badgeText: "Out of Stock",
+        badgeColor: "red",
+        isOrderable: false,
+      };
+    }
+  } else {
+    // Non-dairy products: check selected outlet inventory, along with Central Inventory!
+    if (outletStock > 0) {
+      // In stock at selected outlet (Store Takeaway & Home Delivery available)
+      return {
+        isDairy: false,
+        outletStock,
+        centralStock,
+        badgeType: "nondairy_both",
+        badgeText: null, // No store pickup badge
+        badgeColor: null,
+        isOrderable: true,
+      };
+    } else if (centralStock > 0) {
+      // Not in selected outlet, BUT available in Central Inventory for Home Delivery!
+      return {
+        isDairy: false,
+        outletStock: 0,
+        centralStock,
+        badgeType: "nondairy_delivery_only",
+        badgeText: "Home Delivery Only",
+        badgeColor: "blue",
+        isOrderable: true,
+      };
+    } else {
+      // Neither in selected outlet nor in Central Inventory -> Out of Stock
+      return {
+        isDairy: false,
+        outletStock: 0,
+        centralStock: 0,
+        badgeType: "nondairy_out_of_stock",
+        badgeText: "Out of Stock",
+        badgeColor: "red",
+        isOrderable: false,
+      };
+    }
+  }
+}
 
 interface CartState {
   items: CartItem[];
+  savedItems?: CartItem[];
   outletId: string | null;
+  fulfillmentType: "delivery" | "pickup";
+  setFulfillmentType: (type: "delivery" | "pickup") => void;
   setOutletId: (id: string | null) => void;
   addItem: (
     product: Product,
@@ -21,6 +384,11 @@ interface CartState {
   clearCart: () => void;
   removeDairyItems: () => void;
   removeNonDairyItems: () => void;
+  removeTakeawayUnavailableItems: () => void;
+  saveItemsForLater: (predicate: (item: CartItem) => boolean) => void;
+  restoreSavedItem: (productId: string, variantSku?: string | null) => void;
+  removeSavedItem: (productId: string, variantSku?: string | null) => void;
+  clearSavedItems: () => void;
   subtotal: () => number;
   totalItems: () => number;
 }
@@ -29,19 +397,107 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      savedItems: [],
       outletId: null,
+      fulfillmentType: "pickup",
 
+      setFulfillmentType: (type) => set({ fulfillmentType: type }),
       setOutletId: (id) => set({ outletId: id }),
 
       removeDairyItems: () => {
         const current = get().items;
-        set({ items: current.filter((item) => item.isDairy === false) });
+        set({ items: current.filter((item) => !isDairyItem(item)) });
       },
 
       removeNonDairyItems: () => {
         const current = get().items;
-        set({ items: current.filter((item) => item.isDairy !== false) });
+        set({ items: current.filter((item) => isDairyItem(item)) });
       },
+
+      removeTakeawayUnavailableItems: () => {
+        const current = get().items;
+        set({ items: current.filter((item) => !isItemUnavailableForTakeaway(item)) });
+      },
+
+      saveItemsForLater: (predicate) => {
+        const state = get();
+        const toSave = state.items.filter(predicate);
+        const toKeep = state.items.filter((item) => !predicate(item));
+        const currentSaved = state.savedItems || [];
+
+        const updatedSaved = [...currentSaved];
+        for (const item of toSave) {
+          const existingIdx = updatedSaved.findIndex(
+            (s) =>
+              s.productId === item.productId &&
+              (s.variantSku || null) === (item.variantSku || null)
+          );
+          if (existingIdx > -1) {
+            updatedSaved[existingIdx].quantity += item.quantity;
+          } else {
+            updatedSaved.push({ ...item });
+          }
+        }
+
+        set({
+          items: toKeep,
+          savedItems: updatedSaved,
+          outletId: toKeep.length === 0 ? null : state.outletId,
+        });
+      },
+
+      restoreSavedItem: (productId, variantSku = null) => {
+        const state = get();
+        const currentSaved = state.savedItems || [];
+        const targetItem = currentSaved.find(
+          (item) =>
+            item.productId === productId &&
+            (item.variantSku || null) === (variantSku || null)
+        );
+        if (!targetItem) return;
+
+        const updatedSaved = currentSaved.filter(
+          (item) =>
+            !(
+              item.productId === productId &&
+              (item.variantSku || null) === (variantSku || null)
+            )
+        );
+
+        const existingInCartIdx = state.items.findIndex(
+          (item) =>
+            item.productId === productId &&
+            (item.variantSku || null) === (variantSku || null)
+        );
+
+        let updatedCart = [...state.items];
+        if (existingInCartIdx > -1) {
+          updatedCart[existingInCartIdx].quantity += targetItem.quantity;
+        } else {
+          updatedCart.push({ ...targetItem });
+        }
+
+        set({
+          items: updatedCart,
+          savedItems: updatedSaved,
+        });
+      },
+
+      removeSavedItem: (productId, variantSku = null) => {
+        const state = get();
+        const currentSaved = state.savedItems || [];
+        set({
+          savedItems: currentSaved.filter(
+            (item) =>
+              !(
+                item.productId === productId &&
+                (item.variantSku || null) === (variantSku || null)
+              )
+          ),
+        });
+      },
+
+      clearSavedItems: () => set({ savedItems: [] }),
 
       addItem: (product, quantity = 1, variantSku = null, targetOutletId = null) => {
         const state = get();
@@ -73,36 +529,36 @@ export const useCartStore = create<CartState>()(
         // Resolve price and unit/weight
         let price = product.price;
         let discountedPrice = product.discounted_price;
-        // For non-dairy regional specialties, outlet takeaway stock is strictly 0 (Central Warehouse fulfillment only)
-        let availableStock = !isProductDairy
-          ? 0
-          : (product.available_inventory ?? product.inventory ?? 99);
         let image = product.banner_image || product.images?.[0] || null;
         let itemUnit =
           product.weight?.trim() ||
           product.unit?.trim() ||
           (product.weight_in_grams ? `${product.weight_in_grams}g` : null);
 
+        let matchedVariant = null;
         if (variantSku && product.variants) {
-          const variant = product.variants.find((v) => v.sku === variantSku);
-          if (variant) {
-            price = variant.price;
-            discountedPrice = variant.discounted_price;
-            if (isProductDairy && variant.available_inventory !== undefined) {
-              availableStock = variant.available_inventory;
+          matchedVariant = product.variants.find((v) => v.sku === variantSku) || null;
+          if (matchedVariant) {
+            price = matchedVariant.price;
+            discountedPrice = matchedVariant.discounted_price;
+            if (matchedVariant.images && matchedVariant.images.length > 0) {
+              image = matchedVariant.images[0];
             }
-            if (variant.images && variant.images.length > 0) {
-              image = variant.images[0];
-            }
-            if (variant.weight?.trim()) {
-              itemUnit = variant.weight.trim();
-            } else if (variant.weight_in_grams) {
-              itemUnit = `${variant.weight_in_grams}g`;
-            } else if (variant.name && variant.name.toLowerCase() !== product.name.toLowerCase()) {
-              itemUnit = variant.name;
+            if (matchedVariant.weight?.trim()) {
+              itemUnit = matchedVariant.weight.trim();
+            } else if (matchedVariant.weight_in_grams) {
+              itemUnit = `${matchedVariant.weight_in_grams}g`;
+            } else if (matchedVariant.name && matchedVariant.name.toLowerCase() !== product.name.toLowerCase()) {
+              itemUnit = matchedVariant.name;
             }
           }
         }
+
+        // Available takeaway stock is derived strictly from outlet availability
+        const availability = resolveProductAvailability(product, matchedVariant, effectiveOutletId);
+        let availableStock = isProductDairy
+          ? availability.outletStock
+          : (availability.outletStock > 0 ? availability.outletStock : 0);
 
         const existingIndex = state.items.findIndex(
           (item) =>

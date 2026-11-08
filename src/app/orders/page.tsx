@@ -15,13 +15,16 @@ import {
   Clock,
   ArrowRight,
   Lock,
+  Truck,
+  Store,
+  ShoppingBag,
 } from "lucide-react";
 import { Order } from "@/types";
 
 export default function OrdersHistoryPage() {
   const { isAuthenticated } = useAuthStore();
   const { data, isLoading } = useOrderHistory();
-  const [activeFilter, setActiveFilter] = useState<"all" | "pickup" | "picked_up">("all");
+  const [activeFilter, setActiveFilter] = useState<"all" | "pickup" | "delivery" | "completed">("all");
 
   if (!isAuthenticated) {
     return (
@@ -36,11 +39,11 @@ export default function OrdersHistoryPage() {
               Sign in to View Orders
             </h2>
             <p className="text-xs text-[#1A1A1A] leading-relaxed">
-              Please sign in with your mobile OTP to check pickup codes and active reservations.
+              Please sign in with your mobile OTP to check your orders, pickup codes, and home delivery status.
             </p>
             <div className="pt-2">
               <Link href="/login?redirect=/orders">
-                <Button variant="primary" size="sm" className="w-full rounded-full">
+                <Button variant="primary" size="sm" className="w-full rounded-full bg-[#990000] hover:bg-[#800000] text-white">
                   Login with OTP
                 </Button>
               </Link>
@@ -54,12 +57,28 @@ export default function OrdersHistoryPage() {
 
   const rawOrders: Order[] = data?.data || [];
 
+  const pickupOrders = rawOrders.filter((o) => (o.fulfillmentType || "pickup") === "pickup");
+  const deliveryOrders = rawOrders.filter((o) => o.fulfillmentType === "delivery");
+  const completedOrders = rawOrders.filter(
+    (o) =>
+      o.pickupStatus === "picked_up" ||
+      o.status === "delivered" ||
+      o.status === "cancelled"
+  );
+
   const filteredOrders = rawOrders.filter((order) => {
+    const isPickup = (order.fulfillmentType || "pickup") === "pickup";
     if (activeFilter === "pickup") {
-      return order.pickupStatus === "pending" || order.pickupStatus === "ready_for_pickup";
+      return isPickup;
     }
-    if (activeFilter === "picked_up") {
-      return order.pickupStatus === "picked_up";
+    if (activeFilter === "delivery") {
+      return order.fulfillmentType === "delivery";
+    }
+    if (activeFilter === "completed") {
+      return (
+        order.pickupStatus === "picked_up" ||
+        order.status === "delivered"
+      );
     }
     return true;
   });
@@ -80,19 +99,19 @@ export default function OrdersHistoryPage() {
                 My Orders
               </h1>
               <p className="text-xs text-[#1A1A1A] mt-1">
-                Pickup OTP codes and store counter order collection status.
+                Track your store counter pickups and doorstep deliveries.
               </p>
             </div>
 
             <Link href="/shop">
-              <Button variant="outline" size="sm" className="text-xs rounded-full px-5">
-                Explore Dairy
+              <Button variant="outline" size="sm" className="text-xs rounded-full px-5 bg-white border-black text-black hover:bg-black hover:text-white transition-colors cursor-pointer">
+                Explore Catalog
               </Button>
             </Link>
           </div>
 
           {/* Filter Tabs */}
-          <div className="flex items-center gap-2 text-xs font-medium">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
             <button
               onClick={() => setActiveFilter("all")}
               className={`px-4 py-2 rounded-full border transition-all cursor-pointer ${
@@ -105,23 +124,35 @@ export default function OrdersHistoryPage() {
             </button>
             <button
               onClick={() => setActiveFilter("pickup")}
-              className={`px-4 py-2 rounded-full border transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-full border transition-all cursor-pointer ${
                 activeFilter === "pickup"
                   ? "bg-[#990000] text-white border-[#990000] shadow-xs"
                   : "bg-[#FFFCF5] text-black border-[#E8DCC8] hover:border-[#990000]/50"
               }`}
             >
-              Awaiting Counter Pickup
+              <Store className="w-3.5 h-3.5" />
+              <span>Store Takeaway ({pickupOrders.length})</span>
             </button>
             <button
-              onClick={() => setActiveFilter("picked_up")}
-              className={`px-4 py-2 rounded-full border transition-all cursor-pointer ${
-                activeFilter === "picked_up"
+              onClick={() => setActiveFilter("delivery")}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-full border transition-all cursor-pointer ${
+                activeFilter === "delivery"
                   ? "bg-[#990000] text-white border-[#990000] shadow-xs"
                   : "bg-[#FFFCF5] text-black border-[#E8DCC8] hover:border-[#990000]/50"
               }`}
             >
-              Completed
+              <Truck className="w-3.5 h-3.5" />
+              <span>Home Delivery ({deliveryOrders.length})</span>
+            </button>
+            <button
+              onClick={() => setActiveFilter("completed")}
+              className={`px-4 py-2 rounded-full border transition-all cursor-pointer ${
+                activeFilter === "completed"
+                  ? "bg-[#990000] text-white border-[#990000] shadow-xs"
+                  : "bg-[#FFFCF5] text-black border-[#E8DCC8] hover:border-[#990000]/50"
+              }`}
+            >
+              Completed ({completedOrders.length})
             </button>
           </div>
 
@@ -144,11 +175,11 @@ export default function OrdersHistoryPage() {
                 No orders found
               </h2>
               <p className="text-xs text-[#1A1A1A] leading-relaxed">
-                You haven&apos;t placed any dairy pickup orders matching this filter.
+                You haven&apos;t placed any orders matching this filter.
               </p>
               <div className="pt-2">
                 <Link href="/shop">
-                  <Button variant="primary" size="sm" className="rounded-full px-6">
+                  <Button variant="primary" size="sm" className="rounded-full px-6 bg-[#990000] hover:bg-[#800000] text-white">
                     Browse Products
                   </Button>
                 </Link>
@@ -159,51 +190,102 @@ export default function OrdersHistoryPage() {
               {filteredOrders.map((order) => {
                 const total = order.finalTotalAmount ?? order.totalAmount ?? 0;
                 const isPaid = order.paymentStatus === "paid";
+                const isPickup = (order.fulfillmentType || "pickup") === "pickup";
                 const isPickedUp = order.pickupStatus === "picked_up";
+                const isDelivered = order.status === "delivered";
 
                 const outletName =
                   typeof order.franchise === "object" && order.franchise?.name
                     ? order.franchise.name
                     : "QuickPoint Outlet";
 
+                const deliveryCity =
+                  order.deliveryAddress?.city ||
+                  order.address?.city ||
+                  order.deliveryAddress?.locality ||
+                  order.address?.locality ||
+                  "Doorstep";
+
                 return (
                   <div
                     key={order._id}
-                    className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xs hover:border-[#990000]/40 transition-all"
+                    className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xs hover:border-[#990000]/40 transition-all"
                   >
                     {/* Left: Order Info */}
                     <div className="space-y-2.5">
-                      <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-sans font-bold text-base text-black">
                           #{order.orderNumber || order._id.slice(-6).toUpperCase()}
                         </span>
+
+                        {/* Fulfillment Type Badge */}
+                        {isPickup ? (
+                          <span className="inline-flex items-center gap-1 bg-[#FFF4B8] text-[#8b1e1e] border border-[#E3CD9E] rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-2xs">
+                            <Store className="w-3 h-3 text-[#8b1e1e]" />
+                            <span>Store Takeaway</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-300 rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-2xs">
+                            <Truck className="w-3 h-3 text-amber-800" />
+                            <span>Home Delivery</span>
+                          </span>
+                        )}
+
+                        {/* Payment Status Badge */}
                         <Badge
                           variant={isPaid ? "success" : "warning"}
-                          className="text-[12px] rounded-full uppercase tracking-wider"
+                          className="text-[11px] rounded-full uppercase tracking-wider"
                         >
                           {order.paymentStatus}
                         </Badge>
-                        <Badge
-                          variant={isPickedUp ? "success" : "default"}
-                          className="text-[12px] rounded-full uppercase tracking-wider"
-                        >
-                          {(order.pickupStatus || "pending").replace("_", " ")}
-                        </Badge>
+
+                        {/* Order / Pickup Status Badge */}
+                        {isPickup ? (
+                          <Badge
+                            variant={isPickedUp ? "success" : "default"}
+                            className="text-[11px] rounded-full uppercase tracking-wider"
+                          >
+                            {(order.pickupStatus || "pending").replace("_", " ")}
+                          </Badge>
+                        ) : (
+                          <Badge
+                            variant={isDelivered ? "success" : "default"}
+                            className="text-[11px] rounded-full uppercase tracking-wider"
+                          >
+                            {(order.status || "confirmed").replace("_", " ")}
+                          </Badge>
+                        )}
                       </div>
 
+                      {/* Date & Destination Details */}
                       <div className="flex flex-wrap items-center gap-3 text-xs text-[#1A1A1A]">
                         <div className="flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-[#990000]" />
                           <span>{formatDateTime(order.createdAt)}</span>
                         </div>
                         <span>•</span>
-                        <div className="flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-[#1A1A1A]" />
-                          <span className="font-medium text-black">{outletName}</span>
-                        </div>
+                        {isPickup ? (
+                          <div className="flex items-center gap-1.5">
+                            <Store className="w-3.5 h-3.5 text-[#1A1A1A]" />
+                            <span className="font-medium text-black">{outletName}</span>
+                            {order.pickupOtp && !isPickedUp && (
+                              <span className="ml-1 px-2 py-0.5 rounded-md bg-[#FFF4B8] border border-[#E3CD9E] font-mono font-bold text-[#990000] text-[11px]">
+                                OTP: {order.pickupOtp}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1.5">
+                            <Truck className="w-3.5 h-3.5 text-amber-800" />
+                            <span className="font-medium text-black">
+                              Doorstep Dispatch • {deliveryCity}
+                              {(order.deliveryAddress?.pincode || order.address?.pincode) ? ` (${order.deliveryAddress?.pincode || order.address?.pincode})` : ""}
+                            </span>
+                          </div>
+                        )}
                       </div>
 
-                      <p className="text-xs text-[#1A1A1A] line-clamp-1">
+                      <p className="text-xs text-[#555555] line-clamp-1">
                         {order.items
                           ?.map(
                             (i) => `${i.product?.name || "Item"} (x${i.quantity})`
@@ -215,7 +297,7 @@ export default function OrdersHistoryPage() {
                     {/* Right: Amount & View Details CTA */}
                     <div className="flex items-center justify-between md:justify-end gap-6 pt-3 md:pt-0 border-t md:border-t-0 border-[#E8DCC8] shrink-0">
                       <div className="text-left md:text-right">
-                        <span className="text-[12px] text-[#1A1A1A] uppercase tracking-wider block">
+                        <span className="text-[11px] text-[#555555] uppercase tracking-wider block">
                           Total
                         </span>
                         <span className="font-sans font-bold text-xl text-black">
@@ -227,7 +309,7 @@ export default function OrdersHistoryPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="font-medium gap-1.5 text-xs rounded-full px-5"
+                          className="font-semibold gap-1.5 text-xs rounded-full px-5 bg-white border-black text-black hover:bg-black hover:text-white transition-colors cursor-pointer"
                         >
                           <span>View Details</span>
                           <ArrowRight className="w-3.5 h-3.5" />

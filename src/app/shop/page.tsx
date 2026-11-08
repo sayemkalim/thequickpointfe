@@ -47,6 +47,7 @@ function ShopContent() {
   const { data: apiData, isLoading } = useProducts({
     search: searchQuery || undefined,
     category: selectedCategory !== "all" ? selectedCategory : undefined,
+    outletId: selectedOutlet?._id || undefined,
   });
 
   // Extract products from API - strictly real products only, no mock/dummy data
@@ -57,13 +58,10 @@ function ShopContent() {
     return [];
   }, [apiData]);
 
-  // Client-side filtering & sorting - strictly in-stock items only
+  // Client-side filtering & sorting
   const filteredProducts = useMemo(() => {
     return rawProducts
       .filter((p) => {
-        // Enforce in-stock only
-        const stock = p.available_inventory ?? p.inventory;
-        if (p.is_out_of_stock || (stock !== undefined && stock <= 0)) return false;
 
         if (selectedCategory !== "all") {
           const cat = selectedCategory.toLowerCase();

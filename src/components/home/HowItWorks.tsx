@@ -6,7 +6,7 @@ const STEPS = [
   {
     step: "01",
     icon: QrCode,
-    title: "Select Outlet or Scan QR",
+    title: "Select Store or Scan QR",
     description:
       "Find your nearest QuickPoint branch in Bihar or scan the QR code displayed at the store counter.",
   },

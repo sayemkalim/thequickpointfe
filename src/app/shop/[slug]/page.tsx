@@ -634,9 +634,9 @@ function ProductDetailsContent({
                       <MapPin className="w-5 h-5 stroke-[2]" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] text-[#8b1e1e] uppercase tracking-wider font-bold">Counter Pickup Outlet</p>
+                      <p className="text-[10px] text-[#8b1e1e] uppercase tracking-wider font-bold">Counter Pickup Store</p>
                       <p className="font-sans font-bold text-sm sm:text-base text-black truncate">
-                        {selectedOutlet ? selectedOutlet.name : "Select Bihar Outlet"}
+                        {selectedOutlet ? selectedOutlet.name : "Select Bihar Store"}
                       </p>
                       <p className="text-xs text-[#555555] font-normal">
                         Instant 15-min counter reservation • ₹0 pickup fee
@@ -647,7 +647,7 @@ function ProductDetailsContent({
                     onClick={() => setIsOutletModalOpen(true)}
                     className="px-3.5 py-1.5 rounded-full border border-black text-black hover:bg-black hover:text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
                   >
-                    {selectedOutlet ? "Change" : "Select Outlet"}
+                    {selectedOutlet ? "Change" : "Select Store"}
                   </button>
                 </div>
               )}

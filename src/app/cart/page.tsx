@@ -13,6 +13,8 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { formatPrice, cn } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import CheckoutSteps from "@/components/cart/CheckoutSteps";
+import CouponSection from "@/components/checkout/CouponSection";
+import { calculateCouponDiscount } from "@/types/coupon";
 import { CartItem } from "@/types";
 import {
   ShoppingBasket,
@@ -28,6 +30,7 @@ import {
   Store,
   Bookmark,
   CheckCircle2,
+  TicketPercent,
 } from "lucide-react";
 
 export default function CartPage() {
@@ -45,6 +48,9 @@ export default function CartPage() {
     totalItems,
     fulfillmentType,
     setFulfillmentType,
+    appliedCoupon,
+    applyCoupon,
+    removeCoupon,
   } = useCartStore();
   const { selectedOutlet } = useOutletStore();
   const { isAuthenticated } = useAuthStore();
@@ -102,11 +108,13 @@ export default function CartPage() {
 
   const cartSubtotal = mounted ? subtotal() : 0;
   const count = mounted ? totalItems() : 0;
+  const couponDiscount = mounted ? calculateCouponDiscount(appliedCoupon, cartSubtotal) : 0;
+  const finalCartTotal = Math.max(0, cartSubtotal - couponDiscount);
 
   const handleCheckoutTakeaway = () => {
     setStockValidationError(null);
     if (!selectedOutlet) {
-      setStockValidationError("Please select a QuickPoint outlet for store counter takeaway.");
+      setStockValidationError("Please select a QuickPoint store for counter takeaway.");
       setIsOutletModalOpen(true);
       return;
     }
@@ -143,15 +151,15 @@ export default function CartPage() {
     // Rule 2: Takeaway unavailable items must be switched to Home Delivery or removed
     if (fulfillmentType === "pickup" && hasUnavailablePickupItems) {
       if (outOfStockPickupItems.some(isDairyItem)) {
-        setStockValidationError("Some fresh dairy products are out of stock at this outlet. Please remove them or select another outlet.");
+        setStockValidationError("Some fresh dairy products are out of stock at this store. Please remove them or select another store.");
       } else {
-        setStockValidationError("Some items are not available for pickup at this outlet. Switch to Home Delivery to get them delivered.");
+        setStockValidationError("Some items are not available for pickup at this store. Switch to Home Delivery to get them delivered.");
       }
       return;
     }
 
     if (fulfillmentType === "pickup" && hasDairy && !selectedOutlet) {
-      setStockValidationError("Please select a QuickPoint pickup outlet for your fresh dairy items.");
+      setStockValidationError("Please select a QuickPoint pickup store for your fresh dairy items.");
       setIsOutletModalOpen(true);
       return;
     }
@@ -275,7 +283,7 @@ export default function CartPage() {
                 </span>
               ) : isDairyItem(item) && isItemUnavailableForTakeaway(item) ? (
                 <span className="inline-flex items-center gap-1 bg-red-50 text-red-700 border border-red-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
-                  <span>Out of Stock at this Outlet</span>
+                  <span>Out of Stock at this Store</span>
                 </span>
               ) : isDairyItem(item) ? (
                 <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
@@ -455,7 +463,7 @@ export default function CartPage() {
                         onClick={() => setIsOutletModalOpen(true)}
                         className="text-xs font-semibold rounded-full h-7.5 px-3.5 bg-white border-black text-black hover:bg-black hover:text-white transition-colors cursor-pointer self-start sm:self-auto shrink-0"
                       >
-                        Change Outlet
+                        Change Store
                       </Button>
                     </div>
 
@@ -466,7 +474,7 @@ export default function CartPage() {
                           <Store className="w-3.5 h-3.5 text-[#8b1e1e]" />
                           <div>
                             <p className="font-bold text-black">Store Counter Takeaway</p>
-                            <p className="text-[11px] text-[#666666]">{selectedOutlet?.name || "Selected Outlet"}</p>
+                            <p className="text-[11px] text-[#666666]">{selectedOutlet?.name || "Selected Store"}</p>
                           </div>
                         </div>
                         <span className="font-extrabold text-black font-sans">{formatPrice(takeawaySubtotal)}</span>
@@ -500,7 +508,7 @@ export default function CartPage() {
                         <p className="text-xs text-[#555555] truncate mt-0.5">
                           {selectedOutlet
                             ? `${selectedOutlet.name}${selectedOutlet.address?.street ? ` • ${selectedOutlet.address.street}` : ""}`
-                            : "Select an outlet for counter pickup"}
+                            : "Select a store for counter pickup"}
                         </p>
                       </div>
                     </div>
@@ -510,7 +518,7 @@ export default function CartPage() {
                       onClick={() => setIsOutletModalOpen(true)}
                       className="text-xs font-semibold rounded-full h-7.5 px-3.5 bg-white border-black text-black hover:bg-black hover:text-white transition-colors cursor-pointer shrink-0"
                     >
-                      {selectedOutlet ? "Change Outlet" : "Select Outlet"}
+                      {selectedOutlet ? "Change Store" : "Select Store"}
                     </Button>
                   </div>
                 ) : hasUnavailablePickupItems ? (
@@ -554,7 +562,7 @@ export default function CartPage() {
                             ? "Free doorstep delivery directly to your address"
                             : selectedOutlet
                             ? `${selectedOutlet.address?.street ? `${selectedOutlet.address.street}, ` : ""}${selectedOutlet.address?.city || ""}`
-                            : "Counter pickup from local outlet"}
+                            : "Counter pickup from local store"}
                         </p>
                       </div>
                     </div>
@@ -765,7 +773,16 @@ export default function CartPage() {
                     Order Summary
                   </h3>
 
-                  <div className="space-y-2.5 text-xs">
+                  {/* Coupon Section */}
+                  <CouponSection
+                    subtotal={cartSubtotal}
+                    appliedCoupon={appliedCoupon}
+                    onApply={applyCoupon}
+                    onRemove={removeCoupon}
+                    variant="cart"
+                  />
+
+                  <div className="space-y-2.5 text-xs pt-1 border-t border-[#E8DCC8]">
                     {isFulfillmentConflict ? (
                       <>
                         <div className="flex justify-between text-[#1A1A1A]">
@@ -813,6 +830,18 @@ export default function CartPage() {
                       </>
                     )}
 
+                    {couponDiscount > 0 && appliedCoupon && (
+                      <div className="flex justify-between items-center text-[#1A1A1A]">
+                        <span className="flex items-center gap-1.5 font-normal text-[#333333]">
+                          <TicketPercent className="w-3.5 h-3.5 text-[#8b1e1e]" />
+                          <span>Coupon Discount ({appliedCoupon.code})</span>
+                        </span>
+                        <span className="font-sans font-bold text-xs sm:text-sm text-[#8b1e1e]">
+                          -{formatPrice(couponDiscount)}
+                        </span>
+                      </div>
+                    )}
+
                     <div className="flex justify-between text-[#1A1A1A]">
                       <span>Taxes & Packaging</span>
                       <span className="font-sans font-medium text-xs text-black">Included</span>
@@ -823,7 +852,7 @@ export default function CartPage() {
                         {isFulfillmentConflict ? "Total Bag Value" : "Total Due"}
                       </span>
                       <span className="font-sans font-extrabold text-xl sm:text-2xl text-black tracking-tight">
-                        {formatPrice(cartSubtotal)}
+                        {formatPrice(finalCartTotal)}
                       </span>
                     </div>
                   </div>
@@ -885,7 +914,7 @@ export default function CartPage() {
                       className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 bg-[#990000] hover:bg-[#800000] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer"
                       onClick={handleProceedToCheckout}
                     >
-                      <span>Proceed to Checkout</span>
+                      <span>Proceed to Checkout ({formatPrice(finalCartTotal)})</span>
                       <ArrowRight className="w-4 h-4" />
                     </Button>
                   )}
@@ -924,7 +953,7 @@ export default function CartPage() {
                         <span>Counter Pickup Service</span>
                       </div>
                       <p className="text-[11px] leading-relaxed text-[#555555]">
-                        Your order is reserved at your selected outlet. Present your 6-digit OTP at the counter for pickup.
+                        Your order is reserved at your selected store. Present your 6-digit OTP at the counter for pickup.
                       </p>
                     </div>
                   )}

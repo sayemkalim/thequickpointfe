@@ -101,7 +101,7 @@ export default function AboutPage() {
               <div className="w-12 h-12 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-[#990000] flex items-center justify-center mx-auto shadow-xs">
                 <MapPin className="w-5 h-5" />
               </div>
-              <h3 className="font-sans font-bold text-base text-black">Chilled Outlets</h3>
+              <h3 className="font-sans font-bold text-base text-black">Chilled Stores</h3>
               <p className="text-xs text-[#1A1A1A] leading-relaxed">
                 Reserved counter pickup with zero transit heat or delivery damage.
               </p>
@@ -117,7 +117,7 @@ export default function AboutPage() {
               Taste Authentic Heritage Purity
             </h3>
             <p className="text-xs sm:text-sm text-[#1A1A1A] max-w-md mx-auto leading-relaxed">
-              Find your nearest outlet branch and pick up genuine farm-fresh dairy today.
+              Find your nearest store branch and pick up genuine farm-fresh dairy today.
             </p>
             <div className="pt-2">
               <Link href="/shop">

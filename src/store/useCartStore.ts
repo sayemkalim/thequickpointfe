@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { CartItem, Product } from "@/types";
+import { Coupon, calculateCouponDiscount } from "@/types/coupon";
 import { useOutletStore } from "./useOutletStore";
 
 export const isDairyItem = (item: {
@@ -38,6 +39,34 @@ export const isItemUnavailableForTakeaway = (item: {
     return true;
   }
 
+  return false;
+};
+
+export const isCartItemOutOfStock = (
+  item: {
+    productId: string;
+    variantSku?: string | null;
+    name?: string;
+    isDairy?: boolean;
+    availableStock?: number;
+  },
+  outOfStockItemIds: string[] = [],
+  fulfillmentType: "pickup" | "delivery" = "pickup"
+): boolean => {
+  const key = `${item.productId}-${item.variantSku || "base"}`;
+  if (outOfStockItemIds.includes(key) || outOfStockItemIds.includes(item.productId)) {
+    return true;
+  }
+  if (item.availableStock !== undefined && item.availableStock <= 0) {
+    return true;
+  }
+  // Fresh dairy items are strictly Store Takeaway only and can never be delivered
+  if (isDairyItem(item)) {
+    if (fulfillmentType === "delivery") return true; // Dairy cannot be delivered!
+    if (isItemUnavailableForTakeaway(item)) return true;
+  } else if (fulfillmentType === "pickup" && isItemUnavailableForTakeaway(item)) {
+    return true;
+  }
   return false;
 };
 
@@ -389,6 +418,10 @@ interface CartState {
   restoreSavedItem: (productId: string, variantSku?: string | null) => void;
   removeSavedItem: (productId: string, variantSku?: string | null) => void;
   clearSavedItems: () => void;
+  appliedCoupon: Coupon | null;
+  applyCoupon: (coupon: Coupon | null) => void;
+  removeCoupon: () => void;
+  getCouponDiscount: () => number;
   subtotal: () => number;
   totalItems: () => number;
 }
@@ -400,9 +433,16 @@ export const useCartStore = create<CartState>()(
       savedItems: [],
       outletId: null,
       fulfillmentType: "pickup",
+      appliedCoupon: null,
 
       setFulfillmentType: (type) => set({ fulfillmentType: type }),
       setOutletId: (id) => set({ outletId: id }),
+      applyCoupon: (coupon) => set({ appliedCoupon: coupon }),
+      removeCoupon: () => set({ appliedCoupon: null }),
+      getCouponDiscount: () => {
+        const state = get();
+        return calculateCouponDiscount(state.appliedCoupon, state.subtotal());
+      },
 
       removeDairyItems: () => {
         const current = get().items;
@@ -632,7 +672,7 @@ export const useCartStore = create<CartState>()(
         });
       },
 
-      clearCart: () => set({ items: [], outletId: null }),
+      clearCart: () => set({ items: [], outletId: null, appliedCoupon: null }),
 
       subtotal: () => {
         const state = get();

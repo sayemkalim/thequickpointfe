@@ -43,7 +43,7 @@ export default function ContactPage() {
               Get In Touch
             </span>
             <h1 className="font-sans font-bold text-3xl sm:text-5xl text-black tracking-tight leading-tight">
-              Contact & Outlets
+              Contact & Stores
             </h1>
             <p className="text-xs sm:text-sm text-[#1A1A1A] max-w-xl leading-relaxed">
               Questions regarding dairy pickup or bulk orders? Reach out to our team.

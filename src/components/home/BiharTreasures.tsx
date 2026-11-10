@@ -40,7 +40,10 @@ export default function BiharTreasures({ onOpenOutletModal }: BiharTreasuresProp
           <h2 className="font-sans font-bold text-2xl sm:text-4xl text-black tracking-tight">
             Treasures from Bihar&apos;s Soil
           </h2>
-          <SectionDivider className="mt-2" />
+          <p className="text-[13px] sm:text-sm text-[#1A1A1A] mt-2 leading-relaxed font-medium">
+            Authentic farm specialties available for PAN India Delivery
+          </p>
+          <SectionDivider className="mt-3" />
         </div>
 
         {/* Loading Skeletons */}

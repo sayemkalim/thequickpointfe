@@ -279,6 +279,48 @@ export const bannerApi = {
 };
 
 // ==========================================
+// Coupon & Voucher APIs
+// ==========================================
+export const couponApi = {
+  getAllCoupons: async (): Promise<ApiResponse<any[]>> => {
+    try {
+      const response = await apiClient.get<ApiResponse<any[]>>("/api/coupon/active");
+      return response.data;
+    } catch {
+      try {
+        const altResponse = await apiClient.get<ApiResponse<any[]>>("/api/coupon/active");
+        return altResponse.data;
+      } catch {
+        return {
+          statusCode: 200,
+          data: [],
+          message: "No coupons found",
+          success: true,
+        };
+      }
+    }
+  },
+
+  validateCoupon: async (
+    code: string,
+    subtotal?: number
+  ): Promise<ApiResponse<any>> => {
+    try {
+      const response = await apiClient.post<ApiResponse<any>>(
+        "/api/coupon/validate",
+        { code, subtotal }
+      );
+      return response.data;
+    } catch {
+      const response = await apiClient.get<ApiResponse<any>>(
+        `/api/coupon/${encodeURIComponent(code)}`
+      );
+      return response.data;
+    }
+  },
+};
+
+// ==========================================
 // Order & Payment APIs
 // ==========================================
 import { DeliveryAddress, CashfreeGatewayDetails } from "@/types";
@@ -336,6 +378,28 @@ export interface CreateOrderPayload {
   items: CreateOrderItemPayload[];
   address?: DeliveryAddress;
   shippingCost?: number;
+  subtotal?: number;
+  sub_total?: number;
+  couponCode?: string;
+  coupon_code?: string;
+  coupon?: string;
+  couponId?: string;
+  coupon_id?: string;
+  code?: string;
+  voucherCode?: string;
+  promoCode?: string;
+  couponDiscountAmount?: number;
+  coupon_discount_amount?: number;
+  discountAmount?: number;
+  discount_amount?: number;
+  discount?: number;
+  couponDiscount?: number;
+  totalAmount?: number;
+  total_amount?: number;
+  finalTotalAmount?: number;
+  final_total_amount?: number;
+  discountedTotalAmount?: number;
+  discounted_total_amount?: number;
 }
 
 export interface VerifyOrderPaymentPayload {

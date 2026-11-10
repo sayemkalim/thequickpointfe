@@ -290,7 +290,7 @@ function ShopContent() {
                 <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
                   ⚡
                 </div>
-                <h4 className="font-sans font-bold text-sm text-black">Instant Outlet Pickup</h4>
+                <h4 className="font-sans font-bold text-sm text-black">Instant Store Pickup</h4>
                 <p className="text-[11px] text-[#1A1A1A]">Order online, collect immediately at counter.</p>
               </div>
             </div>

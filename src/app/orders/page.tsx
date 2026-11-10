@@ -197,7 +197,7 @@ export default function OrdersHistoryPage() {
                 const outletName =
                   typeof order.franchise === "object" && order.franchise?.name
                     ? order.franchise.name
-                    : "QuickPoint Outlet";
+                    : "QuickPoint Store";
 
                 const deliveryCity =
                   order.deliveryAddress?.city ||

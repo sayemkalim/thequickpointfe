@@ -29,7 +29,7 @@ const PILLARS = [
     icon: Award,
     title: "Chilled Counter Pickup",
     description:
-      "No transit spoilage or warm delivery vans. Your order is reserved in cold refrigeration at your neighborhood outlet.",
+      "No transit spoilage or warm delivery vans. Your order is reserved in cold refrigeration at your neighborhood store.",
   },
 ];
 

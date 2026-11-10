@@ -176,11 +176,11 @@ function OrderDetailsContent({
                       <span>Counter Pickup Verification</span>
                     </div>
                     <h2 className="font-sans font-bold text-2xl sm:text-3xl text-black">
-                      Show Code at Outlet Counter
+                      Show Code at Store Counter
                     </h2>
                     <p className="text-xs sm:text-sm text-[#1A1A1A] max-w-lg leading-relaxed">
                       Present this 6-digit verification code at{" "}
-                      <strong className="text-black font-semibold">{franchise?.name || "the outlet counter"}</strong> to collect your items.
+                      <strong className="text-black font-semibold">{franchise?.name || "the store counter"}</strong> to collect your items.
                     </p>
                   </div>
 
@@ -371,6 +371,37 @@ function OrderDetailsContent({
                     </span>
                   </div>
 
+                  {Boolean(
+                    Number(
+                      (order as any).discountAmount ??
+                      (order as any).discount_amount ??
+                      (order as any).discount ??
+                      (order as any).couponDiscount ??
+                      0
+                    ) > 0
+                  ) && (
+                    <div className="flex justify-between text-[#1A1A1A]">
+                      <span>
+                        Coupon Discount{" "}
+                        {(order as any).couponCode || (order as any).coupon_code || (order as any).coupon
+                          ? `(${(order as any).couponCode || (order as any).coupon_code || (order as any).coupon})`
+                          : ""}
+                      </span>
+                      <span className="font-sans font-bold text-xs sm:text-sm text-[#8b1e1e]">
+                        -
+                        {formatPrice(
+                          Number(
+                            (order as any).discountAmount ??
+                            (order as any).discount_amount ??
+                            (order as any).discount ??
+                            (order as any).couponDiscount ??
+                            0
+                          )
+                        )}
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex justify-between text-[#1A1A1A]">
                     <span>Taxes &amp; Packaging</span>
                     <span className="font-medium text-black">Included</span>
@@ -406,7 +437,7 @@ function OrderDetailsContent({
                         Pickup Branch
                       </h3>
                       <p className="text-[12px] text-[#555555]">
-                        Counter collection outlet
+                        Counter collection store
                       </p>
                     </div>
                   </div>
@@ -448,7 +479,7 @@ function OrderDetailsContent({
                     </div>
                   ) : (
                     <p className="text-xs text-[#555555]">
-                      Outlet details associated with this store takeaway order.
+                      Store details associated with this store takeaway order.
                     </p>
                   )}
                 </div>

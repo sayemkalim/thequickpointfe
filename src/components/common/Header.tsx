@@ -164,7 +164,7 @@ function HeaderContent() {
                 >
                   <MapPin className="w-3.5 h-3.5 text-[#990000]" />
                   <span className="font-medium text-[13px] truncate max-w-[130px]">
-                    {selectedOutlet ? selectedOutlet.name : "Select Bihar Outlet"}
+                    {selectedOutlet ? selectedOutlet.name : "Select Bihar Store"}
                   </span>
                   <ChevronDown className="w-3 h-3 text-[#1A1A1A]" />
                 </button>
@@ -203,71 +203,73 @@ function HeaderContent() {
                 )}
               </Link>
 
-              {/* User Account / Sign In - Icon Only on Desktop & Mobile */}
-              {mounted && isAuthenticated && user ? (
-                <div className="relative">
-                  <button
-                    onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-                    className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-black hover:border-[#990000] transition-all cursor-pointer shadow-2xs shrink-0"
-                    aria-label="User Account Menu"
-                    title={user.name || user.phone}
-                  >
-                    <div className="w-6.5 h-6.5 sm:w-7 sm:h-7 rounded-full bg-[#FFF4B8] text-[#990000] flex items-center justify-center text-xs font-bold">
-                      {user.name ? user.name[0].toUpperCase() : "U"}
-                    </div>
-                  </button>
-
-                  {/* Dropdown Menu */}
-                  {isUserDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] shadow-lg py-2 z-50 text-xs">
-                      <div className="px-4 py-2 border-b border-[#E8DCC8]">
-                        <p className="font-semibold text-black truncate">
-                          {user.name || "Customer"}
-                        </p>
-                        <p className="text-[13px] text-[#1A1A1A] font-mono truncate">
-                          {user.phone}
-                        </p>
+              {/* User Account / Sign In - Desktop only (Mobile goes to BottomNav) */}
+              <div className="hidden md:flex items-center">
+                {mounted && isAuthenticated && user ? (
+                  <div className="relative">
+                    <button
+                      onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
+                      className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-black hover:border-[#990000] transition-all cursor-pointer shadow-2xs shrink-0"
+                      aria-label="User Account Menu"
+                      title={user.name || user.phone}
+                    >
+                      <div className="w-6.5 h-6.5 sm:w-7 sm:h-7 rounded-full bg-[#FFF4B8] text-[#990000] flex items-center justify-center text-xs font-bold">
+                        {user.name ? user.name[0].toUpperCase() : "U"}
                       </div>
+                    </button>
 
-                      <Link
-                        href="/orders"
-                        onClick={() => setIsUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-4 py-2.5 text-black hover:bg-[#FFF4B8]/40 transition-colors"
-                      >
-                        <PackageCheck className="w-3.5 h-3.5 text-[#990000]" />
-                        <span>My Orders</span>
-                      </Link>
+                    {/* Dropdown Menu */}
+                    {isUserDropdownOpen && (
+                      <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] shadow-lg py-2 z-50 text-xs">
+                        <div className="px-4 py-2 border-b border-[#E8DCC8]">
+                          <p className="font-semibold text-black truncate">
+                            {user.name || "Customer"}
+                          </p>
+                          <p className="text-[13px] text-[#1A1A1A] font-mono truncate">
+                            {user.phone}
+                          </p>
+                        </div>
 
-                      <Link
-                        href="/addresses"
-                        onClick={() => setIsUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-4 py-2.5 text-black hover:bg-[#FFF4B8]/40 transition-colors"
-                      >
-                        <MapPin className="w-3.5 h-3.5 text-[#990000]" />
-                        <span>Saved Addresses</span>
-                      </Link>
+                        <Link
+                          href="/orders"
+                          onClick={() => setIsUserDropdownOpen(false)}
+                          className="flex items-center gap-2 px-4 py-2.5 text-black hover:bg-[#FFF4B8]/40 transition-colors"
+                        >
+                          <PackageCheck className="w-3.5 h-3.5 text-[#990000]" />
+                          <span>My Orders</span>
+                        </Link>
 
-                      <button
-                        onClick={handleLogout}
-                        className="w-full flex items-center gap-2 px-4 py-2.5 text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>Sign Out</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setIsLoginModalOpen(true)}
-                  className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-black hover:border-[#990000] hover:text-[#990000] transition-all shadow-2xs shrink-0 cursor-pointer"
-                  aria-label="Sign In"
-                  title="Sign In"
-                >
-                  <User className="w-4 h-4" />
-                </button>
-              )}
+                        <Link
+                          href="/addresses"
+                          onClick={() => setIsUserDropdownOpen(false)}
+                          className="flex items-center gap-2 px-4 py-2.5 text-black hover:bg-[#FFF4B8]/40 transition-colors"
+                        >
+                          <MapPin className="w-3.5 h-3.5 text-[#990000]" />
+                          <span>Saved Addresses</span>
+                        </Link>
+
+                        <button
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-2 px-4 py-2.5 text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsLoginModalOpen(true)}
+                    className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-black hover:border-[#990000] hover:text-[#990000] transition-all shadow-2xs shrink-0 cursor-pointer"
+                    aria-label="Sign In"
+                    title="Sign In"
+                  >
+                    <User className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
@@ -316,9 +318,9 @@ function HeaderContent() {
               >
                 <div className="flex items-center gap-1.5 truncate">
                   <MapPin className="w-3 h-3 text-[#990000] shrink-0" />
-                  <span className="text-[#1A1A1A] shrink-0">Outlet:</span>
+                  <span className="text-[#1A1A1A] shrink-0">Store:</span>
                   <span className="font-semibold text-black truncate max-w-[190px]">
-                    {selectedOutlet ? `${selectedOutlet.name} (${selectedOutlet.address?.city || "Bihar"})` : "Select Bihar Outlet"}
+                    {selectedOutlet ? `${selectedOutlet.name} (${selectedOutlet.address?.city || "Bihar"})` : "Select Bihar Store"}
                   </span>
                 </div>
                 <Badge variant="accent" className="text-[11px] px-2 py-0.5 shrink-0 ml-1">

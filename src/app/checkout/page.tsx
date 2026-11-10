@@ -30,6 +30,8 @@ import { lookupPincode, fetchLocationByPincode } from "@/lib/pincode";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import CheckoutSteps from "@/components/cart/CheckoutSteps";
+import CouponSection from "@/components/checkout/CouponSection";
+import { calculateCouponDiscount } from "@/types/coupon";
 import {
   MapPin,
   Clock,
@@ -48,6 +50,9 @@ import {
   Briefcase,
   CreditCard,
   Trash2,
+  TicketPercent,
+  Tag,
+  X,
 } from "lucide-react";
 
 declare global {
@@ -104,6 +109,9 @@ export default function CheckoutPage() {
     setFulfillmentType,
     removeDairyItems,
     removeTakeawayUnavailableItems,
+    appliedCoupon,
+    applyCoupon,
+    removeCoupon,
   } = useCartStore();
   const { selectedOutlet, setOutlet } = useOutletStore();
   const { isAuthenticated, user } = useAuthStore();
@@ -267,7 +275,8 @@ export default function CheckoutPage() {
   const cartSubtotal = mounted ? subtotal() : 0;
   const count = mounted ? totalItems() : 0;
   const deliveryFee = 0; // Free delivery
-  const totalAmount = cartSubtotal + deliveryFee;
+  const couponDiscount = mounted ? calculateCouponDiscount(appliedCoupon, cartSubtotal) : 0;
+  const totalAmount = Math.max(0, cartSubtotal + deliveryFee - couponDiscount);
 
   if (!mounted) {
     return (
@@ -345,8 +354,8 @@ export default function CheckoutPage() {
     if (fulfillmentType === "pickup" && hasUnavailablePickupItems) {
       const bannerMsg =
         outOfStockForPickup.length === 1
-          ? `"${outOfStockForPickup[0].name}" is out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`
-          : `"${outOfStockForPickup.map((i) => i.name).join('", "')}" are out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`;
+          ? `"${outOfStockForPickup[0].name}" is out of stock at this store for takeaway. Please choose Home Delivery or select another store.`
+          : `"${outOfStockForPickup.map((i) => i.name).join('", "')}" are out of stock at this store for takeaway. Please choose Home Delivery or select another store.`;
       setStockSwitchAlert(bannerMsg);
       setBackendStockModal({
         isOpen: true,
@@ -399,7 +408,7 @@ export default function CheckoutPage() {
     } else {
       // Pickup validation
       if (!selectedOutlet) {
-        setErrorMessage("Please select a QuickPoint outlet for pickup before proceeding.");
+        setErrorMessage("Please select a QuickPoint store for pickup before proceeding.");
         setIsOutletModalOpen(true);
         return;
       }
@@ -447,6 +456,43 @@ export default function CheckoutPage() {
             .catch((e) => console.warn("Failed to auto-save address:", e));
         }
 
+        const couponDiscountVal = Number(couponDiscount || 0);
+        const couponFields: Partial<CreateOrderPayload> = appliedCoupon
+          ? {
+              couponCode: appliedCoupon.code,
+              coupon_code: appliedCoupon.code,
+              coupon: appliedCoupon.code,
+              couponId: (appliedCoupon as any)._id || (appliedCoupon as any).id,
+              coupon_id: (appliedCoupon as any)._id || (appliedCoupon as any).id,
+              code: appliedCoupon.code,
+              voucherCode: appliedCoupon.code,
+              promoCode: appliedCoupon.code,
+              couponDiscountAmount: couponDiscountVal,
+              coupon_discount_amount: couponDiscountVal,
+              discountAmount: couponDiscountVal,
+              discount_amount: couponDiscountVal,
+              discount: couponDiscountVal,
+              couponDiscount: couponDiscountVal,
+              totalAmount: cartSubtotal,
+              total_amount: cartSubtotal,
+              subtotal: cartSubtotal,
+              sub_total: cartSubtotal,
+              finalTotalAmount: totalAmount,
+              final_total_amount: totalAmount,
+              discountedTotalAmount: totalAmount,
+              discounted_total_amount: totalAmount,
+            }
+          : {
+              totalAmount: cartSubtotal,
+              total_amount: cartSubtotal,
+              subtotal: cartSubtotal,
+              sub_total: cartSubtotal,
+              finalTotalAmount: totalAmount,
+              final_total_amount: totalAmount,
+              discountedTotalAmount: totalAmount,
+              discounted_total_amount: totalAmount,
+            };
+
         payload = {
           items: orderItems,
           fulfillmentType: "delivery",
@@ -474,8 +520,46 @@ export default function CheckoutPage() {
             addressType: addressType || "home",
           },
           shippingCost: 0,
+          ...couponFields,
         };
       } else {
+        const couponDiscountVal = Number(couponDiscount || 0);
+        const couponFields: Partial<CreateOrderPayload> = appliedCoupon
+          ? {
+              couponCode: appliedCoupon.code,
+              coupon_code: appliedCoupon.code,
+              coupon: appliedCoupon.code,
+              couponId: (appliedCoupon as any)._id || (appliedCoupon as any).id,
+              coupon_id: (appliedCoupon as any)._id || (appliedCoupon as any).id,
+              code: appliedCoupon.code,
+              voucherCode: appliedCoupon.code,
+              promoCode: appliedCoupon.code,
+              couponDiscountAmount: couponDiscountVal,
+              coupon_discount_amount: couponDiscountVal,
+              discountAmount: couponDiscountVal,
+              discount_amount: couponDiscountVal,
+              discount: couponDiscountVal,
+              couponDiscount: couponDiscountVal,
+              totalAmount: cartSubtotal,
+              total_amount: cartSubtotal,
+              subtotal: cartSubtotal,
+              sub_total: cartSubtotal,
+              finalTotalAmount: totalAmount,
+              final_total_amount: totalAmount,
+              discountedTotalAmount: totalAmount,
+              discounted_total_amount: totalAmount,
+            }
+          : {
+              totalAmount: cartSubtotal,
+              total_amount: cartSubtotal,
+              subtotal: cartSubtotal,
+              sub_total: cartSubtotal,
+              finalTotalAmount: totalAmount,
+              final_total_amount: totalAmount,
+              discountedTotalAmount: totalAmount,
+              discounted_total_amount: totalAmount,
+            };
+
         payload = {
           items: orderItems,
           fulfillmentType: "pickup",
@@ -487,6 +571,7 @@ export default function CheckoutPage() {
           customerPhone: clean10Phone,
           customerEmail: customerEmail.trim() || undefined,
           guestInfo: guestInfoData,
+          ...couponFields,
         };
       }
 
@@ -646,7 +731,7 @@ export default function CheckoutPage() {
       const errMsg =
         error?.response?.data?.message ||
         error?.message ||
-        "Checkout failed. Selected item may be out of stock in this outlet.";
+        "Checkout failed. Selected item may be out of stock in this store.";
 
       const isDairyError =
         errMsg.toLowerCase().includes("dairy") ||
@@ -716,8 +801,8 @@ export default function CheckoutPage() {
                 <div className="space-y-1">
                   <p className="font-sans font-bold text-sm sm:text-base text-[#111111]">
                     {outOfStockForPickup.length === 1
-                      ? `"${outOfStockForPickup[0].name}" is out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`
-                      : `"${outOfStockForPickup.map((i) => i.name).join('", "')}" are out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`}
+                      ? `"${outOfStockForPickup[0].name}" is out of stock at this store for takeaway. Please choose Home Delivery or select another store.`
+                      : `"${outOfStockForPickup.map((i) => i.name).join('", "')}" are out of stock at this store for takeaway. Please choose Home Delivery or select another store.`}
                   </p>
                   <p className="text-xs sm:text-[13px] text-[#555555] leading-relaxed">
                     Want this delivered to your doorstep instead? Switch to Home Delivery to get your order delivered to your address.
@@ -736,14 +821,6 @@ export default function CheckoutPage() {
                 >
                   <Truck className="w-4 h-4" />
                   <span>SWITCH TO HOME DELIVERY &amp; CONTINUE</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsOutletModalOpen(true)}
-                  className="rounded-full border-black text-black hover:bg-black hover:text-white text-xs font-semibold px-4 py-2.5 cursor-pointer"
-                >
-                  <span>Select Another Outlet</span>
                 </Button>
                 {isMixedCart && (
                   <Button
@@ -863,36 +940,10 @@ export default function CheckoutPage() {
                           <MapPin className="w-5 h-5 stroke-[2]" />
                         </div>
                         <div>
-                          <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-wider text-[#8b1e1e] block font-sans">
-                            PICKUP COUNTER (COLD-CHAIN DAIRY)
-                          </span>
                           <h2 className="font-sans font-bold text-base sm:text-lg text-[#111111]">
-                            Pickup Branch Outlet
+                            Pickup Store
                           </h2>
-                          <p className="text-xs text-[#555555] font-normal">
-                            Direct counter collection • Pickup OTP is revealed after verified payment
-                          </p>
                         </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setIsOutletModalOpen(true)}
-                          className="rounded-full text-xs font-semibold border-black text-black hover:bg-black hover:text-white transition-colors h-8 px-3.5 cursor-pointer"
-                        >
-                          Change Branch
-                        </Button>
-                        {hasNonDairy && (
-                          <Link
-                            href="/cart"
-                            className="text-xs font-semibold text-[#8b1e1e] hover:underline shrink-0"
-                          >
-                            Change in Bag
-                          </Link>
-                        )}
                       </div>
                     </div>
 
@@ -904,8 +955,8 @@ export default function CheckoutPage() {
                           <div className="space-y-1">
                             <p className="font-sans font-bold text-sm text-[#111111]">
                               {outOfStockForPickup.length === 1
-                                ? `"${outOfStockForPickup[0].name}" is out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`
-                                : `"${outOfStockForPickup.map((i) => i.name).join('", "')}" are out of stock at this outlet for takeaway. Please choose Home Delivery or select another outlet.`}
+                                ? `"${outOfStockForPickup[0].name}" is out of stock at this store for takeaway. Please choose Home Delivery or select another store.`
+                                : `"${outOfStockForPickup.map((i) => i.name).join('", "')}" are out of stock at this store for takeaway. Please choose Home Delivery or select another store.`}
                             </p>
                             <p className="text-xs text-[#555555] leading-relaxed">
                               Want this delivered to your doorstep instead? Switch to Home Delivery to get your order delivered to your address.
@@ -926,15 +977,6 @@ export default function CheckoutPage() {
                             <Truck className="w-3.5 h-3.5" />
                             <span>SWITCH TO HOME DELIVERY &amp; CONTINUE</span>
                           </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setIsOutletModalOpen(true)}
-                            className="rounded-full border-black text-black hover:bg-black hover:text-white text-xs font-semibold h-9 px-4 cursor-pointer"
-                          >
-                            <span>Select Another Outlet</span>
-                          </Button>
                         </div>
                       </div>
                     )}
@@ -942,19 +984,14 @@ export default function CheckoutPage() {
                     {/* Branch Details Card */}
                     {selectedOutlet ? (
                       <div className="rounded-2xl border border-[#E8DCC8] bg-[#F7F2E7] p-4 sm:p-5 space-y-3">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="space-y-0.5">
-                            <span className="font-sans font-bold text-base text-[#111111] block">
-                              {selectedOutlet.name}
-                            </span>
-                            <p className="text-xs text-[#444444] font-normal leading-relaxed">
-                              {selectedOutlet.address?.street ? `${selectedOutlet.address.street}, ` : ""}
-                              {selectedOutlet.address?.city || "Sheikhpura"}, {selectedOutlet.address?.state || "Bihar"} {selectedOutlet.address?.pincode || "811105"}
-                            </p>
-                          </div>
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-black bg-white px-3 py-1 rounded-full border border-black shadow-2xs shrink-0">
-                            {selectedOutlet.code || "QP-SHEIKHPURA-597"}
+                        <div className="space-y-0.5">
+                          <span className="font-sans font-bold text-base text-[#111111] block">
+                            {selectedOutlet.name}
                           </span>
+                          <p className="text-xs text-[#444444] font-normal leading-relaxed">
+                            {selectedOutlet.address?.street ? `${selectedOutlet.address.street}, ` : ""}
+                            {selectedOutlet.address?.city || "Sheikhpura"}, {selectedOutlet.address?.state || "Bihar"} {selectedOutlet.address?.pincode || "811105"}
+                          </p>
                         </div>
 
                         <div className="pt-2.5 border-t border-[#E8DCC8] flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-[#333333] font-medium">
@@ -976,16 +1013,7 @@ export default function CheckoutPage() {
                       </div>
                     ) : (
                       <div className="rounded-2xl border border-dashed border-[#E8DCC8] bg-[#F7F2E7] p-5 text-center space-y-2">
-                        <p className="text-xs font-medium text-[#555555]">No pickup outlet selected yet.</p>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setIsOutletModalOpen(true)}
-                          className="rounded-full text-xs font-semibold border-black"
-                        >
-                          Select Branch
-                        </Button>
+                        <p className="text-xs font-medium text-[#555555]">Loading pickup branch details...</p>
                       </div>
                     )}
                   </div>
@@ -1196,6 +1224,34 @@ export default function CheckoutPage() {
                   })}
                 </div>
 
+                {/* Active Applied Coupon from Cart */}
+                {appliedCoupon && (
+                  <div className="pt-2 border-t border-[#E8DCC8]">
+                    <div className="p-2.5 rounded-xl bg-[#fffbbe] border border-[#E5D8A0] flex items-center justify-between gap-2.5 text-xs text-black">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Tag className="w-3.5 h-3.5 text-black shrink-0" />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-mono font-black text-xs text-black uppercase tracking-wide">
+                              {appliedCoupon.code}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-black/80 font-medium truncate">
+                            Saving {formatPrice(couponDiscount)} on this order
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={removeCoupon}
+                        className="text-[11px] font-bold text-black hover:underline shrink-0 cursor-pointer flex items-center gap-1"
+                      >
+                        <span>Remove</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {/* Subtotals & Delivery */}
                 <div className="border-t border-[#E8DCC8] pt-3.5 space-y-2.5 text-xs sm:text-sm">
                   <div className="flex justify-between items-center text-[#1A1A1A]">
@@ -1204,6 +1260,18 @@ export default function CheckoutPage() {
                       {formatPrice(cartSubtotal)}
                     </span>
                   </div>
+
+                  {couponDiscount > 0 && appliedCoupon && (
+                    <div className="flex justify-between items-center text-[#1A1A1A]">
+                      <span className="flex items-center gap-1.5 font-normal text-[#333333]">
+                        <TicketPercent className="w-3.5 h-3.5 text-[#8b1e1e]" />
+                        <span>Coupon Discount ({appliedCoupon.code})</span>
+                      </span>
+                      <span className="font-sans font-bold text-xs sm:text-sm text-[#8b1e1e]">
+                        -{formatPrice(couponDiscount)}
+                      </span>
+                    </div>
+                  )}
 
                   <div className="flex justify-between items-center text-[#1A1A1A]">
                     <span className="font-normal text-[#333333]">
@@ -1343,13 +1411,13 @@ export default function CheckoutPage() {
               {backendStockModal?.message ||
                 (backendStockModal?.type === "switch_to_pickup"
                   ? "Fresh dairy products are only available for Store Takeaway. Please switch to Store Takeaway or remove dairy items."
-                  : "Some items in your cart are not available for store pickup at this outlet. Switch to Home Delivery to get all items delivered to your doorstep!")}
+                  : "Some items in your cart are not available for store pickup at this store. Switch to Home Delivery to get all items delivered to your doorstep!")}
             </DialogDescription>
           </DialogHeader>
 
           {backendStockModal?.type === "switch_to_pickup" ? (
             <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950 font-medium text-center">
-              Farm-fresh dairy items require cold-chain counter collection at your local outlet and cannot be shipped via central home delivery.
+              Farm-fresh dairy items require cold-chain counter collection at your local store and cannot be shipped via central home delivery.
             </div>
           ) : (
             <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950 font-medium text-center">
@@ -1401,18 +1469,6 @@ export default function CheckoutPage() {
                 >
                   <Truck className="w-4 h-4" />
                   <span>SWITCH TO HOME DELIVERY</span>
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setBackendStockModal(null);
-                    setIsOutletModalOpen(true);
-                  }}
-                  className="w-full sm:w-auto rounded-full text-xs font-semibold border-black text-black hover:bg-black hover:text-white transition-colors h-10.5 px-4 cursor-pointer"
-                >
-                  Change Outlet
                 </Button>
               </>
             )}

@@ -133,7 +133,7 @@ function OrderSuccessInner() {
   const franchise = order.franchise as Outlet | undefined;
   const outletName =
     franchise?.name ||
-    (typeof order.franchise === "string" ? order.franchise : "QuickPoint Outlet");
+    (typeof order.franchise === "string" ? order.franchise : "QuickPoint Store");
 
   // Robust calculations that parse Decimal128 ({ $numberDecimal: "..." }), numbers, strings
   const rawSubtotal =
@@ -158,12 +158,24 @@ function OrderSuccessInner() {
           return sum + parseDecimal(itemPrice);
         }, 0) || 0;
 
+  const orderDiscount =
+    parseDecimal((order as any).discountAmount) ||
+    parseDecimal((order as any).discount_amount) ||
+    parseDecimal((order as any).discount) ||
+    parseDecimal((order as any).couponDiscount) ||
+    0;
+  const orderCouponCode =
+    (order as any).couponCode ||
+    (order as any).coupon_code ||
+    (order as any).coupon ||
+    null;
+
   const finalPaidAmount =
     parseDecimal((order as any).finalTotalAmount) ||
     parseDecimal((order as any).final_total_amount) ||
     parseDecimal((order as any).totalAmount) ||
     parseDecimal((order as any).total_amount) ||
-    computedSubtotal;
+    (orderDiscount > 0 ? Math.max(0, computedSubtotal - orderDiscount) : computedSubtotal);
 
   return (
     <div className="max-w-xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
@@ -209,7 +221,7 @@ function OrderSuccessInner() {
             </div>
             <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-              <span>Ready at Outlet</span>
+              <span>Ready at Store</span>
             </span>
           </div>
 
@@ -397,6 +409,15 @@ function OrderSuccessInner() {
               FREE
             </span>
           </div>
+
+          {orderDiscount > 0 && (
+            <div className="flex justify-between text-[#555555]">
+              <span>Coupon Discount {orderCouponCode ? `(${orderCouponCode})` : ""}</span>
+              <span className="font-sans font-bold text-xs text-[#8b1e1e]">
+                -{formatPrice(orderDiscount)}
+              </span>
+            </div>
+          )}
 
           <div className="pt-3 border-t border-[#E8DCC8]/70 flex justify-between items-baseline">
             <span className="font-sans font-bold text-sm sm:text-base text-[#111111]">

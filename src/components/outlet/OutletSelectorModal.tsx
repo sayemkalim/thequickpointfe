@@ -12,7 +12,6 @@ import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import { Badge } from "@/ui/badge";
 import { useOutletStore } from "@/store/useOutletStore";
-import { useCartStore } from "@/store/useCartStore";
 import { useOutlets } from "@/hooks/useDairyData";
 import { outletApi } from "@/lib/api/endpoints";
 import { Outlet } from "@/types";
@@ -25,7 +24,6 @@ import {
   Clock,
   Phone,
   Lock,
-  AlertCircle,
   Building2,
 } from "lucide-react";
 
@@ -39,14 +37,12 @@ export default function OutletSelectorModal({
   onClose,
 }: OutletSelectorModalProps) {
   const { selectedOutlet, isQrLocked, setOutlet, unlockOutlet } = useOutletStore();
-  const { items, clearCart } = useCartStore();
   const { data: allOutlets, isLoading: isLoadingAll } = useOutlets();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [nearbyOutlets, setNearbyOutlets] = useState<Outlet[] | null>(null);
-  const [showCartWarningFor, setShowCartWarningFor] = useState<Outlet | null>(null);
 
   const handleUseLocation = () => {
     if (!navigator.geolocation) {
@@ -83,7 +79,7 @@ export default function OutletSelectorModal({
         setIsLocating(false);
         if (err.code === 1) {
           setLocationError(
-            "Location access was denied. Please select your Bihar outlet manually below."
+            "Location access was denied. Please select your Bihar store manually below."
           );
         } else {
           setLocationError("Unable to retrieve your location. Please select manually.");
@@ -94,19 +90,6 @@ export default function OutletSelectorModal({
   };
 
   const confirmSelectOutlet = (outlet: Outlet) => {
-    if (items.length > 0 && selectedOutlet && selectedOutlet._id !== outlet._id) {
-      setShowCartWarningFor(outlet);
-      return;
-    }
-
-    applyOutletSelection(outlet);
-  };
-
-  const applyOutletSelection = (outlet: Outlet) => {
-    if (showCartWarningFor) {
-      clearCart();
-      setShowCartWarningFor(null);
-    }
     const success = setOutlet(outlet);
     if (success) {
       onClose();
@@ -133,9 +116,9 @@ export default function OutletSelectorModal({
               <MapPin className="w-5 h-5" />
             </div>
             <div>
-              <DialogTitle>Select Pickup Outlet</DialogTitle>
+              <DialogTitle>Select Pickup Store</DialogTitle>
               <DialogDescription>
-                Choose your nearest QuickPoint dairy counter in Bihar for chilled pickup.
+                Choose your nearest QuickPoint store in Bihar for chilled pickup.
               </DialogDescription>
             </div>
           </div>
@@ -150,7 +133,7 @@ export default function OutletSelectorModal({
                 Connected via Store QR: {selectedOutlet.name}
               </p>
               <p className="text-[#1A1A1A] mt-0.5">
-                Your order is currently locked to this outlet.
+                Your order is currently locked to this store.
               </p>
               <button
                 onClick={() => {
@@ -158,40 +141,8 @@ export default function OutletSelectorModal({
                 }}
                 className="mt-1.5 text-xs font-semibold text-[#990000] hover:underline cursor-pointer"
               >
-                Unlock to select another outlet
+                Unlock to select another store
               </button>
-            </div>
-          </div>
-        )}
-
-        {/* Warning Dialog when switching outlet with cart items */}
-        {showCartWarningFor && (
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col gap-3">
-            <div className="flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-              <div className="text-xs">
-                <p className="font-sans font-bold text-amber-900">Switching Outlet?</p>
-                <p className="text-amber-800 mt-0.5">
-                  You currently have {items.length} item(s) in your cart for{" "}
-                  <strong>{selectedOutlet?.name}</strong>. Switching will reset your cart to match {showCartWarningFor.name}&apos;s live stock.
-                </p>
-              </div>
-            </div>
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowCartWarningFor(null)}
-              >
-                Keep Current
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => applyOutletSelection(showCartWarningFor)}
-              >
-                Switch & Reset
-              </Button>
             </div>
           </div>
         )}
@@ -238,12 +189,12 @@ export default function OutletSelectorModal({
         <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1">
           {isLoadingAll ? (
             <div className="py-8 text-center text-xs text-[#1A1A1A]">
-              Loading QuickPoint outlets...
+              Loading QuickPoint stores...
             </div>
           ) : displayList.length === 0 ? (
             <div className="py-8 text-center text-xs text-[#1A1A1A] bg-[#FFF4B8]/30 rounded-2xl p-4">
               <Building2 className="w-6 h-6 text-[#1A1A1A]/50 mx-auto mb-1.5" />
-              <p className="font-sans font-bold text-black">No outlets found matching &quot;{searchQuery}&quot;</p>
+              <p className="font-sans font-bold text-black">No stores found matching &quot;{searchQuery}&quot;</p>
               <p className="text-[#1A1A1A] mt-0.5">
                 Try searching for Patna, Gaya, Muzaffarpur, or check spelling.
               </p>

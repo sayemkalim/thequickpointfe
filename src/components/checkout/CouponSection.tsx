@@ -1,0 +1,411 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import {
+  Tag,
+  Check,
+  X,
+  ChevronDown,
+  ChevronUp,
+  TicketPercent,
+  Info,
+  Loader2,
+} from "lucide-react";
+import { Button } from "@/ui/button";
+import { formatPrice } from "@/lib/utils";
+import {
+  Coupon,
+  calculateCouponDiscount,
+  normalizeApiCoupon,
+} from "@/types/coupon";
+import { couponApi } from "@/lib/api/endpoints";
+
+interface CouponSectionProps {
+  subtotal: number;
+  appliedCoupon: Coupon | null;
+  onApply: (coupon: Coupon) => void;
+  onRemove: () => void;
+  className?: string;
+  variant?: "cart" | "checkout";
+}
+
+const DEFAULT_COUPONS: Coupon[] = [
+  {
+    code: "WELCOMETEN",
+    title: "Flat 10% off*",
+    description: "Save 10% on orders above ₹300 (up to ₹100).",
+    discountType: "percentage",
+    discountValue: 10,
+    minOrderValue: 300,
+    maxDiscount: 100,
+    badge: "10% OFF",
+    terms: "*Terms & conditions",
+    isPopular: true,
+  },
+];
+
+let cachedCouponsList: Coupon[] | null = null;
+
+function getInitialCoupons(): Coupon[] {
+  if (cachedCouponsList && cachedCouponsList.length > 0) {
+    return cachedCouponsList;
+  }
+  if (typeof window !== "undefined") {
+    try {
+      const stored = sessionStorage.getItem("qp_active_coupons");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          cachedCouponsList = parsed;
+          return parsed;
+        }
+      }
+    } catch {}
+  }
+  cachedCouponsList = DEFAULT_COUPONS;
+  return DEFAULT_COUPONS;
+}
+
+export default function CouponSection({
+  subtotal,
+  appliedCoupon,
+  onApply,
+  onRemove,
+  className = "",
+  variant = "cart",
+}: CouponSectionProps) {
+  const [coupons, setCoupons] = useState<Coupon[]>(getInitialCoupons);
+  const [isLoadingApi, setIsLoadingApi] = useState(false);
+  const [inputCode, setInputCode] = useState("");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [isOffersOpen, setIsOffersOpen] = useState(true);
+  const [activeTermsCode, setActiveTermsCode] = useState<string | null>(null);
+
+  // Background refresh active coupons without flashing or re-rendering unnecessarily
+  useEffect(() => {
+    let isCancelled = false;
+
+    async function loadCouponsFromApi() {
+      try {
+        const res = await couponApi.getAllCoupons();
+        const rawList = Array.isArray(res?.data)
+          ? res.data
+          : Array.isArray((res as any)?.coupons)
+          ? (res as any).coupons
+          : [];
+
+        if (!isCancelled && rawList.length > 0) {
+          const mapped: Coupon[] = rawList.map(normalizeApiCoupon);
+          cachedCouponsList = mapped;
+          if (typeof window !== "undefined") {
+            try {
+              sessionStorage.setItem("qp_active_coupons", JSON.stringify(mapped));
+            } catch {}
+          }
+          // Only update state if codes/length changed to prevent unnecessary re-renders
+          setCoupons((prev: Coupon[]) => {
+            const prevKeys = prev.map((c: Coupon) => c.code).join(",");
+            const nextKeys = mapped.map((c: Coupon) => c.code).join(",");
+            return prevKeys === nextKeys ? prev : mapped;
+          });
+        }
+      } catch (err) {
+        console.warn("Failed to load coupons from API:", err);
+      }
+    }
+
+    loadCouponsFromApi();
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  const discountAmount = calculateCouponDiscount(appliedCoupon, subtotal);
+
+  const handleApplyCode = async (codeToApply?: string) => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    const code = (codeToApply || inputCode).trim().toUpperCase();
+    if (!code) {
+      setErrorMsg("Please enter a coupon code.");
+      return;
+    }
+
+    // Check in API fetched list first (case-insensitive match)
+    let matchedCoupon = coupons.find(
+      (c) => c.code.trim().toUpperCase() === code
+    );
+
+    // If not found in memory, validate directly with backend API
+    if (!matchedCoupon) {
+      try {
+        const res = await couponApi.validateCoupon(code, subtotal);
+        if (res && res.data) {
+          matchedCoupon = normalizeApiCoupon(res.data);
+        }
+      } catch {
+        // Validation failed
+      }
+    }
+
+    if (!matchedCoupon) {
+      setErrorMsg(`"${code}" is not a valid coupon code.`);
+      return;
+    }
+
+    if (matchedCoupon.minOrderValue && subtotal < matchedCoupon.minOrderValue) {
+      const remaining = matchedCoupon.minOrderValue - subtotal;
+      setErrorMsg(
+        `Add ${formatPrice(remaining)} more to your bag to apply "${matchedCoupon.code}" (Min order ${formatPrice(matchedCoupon.minOrderValue)})`
+      );
+      return;
+    }
+
+    onApply(matchedCoupon);
+    setInputCode("");
+    const saved = calculateCouponDiscount(matchedCoupon, subtotal);
+    setSuccessMsg(`"${matchedCoupon.code}" applied! You saved ${formatPrice(saved)}`);
+    setTimeout(() => setSuccessMsg(null), 4000);
+  };
+
+  return (
+    <div className={`space-y-2 ${className}`}>
+      {/* 1. ACTIVE APPLIED COUPON BANNER (#fffbbe Minimal) */}
+      {appliedCoupon && (
+        <div className="relative overflow-hidden rounded-xl border border-[#E5D8A0] bg-[#fffbbe] p-2 sm:p-2.5 shadow-2xs animate-in fade-in duration-200">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-6 h-6 rounded-md bg-black/10 border border-black/15 text-black flex items-center justify-center shrink-0">
+                <Tag className="w-3 h-3 stroke-[2.2]" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="font-mono font-bold text-xs tracking-wide text-black uppercase">
+                    {appliedCoupon.code}
+                  </span>
+                  <span className="text-[9.5px] font-bold uppercase tracking-wider text-black bg-white/70 px-1.5 py-0.2 rounded border border-black/15">
+                    {appliedCoupon.title}
+                  </span>
+                </div>
+                <p className="text-[10.5px] text-black/90 font-medium leading-none mt-0.5">
+                  You saved <strong className="font-bold text-black font-sans">{formatPrice(discountAmount)}</strong> on this order!
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                onRemove();
+                setSuccessMsg(null);
+                setErrorMsg(null);
+              }}
+              className="text-[10.5px] font-bold text-black hover:underline cursor-pointer shrink-0 select-none px-1 flex items-center gap-1"
+              aria-label="Remove coupon"
+            >
+              <span>Remove</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 2. PROMO CODE INPUT BOX (COMPACT HEIGHT) */}
+      {!appliedCoupon && (
+        <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-2 sm:p-2.5 shadow-2xs space-y-1.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <div className="w-4.5 h-4.5 rounded-md bg-[#fffbbe] border border-[#E5D8A0] flex items-center justify-center text-[#8b1e1e] shadow-2xs">
+                <TicketPercent className="w-2.5 h-2.5" />
+              </div>
+              <span className="font-sans font-bold text-[11px] uppercase tracking-wider text-[#111111]">
+                Apply Promo Code
+              </span>
+            </div>
+            {isLoadingApi && (
+              <span className="flex items-center gap-1 text-[9.5px] text-[#888888]">
+                <Loader2 className="w-2.5 h-2.5 animate-spin text-[#8b1e1e]" />
+                <span>Checking...</span>
+              </span>
+            )}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleApplyCode();
+            }}
+            className="flex items-center gap-1.5"
+          >
+            <div className="relative flex-1">
+              <Tag className="w-3 h-3 text-[#8b1e1e] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Enter coupon code"
+                value={inputCode}
+                onChange={(e) => {
+                  setInputCode(e.target.value.toUpperCase());
+                  setErrorMsg(null);
+                }}
+                className="w-full h-7.5 pl-7 pr-2 rounded-lg border border-[#D8CAB3] bg-white text-xs font-mono font-bold tracking-wider uppercase text-black placeholder:text-[#999999] placeholder:font-sans placeholder:normal-case placeholder:tracking-normal focus:outline-none focus:border-[#8b1e1e] focus:ring-1 focus:ring-[#8b1e1e]/20 shadow-2xs transition-all"
+              />
+            </div>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={!inputCode.trim()}
+              className="h-7.5 px-3 rounded-lg bg-[#8b1e1e] hover:bg-[#731818] active:bg-[#5e1313] text-white font-sans font-bold text-[11px] uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs cursor-pointer shrink-0 transition-all"
+            >
+              Apply
+            </Button>
+          </form>
+
+          {/* Validation Feedback */}
+          {errorMsg && (
+            <p className="text-[10px] font-medium text-red-700 bg-red-50 border border-red-200 rounded-md px-2 py-0.5 animate-in fade-in">
+              {errorMsg}
+            </p>
+          )}
+
+          {successMsg && (
+            <p className="text-[10px] font-medium text-black bg-[#fffbbe] border border-[#E5D8A0] rounded-md px-2 py-0.5 animate-in fade-in flex items-center gap-1">
+              <Check className="w-3 h-3 text-black shrink-0" />
+              <span>{successMsg}</span>
+            </p>
+          )}
+        </div>
+      )}
+
+      {coupons.length > 0 && (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between px-0.5">
+            <div className="flex items-center gap-1.5">
+              <span className="font-sans font-bold text-[10.5px] text-[#111111] uppercase tracking-wider">
+                Available Offers
+              </span>
+              <span className="text-[9.5px] font-bold text-[#8b1e1e] bg-[#fffbbe] border border-[#E5D8A0] px-1.5 py-0.1 rounded-full">
+                {coupons.length}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsOffersOpen(!isOffersOpen)}
+              className="flex items-center gap-0.5 text-[10.5px] font-semibold text-[#8b1e1e] hover:underline cursor-pointer"
+            >
+              <span>{isOffersOpen ? "Hide" : "View"}</span>
+              {isOffersOpen ? (
+                <ChevronUp className="w-3 h-3" />
+              ) : (
+                <ChevronDown className="w-3 h-3" />
+              )}
+            </button>
+          </div>
+
+          {isOffersOpen && (
+            <div className="space-y-2">
+              {coupons.map((coupon) => {
+                const isCurrent = appliedCoupon?.code === coupon.code;
+                const isEligible = !coupon.minOrderValue || subtotal >= coupon.minOrderValue;
+                const diff = coupon.minOrderValue ? coupon.minOrderValue - subtotal : 0;
+                const isTermsVisible = activeTermsCode === coupon.code;
+
+                return (
+                  <div
+                    key={coupon.code}
+                    className={`group relative overflow-hidden rounded-xl border transition-all duration-200 flex items-stretch shadow-2xs ${
+                      isCurrent
+                        ? "border-[#E5D8A0] bg-[#fffbbe]"
+                        : "border-[#E8DCC8] bg-white hover:border-[#8b1e1e]/60"
+                    }`}
+                  >
+                    {/* LEFT PROMINENT SEMICIRCLE NOTCH (AUTHENTIC TICKET PUNCH ON LEFT) */}
+                    <div className="absolute -left-3 sm:-left-3.5 top-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#fefbf3] border border-[#E8DCC8] shadow-inner pointer-events-none z-10" />
+
+                    {/* RIGHT PROMINENT SEMICIRCLE NOTCH (DONO TARAF AISA HOGA - RIGHT CUTOUT) */}
+                    <div className="absolute -right-3 sm:-right-3.5 top-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#fefbf3] border border-[#E8DCC8] shadow-inner pointer-events-none z-10" />
+
+                    {/* LEFT BRAND CRIMSON STRIP WITH VERTICAL "DISCOUNT" TEXT (WIDER STRIP SO TEXT NEVER GETS CUT BY NOTCH) */}
+                    <div className="relative w-11 sm:w-12 shrink-0 bg-[#8b1e1e] flex items-center justify-end pr-2 sm:pr-2.5 select-none overflow-hidden border-r border-dashed border-white/25">
+                      <span className="text-white font-black text-[7.5px] tracking-[0.2em] uppercase [writing-mode:vertical-rl] rotate-180 select-none">
+                        DISCOUNT
+                      </span>
+                    </div>
+
+                    {/* RIGHT COMPACT TICKET BODY (GOL WALA BADGE COMPLETELY REMOVED) */}
+                    <div className="flex-1 p-2 sm:p-2.5 pl-3 sm:pl-3.5 pr-4.5 sm:pr-5 flex flex-col justify-between gap-1 min-w-0">
+                      {/* Top Row: Subtitle & Code (CLEAN MINIMAL TYPOGRAPHY WITHOUT CIRCLE BADGE) */}
+                      <div className="min-w-0">
+                        <p className="text-[9.5px] font-semibold text-[#555555] truncate leading-tight">
+                          {coupon.title}
+                        </p>
+                        {/* Compact bold Coupon Code */}
+                        <h4 className="font-sans font-black text-xs sm:text-sm text-[#111111] tracking-wide leading-tight">
+                          {coupon.code}
+                        </h4>
+                      </div>
+
+                      {/* Middle Row: Description */}
+                      <p className="text-[10px] text-[#666666] leading-tight line-clamp-1">
+                        {coupon.description}
+                      </p>
+
+                      {/* Terms & Conditions link */}
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveTermsCode(isTermsVisible ? null : coupon.code)
+                          }
+                          className="text-[9px] font-semibold text-[#8b1e1e] hover:underline cursor-pointer flex items-center gap-0.5 select-none"
+                        >
+                          <span>*Terms &amp; conditions</span>
+                          <Info className="w-2 h-2 text-[#8b1e1e]/80" />
+                        </button>
+
+                        {isTermsVisible && (
+                          <div className="mt-1 p-1 rounded-md bg-[#FAF5ED] border border-[#E8DCC8] text-[9px] text-[#444444] leading-relaxed animate-in fade-in">
+                            {coupon.terms}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Bottom Row: Ultra-Compact Pill Button ("Tap to Remove" when applied) */}
+                      <div className="pt-0.5">
+                        {isCurrent ? (
+                          <button
+                            type="button"
+                            onClick={onRemove}
+                            className="w-full h-6.5 rounded-full bg-[#fffbbe] hover:bg-[#fff69e] text-black font-sans font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1 border border-black/25 shadow-2xs transition-all cursor-pointer"
+                          >
+                            <span>Remove</span>
+                          </button>
+                        ) : !isEligible ? (
+                          <button
+                            type="button"
+                            disabled
+                            className="w-full h-6.5 rounded-full border border-[#E8DCC8] bg-[#FAF5ED] text-[#888888] font-sans font-medium text-[9.5px] cursor-not-allowed select-none flex items-center justify-center"
+                          >
+                            Add {formatPrice(diff)} more to apply
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleApplyCode(coupon.code)}
+                            className="w-full h-6.5 rounded-full border border-[#8b1e1e] hover:bg-[#8b1e1e] hover:text-white bg-white text-[#8b1e1e] font-sans font-bold text-[10px] uppercase tracking-wider transition-all duration-200 shadow-2xs cursor-pointer flex items-center justify-center active:scale-[0.99]"
+                          >
+                            Apply Code
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

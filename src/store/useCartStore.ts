@@ -49,24 +49,74 @@ export const isCartItemOutOfStock = (
     name?: string;
     isDairy?: boolean;
     availableStock?: number;
+    quantity?: number;
   },
   outOfStockItemIds: string[] = [],
-  fulfillmentType: "pickup" | "delivery" = "pickup"
+  fulfillmentType: "pickup" | "delivery" = "pickup",
+  customInventoryMap?: Record<string, number> | null,
+  isInventoryLoaded?: boolean,
+  hasSelectedOutlet?: boolean
 ): boolean => {
   const key = `${item.productId}-${item.variantSku || "base"}`;
   if (outOfStockItemIds.includes(key) || outOfStockItemIds.includes(item.productId)) {
     return true;
   }
+
+  // 1. Check live outlet inventory map
+  const pId = String(item.productId);
+  const vKey = item.variantSku ? `${pId}_${item.variantSku}` : "";
+  const map =
+    customInventoryMap !== undefined
+      ? customInventoryMap
+      : typeof window !== "undefined"
+      ? useOutletStore.getState()?.outletInventoryMap
+      : null;
+  const loaded =
+    isInventoryLoaded !== undefined
+      ? isInventoryLoaded
+      : typeof window !== "undefined"
+      ? useOutletStore.getState()?.isInventoryLoaded
+      : false;
+  const hasOutlet =
+    hasSelectedOutlet !== undefined
+      ? hasSelectedOutlet
+      : typeof window !== "undefined"
+      ? Boolean(useOutletStore.getState()?.selectedOutlet)
+      : false;
+
+  if (map && loaded && hasOutlet && typeof map === "object") {
+    let resolvedStock: number | null = null;
+    if (vKey && vKey in map) {
+      resolvedStock = map[vKey];
+    } else if (pId in map) {
+      resolvedStock = map[pId];
+    }
+
+    if (resolvedStock !== null) {
+      if (resolvedStock <= 0) return true;
+      if (item.quantity && item.quantity > resolvedStock) return true;
+    } else if (isDairyItem(item)) {
+      // Product not found in the selected outlet's physical shelf inventory
+      return true;
+    }
+  }
+
+  // 2. Check item.availableStock
   if (item.availableStock !== undefined && item.availableStock <= 0) {
     return true;
   }
-  // Fresh dairy items are strictly Store Takeaway only and can never be delivered
+  if (item.availableStock !== undefined && item.quantity && item.quantity > item.availableStock) {
+    return true;
+  }
+
+  // 3. Fresh dairy items are strictly Store Takeaway only and can never be delivered
   if (isDairyItem(item)) {
     if (fulfillmentType === "delivery") return true; // Dairy cannot be delivered!
     if (isItemUnavailableForTakeaway(item)) return true;
   } else if (fulfillmentType === "pickup" && isItemUnavailableForTakeaway(item)) {
     return true;
   }
+
   return false;
 };
 
@@ -418,6 +468,10 @@ interface CartState {
   restoreSavedItem: (productId: string, variantSku?: string | null) => void;
   removeSavedItem: (productId: string, variantSku?: string | null) => void;
   clearSavedItems: () => void;
+  outOfStockItemIds: string[];
+  markItemOutOfStock: (productId: string, variantSku?: string | null) => void;
+  clearOutOfStockItem: (productId: string, variantSku?: string | null) => void;
+  clearAllOutOfStock: () => void;
   appliedCoupon: Coupon | null;
   applyCoupon: (coupon: Coupon | null) => void;
   removeCoupon: () => void;
@@ -434,9 +488,35 @@ export const useCartStore = create<CartState>()(
       outletId: null,
       fulfillmentType: "pickup",
       appliedCoupon: null,
+      outOfStockItemIds: [],
 
-      setFulfillmentType: (type) => set({ fulfillmentType: type }),
+      setFulfillmentType: (type) => {
+        const hasDairy = get().items.some(isDairyItem);
+        if (hasDairy && type === "delivery") {
+          // Fresh dairy items can NEVER be home delivery!
+          set({ fulfillmentType: "pickup" });
+          return;
+        }
+        set({ fulfillmentType: type });
+      },
       setOutletId: (id) => set({ outletId: id }),
+      markItemOutOfStock: (productId, variantSku) => {
+        const key = `${productId}-${variantSku || "base"}`;
+        const current = get().outOfStockItemIds || [];
+        if (!current.includes(key)) {
+          set({ outOfStockItemIds: [...current, key, productId] });
+        }
+      },
+      clearOutOfStockItem: (productId, variantSku) => {
+        const key = `${productId}-${variantSku || "base"}`;
+        const current = get().outOfStockItemIds || [];
+        set({
+          outOfStockItemIds: current.filter(
+            (k) => k !== key && k !== productId
+          ),
+        });
+      },
+      clearAllOutOfStock: () => set({ outOfStockItemIds: [] }),
       applyCoupon: (coupon) => set({ appliedCoupon: coupon }),
       removeCoupon: () => set({ appliedCoupon: null }),
       getCouponDiscount: () => {
@@ -666,13 +746,24 @@ export const useCartStore = create<CartState>()(
               item.variantSku === (variantSku || null)
             )
         );
+        const key = `${productId}-${variantSku || "base"}`;
+        const updatedOutOfStock = (state.outOfStockItemIds || []).filter(
+          (k) => k !== key && k !== productId
+        );
         set({
           items: updated,
           outletId: updated.length === 0 ? null : state.outletId,
+          outOfStockItemIds: updatedOutOfStock,
         });
       },
 
-      clearCart: () => set({ items: [], outletId: null, appliedCoupon: null }),
+      clearCart: () =>
+        set({
+          items: [],
+          outletId: null,
+          appliedCoupon: null,
+          outOfStockItemIds: [],
+        }),
 
       subtotal: () => {
         const state = get();

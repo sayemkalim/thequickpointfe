@@ -7,15 +7,22 @@ import { useRouter } from "next/navigation";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
-import { useCartStore, isItemUnavailableForTakeaway, isDairyItem } from "@/store/useCartStore";
+import {
+  useCartStore,
+  isItemUnavailableForTakeaway,
+  isDairyItem,
+  isCartItemOutOfStock,
+} from "@/store/useCartStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { formatPrice, cn } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import CheckoutSteps from "@/components/cart/CheckoutSteps";
 import CouponSection from "@/components/checkout/CouponSection";
+import LoginModal from "@/components/auth/LoginModal";
 import { calculateCouponDiscount } from "@/types/coupon";
 import { CartItem } from "@/types";
+import { outletApi } from "@/lib/api/endpoints";
 import {
   ShoppingBasket,
   Trash2,
@@ -31,6 +38,9 @@ import {
   Bookmark,
   CheckCircle2,
   TicketPercent,
+  XCircle,
+  Lock,
+  AlertCircle,
 } from "lucide-react";
 
 export default function CartPage() {
@@ -51,17 +61,58 @@ export default function CartPage() {
     appliedCoupon,
     applyCoupon,
     removeCoupon,
+    outOfStockItemIds = [],
   } = useCartStore();
-  const { selectedOutlet } = useOutletStore();
+  const {
+    selectedOutlet,
+    outletInventoryMap,
+    isInventoryLoaded,
+    loadOutletInventory,
+    setOutlet,
+  } = useOutletStore();
   const { isAuthenticated } = useAuthStore();
 
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [stockValidationError, setStockValidationError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Fetch default outlet & live inventory immediately on cart page mount
+  useEffect(() => {
+    let isCancelled = false;
+    if (!selectedOutlet) {
+      outletApi
+        .getAllOutlets()
+        .then((res) => {
+          if (!isCancelled && res.success && res.data && res.data.length > 0) {
+            setOutlet(res.data[0]);
+            loadOutletInventory(res.data[0]._id);
+          }
+        })
+        .catch(() => {});
+    } else if (selectedOutlet?._id) {
+      loadOutletInventory(selectedOutlet._id);
+    }
+    return () => {
+      isCancelled = true;
+    };
+  }, [selectedOutlet, setOutlet, loadOutletInventory]);
+
+  const outOfStockItems = items.filter((item) =>
+    isCartItemOutOfStock(
+      item,
+      outOfStockItemIds,
+      fulfillmentType,
+      outletInventoryMap,
+      isInventoryLoaded,
+      Boolean(selectedOutlet)
+    )
+  );
+  const hasAnyOutOfStock = outOfStockItems.length > 0;
 
   const dairyItems = items.filter(isDairyItem);
   const nonDairyItems = items.filter((item) => !isDairyItem(item));
@@ -113,6 +164,14 @@ export default function CartPage() {
 
   const handleCheckoutTakeaway = () => {
     setStockValidationError(null);
+    if (hasAnyOutOfStock) {
+      setStockValidationError("Some items in your cart are OUT OF STOCK. Please remove them before proceeding.");
+      return;
+    }
+    if (!isAuthenticated) {
+      setIsLoginModalOpen(true);
+      return;
+    }
     if (!selectedOutlet) {
       setStockValidationError("Please select a QuickPoint store for counter takeaway.");
       setIsOutletModalOpen(true);
@@ -126,6 +185,14 @@ export default function CartPage() {
 
   const handleCheckoutHomeDelivery = () => {
     setStockValidationError(null);
+    if (hasAnyOutOfStock) {
+      setStockValidationError("Some items in your cart are OUT OF STOCK. Please remove them before proceeding.");
+      return;
+    }
+    if (!isAuthenticated) {
+      setIsLoginModalOpen(true);
+      return;
+    }
     // Save dairy items for next order
     saveItemsForLater(isDairyItem);
     setFulfillmentType("delivery");
@@ -137,6 +204,16 @@ export default function CartPage() {
 
     if (items.length === 0) return;
 
+    if (hasAnyOutOfStock) {
+      setStockValidationError("One or more items in your cart are OUT OF STOCK. Please remove them before proceeding to checkout.");
+      return;
+    }
+
+    if (!isAuthenticated) {
+      setIsLoginModalOpen(true);
+      return;
+    }
+
     if (isFulfillmentConflict) {
       setStockValidationError("Your bag has mixed fulfillment items. Please choose Store Takeaway or Home Delivery checkout below.");
       return;
@@ -144,17 +221,13 @@ export default function CartPage() {
 
     // Rule 1: Fresh dairy products are strictly Store Takeaway only
     if (fulfillmentType === "delivery" && hasDairy) {
-      setStockValidationError("Fresh dairy products are only available for Store Takeaway. Please remove them or switch to Store Takeaway.");
+      setStockValidationError("Fresh dairy products are strictly Store Takeaway only. Home Delivery is not permitted.");
       return;
     }
 
-    // Rule 2: Takeaway unavailable items must be switched to Home Delivery or removed
+    // Rule 2: Takeaway unavailable items must be removed
     if (fulfillmentType === "pickup" && hasUnavailablePickupItems) {
-      if (outOfStockPickupItems.some(isDairyItem)) {
-        setStockValidationError("Some fresh dairy products are out of stock at this store. Please remove them or select another store.");
-      } else {
-        setStockValidationError("Some items are not available for pickup at this store. Switch to Home Delivery to get them delivered.");
-      }
+      setStockValidationError("Some items are out of stock at this store. Please remove them or choose another store.");
       return;
     }
 
@@ -169,6 +242,14 @@ export default function CartPage() {
 
   // Helper to render an item row consistently
   const renderItemRow = (item: CartItem) => {
+    const isOutOfStock = isCartItemOutOfStock(
+      item,
+      outOfStockItemIds,
+      fulfillmentType,
+      outletInventoryMap,
+      isInventoryLoaded,
+      Boolean(selectedOutlet)
+    );
     const itemUnitPrice =
       item.discountedPrice !== null && item.discountedPrice !== undefined
         ? item.discountedPrice
@@ -181,17 +262,27 @@ export default function CartPage() {
     return (
       <div
         key={`${item.productId}-${item.variantSku || "base"}`}
-        className="p-4 sm:p-5 flex items-start gap-4 sm:gap-5 relative group hover:bg-[#FAF5ED]/30 transition-colors"
+        className={cn(
+          "p-4 sm:p-5 flex items-start gap-4 sm:gap-5 relative group transition-all duration-300 rounded-2xl border",
+          isOutOfStock
+            ? "bg-[#FFF9F9] border-2 border-red-500 shadow-sm my-2.5 ring-1 ring-red-400/20"
+            : "bg-transparent border-transparent hover:bg-[#FAF5ED]/30"
+        )}
       >
         {/* 1. Big Image on Left */}
-        <div className="relative w-28 sm:w-36 h-36 sm:h-44 rounded-2xl overflow-hidden bg-[#FAF5ED] shrink-0 border border-[#E8DCC8] flex items-center justify-center shadow-xs">
+        <div
+          className={cn(
+            "relative w-28 sm:w-36 h-36 sm:h-44 rounded-2xl overflow-hidden shrink-0 border flex items-center justify-center shadow-xs",
+            isOutOfStock ? "bg-white border-red-200" : "bg-[#FAF5ED] border-[#E8DCC8]"
+          )}
+        >
           <Image
             src={item.image || "/images/curd.webp"}
             alt={item.name}
             fill
             sizes="(max-width: 640px) 112px, 144px"
             unoptimized
-            className="object-contain p-2 group-hover:scale-105 transition-transform duration-300"
+            className="object-contain p-2 transition-transform duration-300 group-hover:scale-105"
           />
         </div>
 
@@ -200,12 +291,12 @@ export default function CartPage() {
           <div>
             {/* Top row: Title & Trash Button */}
             <div className="flex items-start justify-between gap-2">
-              <h3 className="font-sans font-bold text-base sm:text-lg text-black uppercase tracking-wide leading-tight">
+              <h3 className="font-sans font-bold text-base sm:text-lg uppercase tracking-wide leading-tight text-black">
                 {item.name}
               </h3>
 
               <div className="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
-                {isFulfillmentConflict && (
+                {isFulfillmentConflict && !isOutOfStock && (
                   <button
                     type="button"
                     onClick={() =>
@@ -225,7 +316,12 @@ export default function CartPage() {
                 <button
                   type="button"
                   onClick={() => removeItem(item.productId, item.variantSku)}
-                  className="p-1.5 text-[#444444] hover:text-[#990000] transition-colors cursor-pointer rounded-lg hover:bg-[#990000]/10"
+                  className={cn(
+                    "p-1.5 transition-colors cursor-pointer rounded-lg",
+                    isOutOfStock
+                      ? "text-red-600 hover:text-red-700 hover:bg-red-50"
+                      : "text-[#444444] hover:text-[#990000] hover:bg-[#990000]/10"
+                  )}
                   aria-label="Remove item"
                   title="Remove from Cart"
                 >
@@ -236,9 +332,17 @@ export default function CartPage() {
 
             {/* Stepper Pill & Unit */}
             <div className="flex flex-wrap items-center gap-2.5 mt-2.5">
-              <div className="inline-flex items-center border border-[#E8DCC8] rounded-full bg-[#FAF5ED] p-0.5 sm:p-1 shadow-2xs">
+              <div
+                className={cn(
+                  "inline-flex items-center border rounded-full p-0.5 sm:p-1 shadow-2xs",
+                  isOutOfStock
+                    ? "border-red-200 bg-red-50/50 opacity-60"
+                    : "border-[#E8DCC8] bg-[#FAF5ED]"
+                )}
+              >
                 <button
                   type="button"
+                  disabled={isOutOfStock}
                   onClick={() =>
                     updateQuantity(
                       item.productId,
@@ -246,16 +350,27 @@ export default function CartPage() {
                       item.variantSku
                     )
                   }
-                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#FFFCF5] border border-[#E8DCC8] flex items-center justify-center text-black hover:bg-[#FFF4B8] transition-colors active:scale-95 cursor-pointer"
+                  className={cn(
+                    "w-6 h-6 sm:w-7 sm:h-7 rounded-full border flex items-center justify-center transition-colors active:scale-95 cursor-pointer",
+                    isOutOfStock
+                      ? "bg-neutral-100 border-neutral-300 text-neutral-400 cursor-not-allowed"
+                      : "bg-[#FFFCF5] border-[#E8DCC8] text-black hover:bg-[#FFF4B8]"
+                  )}
                   aria-label="Decrease quantity"
                 >
                   <Minus className="w-3 h-3" />
                 </button>
-                <span className="font-sans font-bold text-xs sm:text-sm text-black w-7 sm:w-8 text-center select-none">
+                <span
+                  className={cn(
+                    "font-sans font-bold text-xs sm:text-sm w-7 sm:w-8 text-center select-none",
+                    isOutOfStock ? "text-neutral-500" : "text-black"
+                  )}
+                >
                   {item.quantity}
                 </span>
                 <button
                   type="button"
+                  disabled={isOutOfStock}
                   onClick={() =>
                     updateQuantity(
                       item.productId,
@@ -263,7 +378,12 @@ export default function CartPage() {
                       item.variantSku
                     )
                   }
-                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#990000] text-white flex items-center justify-center hover:bg-[#800000] transition-colors shadow-xs active:scale-95 cursor-pointer"
+                  className={cn(
+                    "w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-colors shadow-xs",
+                    isOutOfStock
+                      ? "bg-neutral-100 border-neutral-300 text-neutral-400 cursor-not-allowed opacity-50"
+                      : "bg-[#990000] text-white hover:bg-[#800000] active:scale-95 cursor-pointer"
+                  )}
                   aria-label="Increase quantity"
                 >
                   <Plus className="w-3 h-3" />
@@ -271,19 +391,27 @@ export default function CartPage() {
               </div>
 
               {item.unit && (
-                <span className="inline-block bg-[#FAF5ED] border border-[#E8DCC8] rounded-md px-2.5 py-1 text-xs font-semibold text-black">
+                <span
+                  className={cn(
+                    "inline-block border rounded-md px-2.5 py-1 text-xs font-semibold",
+                    isOutOfStock
+                      ? "bg-neutral-100 border-neutral-200 text-neutral-600"
+                      : "bg-[#FAF5ED] border-[#E8DCC8] text-black"
+                  )}
+                >
                   Weight: {item.unit}
                 </span>
               )}
 
-              {!isDairyItem(item) && isItemUnavailableForTakeaway(item) ? (
+              {isOutOfStock ? (
+                <span className="inline-flex items-center gap-1 bg-red-600 text-white font-bold rounded px-2.5 py-0.5 text-[11px] uppercase tracking-wider shadow-2xs">
+                  <XCircle className="w-3 h-3 text-white" />
+                  <span>Out of Stock</span>
+                </span>
+              ) : !isDairyItem(item) && isItemUnavailableForTakeaway(item) ? (
                 <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
                   <Truck className="w-3 h-3 text-amber-800" />
                   <span>Home Delivery Only</span>
-                </span>
-              ) : isDairyItem(item) && isItemUnavailableForTakeaway(item) ? (
-                <span className="inline-flex items-center gap-1 bg-red-50 text-red-700 border border-red-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
-                  <span>Out of Stock at this Store</span>
                 </span>
               ) : isDairyItem(item) ? (
                 <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
@@ -293,19 +421,43 @@ export default function CartPage() {
               ) : null}
             </div>
 
+            {/* Out of Stock Warning Banner inside card */}
+            {isOutOfStock && (
+              <div className="mt-2.5 p-2.5 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2 text-red-800 text-xs font-semibold">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                <span>
+                  {isDairyItem(item)
+                    ? "Fresh dairy is Store Takeaway only & currently OUT OF STOCK at this store. Please remove to checkout."
+                    : "Currently OUT OF STOCK at this store. Please remove this item from your cart to proceed."}
+                </span>
+              </div>
+            )}
+
             {/* Price Row: SellingPrice OriginalPrice DiscountOff */}
             <div className="flex items-baseline gap-2.5 mt-3 pt-1">
-              <span className="font-sans font-extrabold text-base sm:text-xl text-black tracking-tight">
+              <span
+                className={cn(
+                  "font-sans font-extrabold text-base sm:text-xl tracking-tight",
+                  isOutOfStock ? "text-red-700" : "text-black"
+                )}
+              >
                 {formatPrice(itemUnitPrice)}
               </span>
               {hasDiscount && (
                 <>
-                  <span className="line-through text-xs sm:text-sm text-[#444444] font-sans font-medium">
+                  <span
+                    className={cn(
+                      "line-through text-xs sm:text-sm font-sans font-medium",
+                      isOutOfStock ? "text-neutral-400" : "text-[#444444]"
+                    )}
+                  >
                     {formatPrice(item.price)}
                   </span>
-                  <span className="font-sans font-bold text-xs sm:text-sm text-[#C57600]">
-                    {formatPrice(item.price - itemUnitPrice)} Off
-                  </span>
+                  {!isOutOfStock && (
+                    <span className="font-sans font-bold text-xs sm:text-sm text-[#C57600]">
+                      {formatPrice(item.price - itemUnitPrice)} Off
+                    </span>
+                  )}
                 </>
               )}
             </div>
@@ -567,8 +719,8 @@ export default function CartPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                      <div className="inline-flex rounded-full bg-[#FAF5ED] p-0.5 border border-[#E8DCC8] shadow-2xs">
+                    <div className="flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto shrink-0 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-[#E8DCC8]/60 sm:border-transparent">
+                      <div className="inline-flex rounded-full bg-[#FAF5ED] p-0.5 border border-[#E8DCC8] shadow-2xs shrink-0">
                         <button
                           type="button"
                           onClick={() => {
@@ -576,13 +728,13 @@ export default function CartPage() {
                             setStockValidationError(null);
                           }}
                           className={cn(
-                            "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer",
+                            "flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap",
                             fulfillmentType === "delivery"
                               ? "bg-[#8b1e1e] text-white shadow-xs"
                               : "text-[#555555] hover:text-black"
                           )}
                         >
-                          <Truck className="w-3.5 h-3.5" />
+                          <Truck className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                           <span>Home Delivery</span>
                         </button>
 
@@ -593,13 +745,13 @@ export default function CartPage() {
                             setStockValidationError(null);
                           }}
                           className={cn(
-                            "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer",
+                            "flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap",
                             fulfillmentType === "pickup"
                               ? "bg-[#8b1e1e] text-white shadow-xs"
                               : "text-[#555555] hover:text-black"
                           )}
                         >
-                          <Store className="w-3.5 h-3.5" />
+                          <Store className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                           <span>Store Takeaway</span>
                         </button>
                       </div>
@@ -609,12 +761,39 @@ export default function CartPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => setIsOutletModalOpen(true)}
-                          className="text-xs font-semibold rounded-full h-7 px-2.5 bg-white border-black text-black hover:bg-black hover:text-white transition-colors cursor-pointer"
+                          className="text-[11px] sm:text-xs font-bold rounded-full h-7 px-2.5 sm:px-3 bg-white border-black text-black hover:bg-black hover:text-white transition-colors cursor-pointer shrink-0"
                         >
                           Change
                         </Button>
                       )}
                     </div>
+                  </div>
+                )}
+
+                {hasAnyOutOfStock && (
+                  <div className="p-3.5 sm:p-4 rounded-2xl bg-red-50 border-2 border-red-500 text-red-950 flex items-center justify-between gap-3 shadow-sm animate-in fade-in">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-xl bg-red-100 border border-red-300 flex items-center justify-center text-red-600 shrink-0">
+                        <AlertTriangle className="w-4 h-4 stroke-[2.5]" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-xs sm:text-sm text-red-900 uppercase tracking-wider">
+                          {outOfStockItems.length} {outOfStockItems.length === 1 ? "Item is" : "Items are"} Currently Out of Stock
+                        </p>
+                        <p className="text-[11px] text-red-700 truncate">
+                          Please remove the out-of-stock items below to proceed with your order.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        outOfStockItems.forEach((i) => removeItem(i.productId, i.variantSku));
+                      }}
+                      className="shrink-0 px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer uppercase tracking-wider"
+                    >
+                      Remove All
+                    </button>
                   </div>
                 )}
 
@@ -858,12 +1037,24 @@ export default function CartPage() {
                   </div>
 
                   {/* Proceed to Checkout CTA */}
-                  {isFulfillmentConflict ? (
+                  {!isAuthenticated ? (
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      disabled={hasAnyOutOfStock}
+                      className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3.5 bg-[#990000] hover:bg-[#800000] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      onClick={() => setIsLoginModalOpen(true)}
+                    >
+                      <Lock className="w-4 h-4" />
+                      <span>Login to Checkout ({formatPrice(finalCartTotal)})</span>
+                    </Button>
+                  ) : isFulfillmentConflict ? (
                     <div className="space-y-2 pt-1">
                       <Button
                         variant="primary"
                         size="lg"
-                        className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 bg-[#990000] hover:bg-[#800000] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer"
+                        disabled={hasAnyOutOfStock}
+                        className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 bg-[#990000] hover:bg-[#800000] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={handleCheckoutTakeaway}
                       >
                         <Store className="w-4 h-4" />
@@ -873,7 +1064,8 @@ export default function CartPage() {
                       <Button
                         variant="outline"
                         size="lg"
-                        className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 border-[#990000] text-[#990000] hover:bg-[#990000]/10 shadow-xs tracking-wider uppercase transition-colors cursor-pointer"
+                        disabled={hasAnyOutOfStock}
+                        className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 border-[#990000] text-[#990000] hover:bg-[#990000]/10 shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={handleCheckoutHomeDelivery}
                       >
                         <Truck className="w-4 h-4" />
@@ -888,7 +1080,8 @@ export default function CartPage() {
                     <Button
                       variant="primary"
                       size="lg"
-                      className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 bg-[#8b1e1e] hover:bg-[#731818] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer"
+                      disabled={hasAnyOutOfStock}
+                      className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 bg-[#8b1e1e] hover:bg-[#731818] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       onClick={() => setFulfillmentType("pickup")}
                     >
                       <Store className="w-4 h-4" />
@@ -898,7 +1091,8 @@ export default function CartPage() {
                     <Button
                       variant="primary"
                       size="lg"
-                      className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 bg-[#8b1e1e] hover:bg-[#731818] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer"
+                      disabled={hasAnyOutOfStock}
+                      className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 bg-[#8b1e1e] hover:bg-[#731818] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       onClick={() => {
                         setFulfillmentType("delivery");
                         router.push("/checkout");
@@ -911,7 +1105,8 @@ export default function CartPage() {
                     <Button
                       variant="primary"
                       size="lg"
-                      className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 bg-[#990000] hover:bg-[#800000] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer"
+                      disabled={hasAnyOutOfStock}
+                      className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 bg-[#990000] hover:bg-[#800000] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       onClick={handleProceedToCheckout}
                     >
                       <span>Proceed to Checkout ({formatPrice(finalCartTotal)})</span>
@@ -976,6 +1171,11 @@ export default function CartPage() {
       <OutletSelectorModal
         isOpen={isOutletModalOpen}
         onClose={() => setIsOutletModalOpen(false)}
+      />
+
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
       />
     </div>
   );

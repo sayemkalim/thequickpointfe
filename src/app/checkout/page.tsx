@@ -7,6 +7,7 @@ import Image from "next/image";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
+import LoginModal from "@/components/auth/LoginModal";
 import { useCartStore, isItemUnavailableForTakeaway, isDairyItem } from "@/store/useCartStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -53,6 +54,7 @@ import {
   TicketPercent,
   Tag,
   X,
+  Lock,
 } from "lucide-react";
 
 declare global {
@@ -112,6 +114,7 @@ export default function CheckoutPage() {
     appliedCoupon,
     applyCoupon,
     removeCoupon,
+    markItemOutOfStock,
   } = useCartStore();
   const { selectedOutlet, setOutlet } = useOutletStore();
   const { isAuthenticated, user } = useAuthStore();
@@ -189,6 +192,7 @@ export default function CheckoutPage() {
     message: string;
   } | null>(null);
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   // If a mixed cart with conflict reaches checkout, redirect to cart for clean 1-click split
@@ -198,7 +202,7 @@ export default function CheckoutPage() {
     }
   }, [mounted, isFulfillmentConflict, router]);
 
-  // Auto-switch to Home Delivery when takeaway is impossible, provided cart has no dairy items
+  // Dairy items can NEVER be Home Delivery, even if out of stock
   useEffect(() => {
     if (hasDairy && fulfillmentType !== "pickup") {
       setFulfillmentType("pickup");
@@ -206,6 +210,13 @@ export default function CheckoutPage() {
       setFulfillmentType("delivery");
     }
   }, [hasUnavailablePickupItems, hasDairy, fulfillmentType, setFulfillmentType]);
+
+  // Guest order prompt: enforce user login on checkout
+  useEffect(() => {
+    if (mounted && !isAuthenticated) {
+      setIsLoginModalOpen(true);
+    }
+  }, [mounted, isAuthenticated]);
 
   useEffect(() => {
     setMounted(true);
@@ -338,20 +349,28 @@ export default function CheckoutPage() {
 
     if (isSubmitting || isVerifyingPayment) return;
 
-    // Rule 1: Fresh dairy products are strictly Store Takeaway only
-    if (fulfillmentType === "delivery" && hasDairy) {
-      const dairyMsg = `Fresh dairy products (${dairyItems.map((i) => `"${i.name}"`).join(", ")}) are only available for Store Takeaway. Please remove them or switch to Store Takeaway.`;
-      setErrorMessage(dairyMsg);
-      setBackendStockModal({
-        isOpen: true,
-        type: "switch_to_pickup",
-        message: dairyMsg,
-      });
+    // Guest checkout is strictly prohibited ("guest order nhi hoga kabhi bhi nhi")
+    if (!isAuthenticated) {
+      setErrorMessage("Please log in to place an order. Guest orders are not permitted.");
+      setIsLoginModalOpen(true);
       return;
     }
 
-    // Rule 2: Non-dairy items out of stock for takeaway must switch to Home Delivery
+    // Fresh dairy products are strictly Store Takeaway only (never Home Delivery, even if out of stock)
+    if (fulfillmentType === "delivery" && hasDairy) {
+      const dairyMsg = `Fresh dairy products (${dairyItems.map((i) => `"${i.name}"`).join(", ")}) are strictly Store Takeaway only. Home Delivery is not permitted.`;
+      setErrorMessage(dairyMsg);
+      setFulfillmentType("pickup");
+      return;
+    }
+
+    // Non-dairy items out of stock for takeaway must switch to Home Delivery
     if (fulfillmentType === "pickup" && hasUnavailablePickupItems) {
+      if (hasDairy) {
+        const bannerMsg = `Some items in your cart are out of stock at this store. Fresh dairy cannot be delivered. Please select another store or remove unavailable items.`;
+        setErrorMessage(bannerMsg);
+        return;
+      }
       const bannerMsg =
         outOfStockForPickup.length === 1
           ? `"${outOfStockForPickup[0].name}" is out of stock at this store for takeaway. Please choose Home Delivery or select another store.`
@@ -575,7 +594,7 @@ export default function CheckoutPage() {
         };
       }
 
-      const res = await orderApi.createOrder(payload, !isAuthenticated);
+      const res = await orderApi.createOrder(payload, false);
 
       if (!res || !res.success || !res.data) {
         const errMsg = res?.message || "Failed to initiate order. Please try again.";
@@ -585,39 +604,40 @@ export default function CheckoutPage() {
           errMsg.toLowerCase().includes("takeaway only") ||
           errMsg.toLowerCase().includes("pickup only");
 
-        if (isDairyError) {
-          setBackendStockModal({
-            isOpen: true,
-            type: "switch_to_pickup",
-            message: errMsg,
-          });
-          setErrorMessage(errMsg);
-          setIsSubmitting(false);
-          setIsVerifyingPayment(false);
-          return;
-        }
-
         const isStockIssue =
           errMsg.toLowerCase().includes("stock") ||
-          errMsg.toLowerCase().includes("not available for store pickup") ||
+          errMsg.toLowerCase().includes("not available") ||
           errMsg.toLowerCase().includes("out of stock") ||
           errMsg.toLowerCase().includes("outlet") ||
-          errMsg.toLowerCase().includes("takeaway") ||
           errMsg.toLowerCase().includes("inventory") ||
-          errMsg.toLowerCase().includes("home delivery");
+          errMsg.toLowerCase().includes("quantity");
 
-        if (fulfillmentType === "pickup" && isStockIssue) {
-          setBackendStockModal({
-            isOpen: true,
-            type: "switch_to_delivery",
-            message: errMsg,
+        if (isDairyError || (hasDairy && isStockIssue) || isStockIssue) {
+          // Identify affected items and mark them out of stock in cart
+          let matched = false;
+          items.forEach((item) => {
+            if (
+              errMsg.toLowerCase().includes(item.name.toLowerCase()) ||
+              (hasDairy && isDairyItem(item) && (isDairyError || isStockIssue))
+            ) {
+              markItemOutOfStock(item.productId, item.variantSku);
+              matched = true;
+            }
           });
-          setStockSwitchAlert(errMsg);
-          setErrorMessage(null);
+
+          if (!matched) {
+            items.forEach((item) => {
+              markItemOutOfStock(item.productId, item.variantSku);
+            });
+          }
+
           setIsSubmitting(false);
           setIsVerifyingPayment(false);
+          // Redirect immediately to cart: cart turns dark, displays OUT OF STOCK, and checkout button is disabled
+          router.push("/cart");
           return;
         }
+
         throw new Error(errMsg);
       }
 
@@ -641,7 +661,7 @@ export default function CheckoutPage() {
         (res.data as any)?.payment_session_id;
 
       if (!paymentSessionId) {
-        throw new Error("Payment session could not be created by Cashfree. Your order has not been placed.");
+        throw new Error("Payment session could not be created. Your order has not been placed.");
       }
 
       // Step 2 (Checkout Modal): Open Cashfree Web SDK popup using paymentSessionId with redirectTarget: "_modal"
@@ -680,6 +700,14 @@ export default function CheckoutPage() {
                   clearCart();
                   router.push(`/order-success?orderId=${orderId}`);
                 } else {
+                  const vErrMsg = (verifyRes?.message || "").toLowerCase();
+                  if (vErrMsg.includes("stock") || vErrMsg.includes("inventory")) {
+                    items.forEach((item) => markItemOutOfStock(item.productId, item.variantSku));
+                    setIsSubmitting(false);
+                    setIsVerifyingPayment(false);
+                    router.push("/cart");
+                    return;
+                  }
                   setErrorMessage(
                     verifyRes?.message ||
                       "Payment verification pending or unsuccessful. Order not confirmed. If money was deducted, please contact support."
@@ -689,6 +717,14 @@ export default function CheckoutPage() {
                 }
               } catch (verifyErr: any) {
                 console.error("Payment verification failed:", verifyErr);
+                const vErrMsg = (verifyErr?.response?.data?.message || verifyErr?.message || "").toLowerCase();
+                if (vErrMsg.includes("stock") || vErrMsg.includes("inventory")) {
+                  items.forEach((item) => markItemOutOfStock(item.productId, item.variantSku));
+                  setIsSubmitting(false);
+                  setIsVerifyingPayment(false);
+                  router.push("/cart");
+                  return;
+                }
                 setErrorMessage(
                   verifyErr?.response?.data?.message ||
                     verifyErr?.message ||
@@ -699,6 +735,14 @@ export default function CheckoutPage() {
               }
             } else if (result?.error) {
               // Step 3: Payment rejected or failed in popup -> DO NOT mark order placed and DO NOT clear cart
+              const errTxt = (result.error.message || "").toLowerCase();
+              if (errTxt.includes("stock") || errTxt.includes("inventory")) {
+                items.forEach((item) => markItemOutOfStock(item.productId, item.variantSku));
+                setIsSubmitting(false);
+                setIsVerifyingPayment(false);
+                router.push("/cart");
+                return;
+              }
               setErrorMessage(
                 "Payment failed: " +
                   (result.error.message || "Payment was rejected or cancelled. Your order was not placed.")
@@ -716,7 +760,7 @@ export default function CheckoutPage() {
             }
           })
           .catch((err: any) => {
-            setErrorMessage(err.message || "Cashfree payment modal could not be loaded. Please try again.");
+            setErrorMessage(err.message || "Payment gateway could not be loaded. Please try again.");
             setIsSubmitting(false);
             setIsVerifyingPayment(false);
           });
@@ -1039,6 +1083,26 @@ export default function CheckoutPage() {
                     </div>
                   </div>
 
+                  {!isAuthenticated && (
+                    <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-950 shadow-2xs">
+                      <div className="flex items-center gap-2.5">
+                        <Lock className="w-5 h-5 text-[#8b1e1e] shrink-0" />
+                        <div>
+                          <p className="text-xs font-bold text-black">Login Required</p>
+                          <p className="text-[11px] text-[#666666]">Please login to place your order. Guest checkout is not permitted.</p>
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => setIsLoginModalOpen(true)}
+                        className="bg-[#8b1e1e] hover:bg-[#731818] text-white text-xs font-bold rounded-xl px-4 py-2 shrink-0 cursor-pointer uppercase tracking-wider"
+                      >
+                        Login Now
+                      </Button>
+                    </div>
+                  )}
+
                   <div className="space-y-4 pt-1">
                     {/* Full Name */}
                     <div className="space-y-1.5">
@@ -1298,7 +1362,16 @@ export default function CheckoutPage() {
                 </div>
 
                 {/* Pay Button */}
-                {fulfillmentType === "delivery" && hasDairy ? (
+                {!isAuthenticated ? (
+                  <Button
+                    type="button"
+                    onClick={() => setIsLoginModalOpen(true)}
+                    className="w-full h-12 rounded-xl font-sans font-bold text-sm text-white tracking-wider uppercase shadow-xs transition-colors flex items-center justify-center gap-2 bg-[#8b1e1e] hover:bg-[#731818] active:bg-[#5e1313] cursor-pointer"
+                  >
+                    <Lock className="w-4 h-4" />
+                    <span>Login to Place Order ({formatPrice(totalAmount)})</span>
+                  </Button>
+                ) : fulfillmentType === "delivery" && hasDairy ? (
                   <Button
                     type="button"
                     onClick={() => {
@@ -1310,7 +1383,7 @@ export default function CheckoutPage() {
                     <Store className="w-4 h-4" />
                     <span>Switch to Store Takeaway to Pay ({formatPrice(totalAmount)})</span>
                   </Button>
-                ) : fulfillmentType === "pickup" && hasUnavailablePickupItems ? (
+                ) : fulfillmentType === "pickup" && hasUnavailablePickupItems && !hasDairy ? (
                   <Button
                     type="button"
                     onClick={() => {
@@ -1322,6 +1395,17 @@ export default function CheckoutPage() {
                   >
                     <Truck className="w-4 h-4" />
                     <span>Switch to Home Delivery to Pay ({formatPrice(totalAmount)})</span>
+                  </Button>
+                ) : fulfillmentType === "pickup" && hasUnavailablePickupItems && hasDairy ? (
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      dairyItems.forEach((item) => markItemOutOfStock(item.productId, item.variantSku));
+                      router.push("/cart");
+                    }}
+                    className="w-full h-12 rounded-xl font-sans font-bold text-xs sm:text-sm text-white tracking-wider uppercase shadow-xs transition-colors flex items-center justify-center gap-2 bg-red-700 hover:bg-red-800 active:bg-red-900 cursor-pointer"
+                  >
+                    <span>View Out of Stock Items in Cart</span>
                   </Button>
                 ) : (
                   <Button
@@ -1338,7 +1422,7 @@ export default function CheckoutPage() {
                     ) : isSubmitting ? (
                       <>
                         <Loader2 className="w-5 h-5 animate-spin" />
-                        <span>{paymentMethod === "online" ? "Opening Cashfree..." : "Placing Order..."}</span>
+                        <span>{paymentMethod === "online" ? "Proceeding to Payment..." : "Placing Order..."}</span>
                       </>
                     ) : (
                       <>
@@ -1457,19 +1541,33 @@ export default function CheckoutPage() {
               </>
             ) : (
               <>
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setFulfillmentType("delivery");
-                    setBackendStockModal(null);
-                    setStockSwitchAlert(null);
-                    setErrorMessage(null);
-                  }}
-                  className="w-full rounded-full bg-[#8b1e1e] hover:bg-[#731818] text-white font-bold text-xs h-10.5 shadow-xs flex items-center justify-center gap-2 cursor-pointer uppercase tracking-wider"
-                >
-                  <Truck className="w-4 h-4" />
-                  <span>SWITCH TO HOME DELIVERY</span>
-                </Button>
+                {!hasDairy ? (
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setFulfillmentType("delivery");
+                      setBackendStockModal(null);
+                      setStockSwitchAlert(null);
+                      setErrorMessage(null);
+                    }}
+                    className="w-full rounded-full bg-[#8b1e1e] hover:bg-[#731818] text-white font-bold text-xs h-10.5 shadow-xs flex items-center justify-center gap-2 cursor-pointer uppercase tracking-wider"
+                  >
+                    <Truck className="w-4 h-4" />
+                    <span>SWITCH TO HOME DELIVERY</span>
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      dairyItems.forEach((item) => markItemOutOfStock(item.productId, item.variantSku));
+                      setBackendStockModal(null);
+                      router.push("/cart");
+                    }}
+                    className="w-full rounded-full bg-red-700 hover:bg-red-800 text-white font-bold text-xs h-10.5 shadow-xs flex items-center justify-center gap-2 cursor-pointer uppercase tracking-wider"
+                  >
+                    <span>VIEW OUT OF STOCK ITEMS IN CART</span>
+                  </Button>
+                )}
               </>
             )}
           </div>
@@ -1480,6 +1578,12 @@ export default function CheckoutPage() {
       <OutletSelectorModal
         isOpen={isOutletModalOpen}
         onClose={() => setIsOutletModalOpen(false)}
+      />
+
+      {/* Login Modal for Guest Checkout Protection */}
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
       />
     </div>
   );

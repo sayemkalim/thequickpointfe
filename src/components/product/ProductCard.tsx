@@ -49,10 +49,18 @@ export default function ProductCard({
   );
   const inCartQty = cartItem?.quantity || 0;
 
-  // Smart inventory & badging resolution matrix for Base Product based on selected outlet
+  // Smart inventory & badging resolution matrix for Base Product based on selected outlet.
+  // We pass a base-variant object (same as product detail page) so available_inventory is
+  // checked before the raw inventory field for non-dairy central-warehouse items.
+  const baseVariant = {
+    sku: null as null,
+    inventory: product.available_inventory ?? product.inventory ?? 0,
+    available_inventory: product.available_inventory,
+    isOutOfStock: product.is_out_of_stock,
+  };
   const availability = resolveProductAvailability(
     product,
-    null,
+    baseVariant,
     selectedOutlet?._id,
     outletInventoryMap
   );

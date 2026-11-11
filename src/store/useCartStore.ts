@@ -371,7 +371,14 @@ export function resolveProductAvailability(
       } else {
         centralStock = Math.max(
           0,
-          Number(variant?.inventory ?? product.inventory ?? (product as any).central_inventory ?? 99)
+          Number(
+            variant?.inventory ??
+            variant?.available_inventory ??
+            product.available_inventory ??
+            product.inventory ??
+            (product as any).central_inventory ??
+            99
+          )
         );
       }
     }

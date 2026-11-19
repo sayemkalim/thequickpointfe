@@ -127,19 +127,18 @@ export default function Footer() {
             </h4>
             <div className="space-y-3 text-xs sm:text-[15px] text-black leading-snug">
               <div>
-                <p className="font-bold">QuickPoint Dairy Foods Pvt. Ltd.</p>
+                <p className="font-bold">The QuickPoint</p>
                 <p className="mt-0.5 text-[#3A322C]">
-                  Fraser Road, Near Dak Bungalow Chowk, Patna, Bihar - 800001
-                </p>
-                <p className="font-bold mt-1 text-black tracking-wide">+91 94310 98765</p>
+Behind HDFC Bank Barbigha, Dist.- Sheikhpura (Bihar) 811101               </p>
+                <p className="font-bold mt-1 text-black tracking-wide">+91 94707 70350 </p>
               </div>
-
-              <div>
-                <p className="font-bold">Registered Dairy Plant</p>
-                <p className="mt-0.5 text-[#3A322C]">
-                  Zone-1, Industrial Growth Centre, Muzaffarpur, Bihar - 842001
-                </p>
-              </div>
+  {/* 
+                <div>
+                  <p className="font-bold">Registered Dairy Plant</p>
+                  <p className="mt-0.5 text-[#3A322C]">
+                    Zone-1, Industrial Growth Centre, Muzaffarpur, Bihar - 842001
+                  </p>
+                </div> */}
             </div>
           </div>
 

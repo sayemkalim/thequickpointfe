@@ -242,10 +242,17 @@ export default function CartPage() {
 
   // Helper to render an item row consistently
   const renderItemRow = (item: CartItem) => {
+    // In a split-fulfillment conflict (dairy=pickup + non-dairy=delivery),
+    // the global fulfillmentType is forced to "pickup". But non-dairy items
+    // in the split scenario are fulfilled via Home Delivery (central warehouse).
+    // Use per-item effective fulfillment type so out-of-stock is evaluated correctly.
+    const itemFulfillmentType: "pickup" | "delivery" =
+      isFulfillmentConflict && !isDairyItem(item) ? "delivery" : fulfillmentType;
+
     const isOutOfStock = isCartItemOutOfStock(
       item,
       outOfStockItemIds,
-      fulfillmentType,
+      itemFulfillmentType,
       outletInventoryMap,
       isInventoryLoaded,
       Boolean(selectedOutlet)

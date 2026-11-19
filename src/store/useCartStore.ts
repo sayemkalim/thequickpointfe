@@ -62,61 +62,72 @@ export const isCartItemOutOfStock = (
     return true;
   }
 
-  // 1. Check live outlet inventory map
-  const pId = String(item.productId);
-  const vKey = item.variantSku ? `${pId}_${item.variantSku}` : "";
-  const map =
-    customInventoryMap !== undefined
-      ? customInventoryMap
-      : typeof window !== "undefined"
-      ? useOutletStore.getState()?.outletInventoryMap
-      : null;
-  const loaded =
-    isInventoryLoaded !== undefined
-      ? isInventoryLoaded
-      : typeof window !== "undefined"
-      ? useOutletStore.getState()?.isInventoryLoaded
-      : false;
-  const hasOutlet =
-    hasSelectedOutlet !== undefined
-      ? hasSelectedOutlet
-      : typeof window !== "undefined"
-      ? Boolean(useOutletStore.getState()?.selectedOutlet)
-      : false;
+  // Dairy items are ALWAYS Store Takeaway only — check immediately
+  if (isDairyItem(item)) {
+    if (fulfillmentType === "delivery") return true; // Dairy cannot be delivered!
+  }
 
-  if (map && loaded && hasOutlet && typeof map === "object") {
-    let resolvedStock: number | null = null;
-    if (vKey && vKey in map) {
-      resolvedStock = map[vKey];
-    } else if (pId in map) {
-      resolvedStock = map[pId];
+  // Non-dairy items in Home Delivery mode are fulfilled from Central Warehouse,
+  // NOT from the selected outlet's physical shelf.
+  // So for delivery mode non-dairy items: skip the outlet inventory map entirely.
+  const isNonDairyDelivery = !isDairyItem(item) && fulfillmentType === "delivery";
+
+  if (!isNonDairyDelivery) {
+    // 1. Check live outlet inventory map (only for pickup or dairy)
+    const pId = String(item.productId);
+    const vKey = item.variantSku ? `${pId}_${item.variantSku}` : "";
+    const map =
+      customInventoryMap !== undefined
+        ? customInventoryMap
+        : typeof window !== "undefined"
+        ? useOutletStore.getState()?.outletInventoryMap
+        : null;
+    const loaded =
+      isInventoryLoaded !== undefined
+        ? isInventoryLoaded
+        : typeof window !== "undefined"
+        ? useOutletStore.getState()?.isInventoryLoaded
+        : false;
+    const hasOutlet =
+      hasSelectedOutlet !== undefined
+        ? hasSelectedOutlet
+        : typeof window !== "undefined"
+        ? Boolean(useOutletStore.getState()?.selectedOutlet)
+        : false;
+
+    if (map && loaded && hasOutlet && typeof map === "object") {
+      let resolvedStock: number | null = null;
+      if (vKey && vKey in map) {
+        resolvedStock = map[vKey];
+      } else if (pId in map) {
+        resolvedStock = map[pId];
+      }
+
+      if (resolvedStock !== null) {
+        if (resolvedStock <= 0) return true;
+        if (item.quantity && item.quantity > resolvedStock) return true;
+      } else if (isDairyItem(item)) {
+        // Dairy product not found in the selected outlet's physical shelf inventory
+        return true;
+      }
     }
 
-    if (resolvedStock !== null) {
-      if (resolvedStock <= 0) return true;
-      if (item.quantity && item.quantity > resolvedStock) return true;
-    } else if (isDairyItem(item)) {
-      // Product not found in the selected outlet's physical shelf inventory
+    // 2. Check item.availableStock (outlet stock, only relevant for pickup)
+    if (item.availableStock !== undefined && item.availableStock <= 0) {
+      return true;
+    }
+    if (item.availableStock !== undefined && item.quantity && item.quantity > item.availableStock) {
+      return true;
+    }
+
+    // 3. For pickup mode non-dairy: check if takeaway is unavailable
+    if (!isDairyItem(item) && fulfillmentType === "pickup" && isItemUnavailableForTakeaway(item)) {
       return true;
     }
   }
 
-  // 2. Check item.availableStock
-  if (item.availableStock !== undefined && item.availableStock <= 0) {
-    return true;
-  }
-  if (item.availableStock !== undefined && item.quantity && item.quantity > item.availableStock) {
-    return true;
-  }
-
-  // 3. Fresh dairy items are strictly Store Takeaway only and can never be delivered
-  if (isDairyItem(item)) {
-    if (fulfillmentType === "delivery") return true; // Dairy cannot be delivered!
-    if (isItemUnavailableForTakeaway(item)) return true;
-  } else if (fulfillmentType === "pickup" && isItemUnavailableForTakeaway(item)) {
-    return true;
-  }
-
+  // 4. For non-dairy delivery: item is considered in-stock (central warehouse fulfills it)
+  //    unless it's in the explicit outOfStockItemIds list (checked at top)
   return false;
 };
 

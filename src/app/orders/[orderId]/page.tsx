@@ -27,6 +27,7 @@ import {
   ShoppingBag,
   Truck,
   Store,
+  Download,
 } from "lucide-react";
 
 function OrderDetailsContent({
@@ -46,9 +47,185 @@ function OrderDetailsContent({
   const deliveryAddress = (order?.deliveryAddress || order?.address) as DeliveryAddress | undefined;
   const isPaid = order?.paymentStatus === "paid";
   const isPickedUp = order?.pickupStatus === "picked_up";
-  const isDelivered = order?.status === "delivered";
+  const isDelivered =
+    order?.status === "delivered" || (isPickup && isPickedUp);
   const canCancel =
     order?.status === "pending" && (isPickup ? order?.pickupStatus === "pending" : true);
+
+  const handleDownloadReceipt = () => {
+    if (!order) return;
+
+    const invoiceNo = `INV-${order.orderNumber || order._id.slice(-8).toUpperCase()}`;
+    const orderNo = order.orderNumber || order._id.slice(-6).toUpperCase();
+    const orderDate = formatDateTime(order.createdAt);
+    const customer = order.customerName || deliveryAddress?.fullName || deliveryAddress?.name || "Customer";
+    const phone = order.customerPhone || deliveryAddress?.mobile || deliveryAddress?.phone || "—";
+    const fulfillmentLabel = isPickup ? "Store Counter Takeaway" : "Home Delivery";
+    const fulfillmentDetails = isPickup
+      ? `${franchise?.name || "Store Counter"}${franchise?.address ? `, ${franchise.address.street || ""}, ${franchise.address.city || ""}` : ""}`
+      : `${deliveryAddress?.houseNo ? `${deliveryAddress.houseNo}, ` : ""}${deliveryAddress?.street || ""}, ${deliveryAddress?.city || ""}, ${deliveryAddress?.state || ""} ${deliveryAddress?.pincode || ""}`;
+
+    const itemsRows = (order.items || [])
+      .map((item, idx) => {
+        const itemPrice =
+          item.product?.discounted_price ??
+          item.product?.price ??
+          ((item.discounted_total_amount ?? item.total_amount ?? 0) / (item.quantity || 1));
+        const itemTotal = item.discounted_total_amount ?? item.total_amount ?? itemPrice * item.quantity;
+        return `
+          <tr>
+            <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: center;">${idx + 1}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e5e7eb;">
+              <strong>${item.product?.name || "Product"}</strong>
+              ${item.product?.unit ? `<br/><span style="font-size: 11px; color: #6b7280;">Unit: ${item.product.unit}</span>` : ""}
+            </td>
+            <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: center;">${item.quantity}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: right;">₹${itemPrice.toLocaleString("en-IN")}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: right; font-weight: bold;">₹${itemTotal.toLocaleString("en-IN")}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    const discountVal = Number(
+      (order as any).discountAmount ??
+      (order as any).discount_amount ??
+      (order as any).discount ??
+      (order as any).couponDiscount ??
+      0
+    );
+
+    const discountRow = discountVal > 0 ? `
+      <tr>
+        <td colspan="4" style="padding: 8px 10px; text-align: right; color: #8b1e1e; font-weight: bold;">
+          Coupon Discount:
+        </td>
+        <td style="padding: 8px 10px; text-align: right; color: #8b1e1e; font-weight: bold;">
+          -₹${discountVal.toLocaleString("en-IN")}
+        </td>
+      </tr>
+    ` : "";
+
+    const totalPaid = order.finalTotalAmount ?? order.totalAmount;
+
+    const receiptHtml = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8" />
+        <title>Receipt - Order #${orderNo}</title>
+        <style>
+          * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+          body { background: #f9fafb; padding: 30px; color: #111827; }
+          .receipt-container { max-width: 750px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 36px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+          .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #990000; padding-bottom: 20px; margin-bottom: 24px; }
+          .brand-title { font-size: 24px; font-weight: 800; color: #990000; letter-spacing: -0.5px; }
+          .brand-tagline { font-size: 12px; color: #6b7280; margin-top: 2px; }
+          .badge { display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 700; text-transform: uppercase; border-radius: 9999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+          .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+          .info-block h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; margin-bottom: 6px; }
+          .info-block p { font-size: 13px; line-height: 1.5; color: #1f2937; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 13px; }
+          th { background: #f3f4f6; padding: 10px; text-align: left; font-weight: 600; color: #4b5563; font-size: 12px; text-transform: uppercase; }
+          .summary-table { width: 100%; border-collapse: collapse; }
+          .summary-table td { padding: 6px 10px; font-size: 13px; }
+          .total-row { border-top: 2px solid #e5e7eb; font-size: 16px; font-weight: 800; color: #111827; }
+          .footer { text-align: center; border-top: 1px solid #e5e7eb; margin-top: 32px; padding-top: 20px; color: #9ca3af; font-size: 11px; }
+          .print-btn-bar { text-align: center; margin-bottom: 20px; }
+          .btn-print { background: #990000; color: white; border: none; padding: 10px 24px; font-size: 13px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+          @media print {
+            body { background: white; padding: 0; }
+            .receipt-container { box-shadow: none; border: none; padding: 0; width: 100%; }
+            .print-btn-bar { display: none; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="print-btn-bar">
+          <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+        </div>
+        <div class="receipt-container">
+          <div class="header">
+            <div>
+              <div class="brand-title">THE QUICK POINT</div>
+              <div class="brand-tagline">Pure Farm-Fresh Dairy &amp; Organic Staples</div>
+            </div>
+            <div style="text-align: right;">
+              <span class="badge">Delivered &amp; Completed</span>
+              <p style="font-size: 12px; color: #6b7280; margin-top: 6px;">${invoiceNo}</p>
+            </div>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-block">
+              <h4>Order Information</h4>
+              <p><strong>Order #:</strong> ${orderNo}</p>
+              <p><strong>Date:</strong> ${orderDate}</p>
+              <p><strong>Fulfillment:</strong> ${fulfillmentLabel}</p>
+              <p><strong>Payment Mode:</strong> ${order.paymentMode || "Online Payment"}</p>
+            </div>
+            <div class="info-block">
+              <h4>Customer &amp; Delivery Details</h4>
+              <p><strong>Customer:</strong> ${customer}</p>
+              <p><strong>Phone:</strong> ${phone}</p>
+              <p><strong>Destination:</strong> ${fulfillmentDetails}</p>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 40px; text-align: center;">#</th>
+                <th>Item Description</th>
+                <th style="width: 60px; text-align: center;">Qty</th>
+                <th style="width: 100px; text-align: right;">Price</th>
+                <th style="width: 110px; text-align: right;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemsRows}
+            </tbody>
+          </table>
+
+          <table class="summary-table">
+            <tbody>
+              <tr>
+                <td colspan="4" style="text-align: right; color: #4b5563;">Items Subtotal:</td>
+                <td style="width: 110px; text-align: right; font-weight: bold;">₹${order.totalAmount.toLocaleString("en-IN")}</td>
+              </tr>
+              ${discountRow}
+              <tr>
+                <td colspan="4" style="text-align: right; color: #4b5563;">Delivery / Packaging:</td>
+                <td style="text-align: right; color: #059669; font-weight: bold;">FREE</td>
+              </tr>
+              <tr class="total-row">
+                <td colspan="4" style="padding-top: 10px; text-align: right; font-weight: 800; font-size: 15px;">Total Paid:</td>
+                <td style="padding-top: 10px; text-align: right; font-weight: 800; font-size: 16px; color: #990000;">₹${totalPaid.toLocaleString("en-IN")}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="footer">
+            <p>Thank you for choosing <strong>The Quick Point</strong>!</p>
+            <p style="margin-top: 4px;">This is a computer-generated tax invoice. For queries, contact support at 9876543210 or care@thequickpoint.com.</p>
+          </div>
+        </div>
+        <script>
+          window.onload = function() {
+            setTimeout(function() { window.print(); }, 400);
+          };
+        </script>
+      </body>
+      </html>
+    `;
+
+    const printWindow = window.open("", "_blank");
+    if (printWindow) {
+      printWindow.document.open();
+      printWindow.document.write(receiptHtml);
+      printWindow.document.close();
+    }
+  };
 
   const handleCopyOtp = () => {
     if (order?.pickupOtp) {
@@ -128,7 +305,7 @@ function OrderDetailsContent({
       <main className="grow py-8 sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Top Bar: Back & ID */}
-          <div className="flex items-center justify-between pb-4 border-b border-[#E8DCC8]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E8DCC8]">
             <Link
               href="/orders"
               className="inline-flex items-center gap-2 text-xs font-semibold text-black hover:text-[#990000] bg-[#FFFCF5] px-4 py-2 rounded-full border border-[#E8DCC8] shadow-xs transition-colors"
@@ -137,9 +314,23 @@ function OrderDetailsContent({
               <span>Back to My Orders</span>
             </Link>
 
-            <span className="text-xs text-[#1A1A1A] font-mono bg-[#FFFCF5] px-3.5 py-1.5 rounded-full border border-[#E8DCC8] font-bold">
-              Order #{order.orderNumber || order._id.slice(-6).toUpperCase()}
-            </span>
+            <div className="flex items-center gap-2.5">
+              {isDelivered && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleDownloadReceipt}
+                  className="rounded-full px-3.5 h-8 text-xs font-bold bg-[#FFFCF5] border-[#990000] text-[#990000] hover:bg-[#990000] hover:text-white transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download Receipt</span>
+                </Button>
+              )}
+
+              <span className="text-xs text-[#1A1A1A] font-mono bg-[#FFFCF5] px-3.5 py-1.5 rounded-full border border-[#E8DCC8] font-bold">
+                Order #{order.orderNumber || order._id.slice(-6).toUpperCase()}
+              </span>
+            </div>
           </div>
 
           {cancelError && (
@@ -155,17 +346,28 @@ function OrderDetailsContent({
           {isPickup ? (
             /* Store Counter Takeaway Banner */
             isPickedUp ? (
-              <div className="rounded-3xl border border-emerald-300 bg-emerald-50/70 p-6 sm:p-7 flex items-center gap-4 text-emerald-900 shadow-xs">
-                <CheckCircle2 className="w-7 h-7 text-emerald-600 shrink-0" />
-                <div>
-                  <h3 className="font-sans font-bold text-lg sm:text-xl">
-                    Order Successfully Collected
-                  </h3>
-                  <p className="text-xs sm:text-sm text-emerald-800 mt-0.5">
-                    This order was verified via counter OTP and collected at{" "}
-                    <strong>{franchise?.name || "the branch counter"}</strong>.
-                  </p>
+              <div className="rounded-3xl border border-emerald-300 bg-emerald-50/70 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-emerald-900 shadow-xs">
+                <div className="flex items-center gap-4">
+                  <CheckCircle2 className="w-7 h-7 text-emerald-600 shrink-0" />
+                  <div>
+                    <h3 className="font-sans font-bold text-lg sm:text-xl">
+                      Order Successfully Collected
+                    </h3>
+                    <p className="text-xs sm:text-sm text-emerald-800 mt-0.5">
+                      This order was verified via counter OTP and collected at{" "}
+                      <strong>{franchise?.name || "the branch counter"}</strong>.
+                    </p>
+                  </div>
                 </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleDownloadReceipt}
+                  className="rounded-full px-4 text-xs font-bold bg-white text-emerald-800 border-emerald-400 hover:bg-emerald-600 hover:text-white shrink-0 self-start sm:self-auto cursor-pointer flex items-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download Receipt</span>
+                </Button>
               </div>
             ) : order.pickupOtp ? (
               <div className="rounded-3xl border border-[#E8DCC8] bg-linear-to-r from-[#FFF4B8]/60 via-[#FFFCF5] to-[#FFF4B8]/60 p-6 sm:p-8 shadow-xs">
@@ -237,17 +439,29 @@ function OrderDetailsContent({
                 </div>
 
                 {/* Delivery Status Indicator */}
-                <div className="bg-[#FFFCF5] border-2 border-amber-300/80 rounded-2xl p-4 text-center shrink-0 min-w-[200px] shadow-sm">
+                <div className="bg-[#FFFCF5] border-2 border-amber-300/80 rounded-2xl p-4 text-center shrink-0 min-w-[200px] shadow-sm flex flex-col items-center">
                   <span className="text-[11px] uppercase font-semibold tracking-widest text-[#555555] block">
                     Courier Status
                   </span>
                   <p className="font-sans font-bold text-xl sm:text-2xl text-amber-900 tracking-wide my-1 capitalize">
                     {(order.status || "Confirmed").replace("_", " ")}
                   </p>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#666666]">
-                    <Clock className="w-3 h-3 text-[#990000]" />
-                    <span>5–7 Business Days</span>
-                  </span>
+                  {isDelivered ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleDownloadReceipt}
+                      className="mt-2 rounded-full px-3.5 h-7 text-xs font-bold bg-white text-emerald-800 border-emerald-400 hover:bg-emerald-600 hover:text-white cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Download Receipt</span>
+                    </Button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#666666]">
+                      <Clock className="w-3 h-3 text-[#990000]" />
+                      <span>5–7 Business Days</span>
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -419,6 +633,26 @@ function OrderDetailsContent({
                   <p className="text-xs text-[#555555] pt-2 border-t border-[#E8DCC8]">
                     Payment Mode: <strong className="text-black">{order.paymentMode}</strong>
                   </p>
+                )}
+
+                {isDelivered ? (
+                  <div className="pt-3 border-t border-[#E8DCC8]">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleDownloadReceipt}
+                      className="w-full rounded-2xl h-10 text-xs font-bold bg-[#FAF5ED] border-[#DECBB3] text-black hover:bg-[#990000] hover:text-white hover:border-[#990000] transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>Download Tax Invoice / Receipt</span>
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="pt-2.5 border-t border-[#E8DCC8] text-center">
+                    <p className="text-[11px] text-[#777777]">
+                      Invoice receipt will be available to download once order is delivered.
+                    </p>
+                  </div>
                 )}
               </div>
             </div>

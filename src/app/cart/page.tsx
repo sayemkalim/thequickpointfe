@@ -102,18 +102,6 @@ export default function CartPage() {
     };
   }, [selectedOutlet, setOutlet, loadOutletInventory]);
 
-  const outOfStockItems = items.filter((item) =>
-    isCartItemOutOfStock(
-      item,
-      outOfStockItemIds,
-      fulfillmentType,
-      outletInventoryMap,
-      isInventoryLoaded,
-      Boolean(selectedOutlet)
-    )
-  );
-  const hasAnyOutOfStock = outOfStockItems.length > 0;
-
   const dairyItems = items.filter(isDairyItem);
   const nonDairyItems = items.filter((item) => !isDairyItem(item));
   const hasDairy = dairyItems.length > 0;
@@ -133,6 +121,22 @@ export default function CartPage() {
 
   // CONFLICT: Dairy items (strictly takeaway) AND Home Delivery Only items exist in the same cart
   const isFulfillmentConflict = hasDairy && homeDeliveryOnlyItems.length > 0;
+
+  // Evaluate out-of-stock items according to their effective fulfillment mode:
+  // In a split fulfillment scenario, non-dairy items are fulfilled via Home Delivery (central warehouse)
+  // while dairy items are fulfilled via Store Takeaway.
+  const outOfStockItems = items.filter((item) => {
+    const itemFulfillment = isFulfillmentConflict && !isDairyItem(item) ? "delivery" : fulfillmentType;
+    return isCartItemOutOfStock(
+      item,
+      outOfStockItemIds,
+      itemFulfillment,
+      outletInventoryMap,
+      isInventoryLoaded,
+      Boolean(selectedOutlet)
+    );
+  });
+  const hasAnyOutOfStock = outOfStockItems.length > 0;
 
   const takeawaySubtotal = takeawayAvailableItems.reduce((sum, item) => {
     const price = item.discountedPrice ?? item.price;
@@ -164,8 +168,18 @@ export default function CartPage() {
 
   const handleCheckoutTakeaway = () => {
     setStockValidationError(null);
-    if (hasAnyOutOfStock) {
-      setStockValidationError("Some items in your cart are OUT OF STOCK. Please remove them before proceeding.");
+    const hasTakeawayOos = takeawayAvailableItems.some((item) =>
+      isCartItemOutOfStock(
+        item,
+        outOfStockItemIds,
+        "pickup",
+        outletInventoryMap,
+        isInventoryLoaded,
+        Boolean(selectedOutlet)
+      )
+    );
+    if (hasTakeawayOos) {
+      setStockValidationError("Some takeaway items in your cart are OUT OF STOCK. Please remove them before proceeding.");
       return;
     }
     if (!isAuthenticated) {
@@ -185,8 +199,18 @@ export default function CartPage() {
 
   const handleCheckoutHomeDelivery = () => {
     setStockValidationError(null);
-    if (hasAnyOutOfStock) {
-      setStockValidationError("Some items in your cart are OUT OF STOCK. Please remove them before proceeding.");
+    const hasDeliveryOos = homeDeliveryOnlyItems.some((item) =>
+      isCartItemOutOfStock(
+        item,
+        outOfStockItemIds,
+        "delivery",
+        outletInventoryMap,
+        isInventoryLoaded,
+        Boolean(selectedOutlet)
+      )
+    );
+    if (hasDeliveryOos) {
+      setStockValidationError("Some home delivery items in your cart are OUT OF STOCK. Please remove them before proceeding.");
       return;
     }
     if (!isAuthenticated) {

@@ -66,6 +66,16 @@ export default function ProductCard({
   );
   const isOutOfStock = !availability.isOrderable;
 
+  const maxStock = availability.isDairy
+    ? availability.outletStock
+    : availability.outletStock > 0
+    ? availability.outletStock
+    : availability.centralStock > 0
+    ? availability.centralStock
+    : 0;
+
+  const isMaxStockReached = !isOutOfStock && maxStock > 0 && inCartQty >= maxStock;
+
   // Fallback image helper: Product card always uses banner_image as requested
   const resolveImage = () => {
     if (product.banner_image && (product.banner_image.startsWith("http") || product.banner_image.startsWith("/"))) {
@@ -115,7 +125,7 @@ export default function ProductCard({
   const handleIncrement = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!availability.isOrderable) return;
+    if (!availability.isOrderable || isMaxStockReached) return;
     updateQuantity(product._id, inCartQty + 1, null);
   };
 
@@ -224,9 +234,10 @@ export default function ProductCard({
             <button
               type="button"
               onClick={handleIncrement}
-              disabled={isOutOfStock}
-              className="w-7 h-7 sm:w-7 sm:h-7 rounded-sm bg-[#990000] hover:bg-[#800000] text-white flex items-center justify-center active:scale-90 transition-all cursor-pointer shrink-0 shadow-xs disabled:opacity-50"
+              disabled={isOutOfStock || isMaxStockReached}
+              className="w-7 h-7 sm:w-7 sm:h-7 rounded-sm bg-[#990000] hover:bg-[#800000] text-white flex items-center justify-center active:scale-90 transition-all cursor-pointer shrink-0 shadow-xs disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:hover:bg-neutral-300"
               aria-label="Increase quantity"
+              title={isMaxStockReached ? `Maximum available stock (${maxStock}) reached` : "Increase quantity"}
             >
               <Plus className="w-3.5 h-3.5 text-white stroke-[3]" />
             </button>

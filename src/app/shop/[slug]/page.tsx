@@ -52,7 +52,7 @@ function ProductDetailsContent({
   const initialVariantParam = searchParams.get("variant");
   const { slug } = use(params);
 
-  const { addItem, setFulfillmentType } = useCartStore();
+  const { items, addItem, setFulfillmentType } = useCartStore();
   const { selectedOutlet, outletInventoryMap } = useOutletStore();
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
   const [selectedVariantSku, setSelectedVariantSku] = useState<string | null>(
@@ -270,6 +270,15 @@ function ProductDetailsContent({
       : availability.centralStock > 0
       ? availability.centralStock
       : 0;
+
+  const cartItem = items.find(
+    (i) =>
+      i.productId === product?._id &&
+      (i.variantSku || null) === (activeVariantSku || null)
+  );
+  const inCartQty = cartItem?.quantity || 0;
+  const remainingStock = stock > 0 ? Math.max(0, stock - inCartQty) : 999;
+  const isMaxStockReached = !isOutOfStock && stock > 0 && (quantity >= stock || remainingStock <= 0);
 
   const displayUnit = activeOption.weight || product?.unit || null;
 
@@ -670,9 +679,10 @@ function ProductDetailsContent({
                     </span>
                     <button
                       onClick={() => setQuantity((q) => q + 1)}
-                      disabled={isOutOfStock || (stock > 0 && quantity >= stock)}
-                      className="w-10 h-10 rounded-md flex items-center justify-center text-black hover:bg-[#E8DCC8]/40 active:scale-95 disabled:opacity-30 cursor-pointer transition-colors"
+                      disabled={isOutOfStock || (stock > 0 && (quantity >= stock || quantity >= remainingStock))}
+                      className="w-10 h-10 rounded-md flex items-center justify-center text-black hover:bg-[#E8DCC8]/40 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
                       aria-label="Increase quantity"
+                      title={stock > 0 && (quantity >= stock || quantity >= remainingStock) ? `Maximum available stock (${stock}) reached` : "Increase quantity"}
                     >
                       <Plus className="w-4 h-4 stroke-[2.2]" />
                     </button>
@@ -683,11 +693,17 @@ function ProductDetailsContent({
                     variant="primary"
                     size="lg"
                     onClick={handleAddToCart}
-                    disabled={isOutOfStock}
+                    disabled={isOutOfStock || (stock > 0 && inCartQty >= stock)}
                     className="grow h-12 rounded-lg text-xs sm:text-sm font-bold tracking-wider uppercase gap-2 bg-[#8b1e1e] hover:bg-[#731818] text-white shadow-sm hover:shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ShoppingBasket className="w-4 h-4 stroke-[2.2]" />
-                    <span>{isOutOfStock ? (availability.badgeText || "Out of Stock") : "Add to Bag"}</span>
+                    <span>
+                      {isOutOfStock
+                        ? (availability.badgeText || "Out of Stock")
+                        : stock > 0 && inCartQty >= stock
+                        ? "Max In Bag"
+                        : "Add to Bag"}
+                    </span>
                   </Button>
                 </div>
 

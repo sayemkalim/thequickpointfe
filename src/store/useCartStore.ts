@@ -696,7 +696,9 @@ export const useCartStore = create<CartState>()(
         const availability = resolveProductAvailability(product, matchedVariant, effectiveOutletId);
         let availableStock = isProductDairy
           ? availability.outletStock
-          : (availability.outletStock > 0 ? availability.outletStock : 0);
+          : (availability.outletStock > 0 ? availability.outletStock : (availability.centralStock > 0 ? availability.centralStock : 0));
+
+        const maxStock = availableStock > 0 ? availableStock : 999;
 
         const existingIndex = state.items.findIndex(
           (item) =>
@@ -705,7 +707,11 @@ export const useCartStore = create<CartState>()(
 
         if (existingIndex > -1) {
           const updated = [...state.items];
-          const newQty = updated[existingIndex].quantity + quantity;
+          const currentQty = updated[existingIndex].quantity;
+          if (maxStock < 999 && currentQty >= maxStock) {
+            return false;
+          }
+          const newQty = Math.min(maxStock, currentQty + quantity);
           updated[existingIndex] = {
             ...updated[existingIndex],
             quantity: newQty,
@@ -715,6 +721,7 @@ export const useCartStore = create<CartState>()(
           };
           set({ items: updated, outletId: effectiveOutletId });
         } else {
+          const finalQty = Math.min(maxStock, quantity);
           const newItem: CartItem = {
             productId: product._id,
             variantSku: variantSku || null,
@@ -723,7 +730,7 @@ export const useCartStore = create<CartState>()(
             price,
             discountedPrice,
             image,
-            quantity,
+            quantity: finalQty,
             availableStock,
             isDairy: isProductDairy,
           };
@@ -747,7 +754,26 @@ export const useCartStore = create<CartState>()(
             item.productId === productId &&
             item.variantSku === (variantSku || null)
           ) {
-            return { ...item, quantity };
+            // Determine maximum stock available for this item
+            const outletMap = typeof window !== "undefined" ? useOutletStore.getState()?.outletInventoryMap : null;
+            const pId = String(item.productId);
+            const vKey = item.variantSku ? `${pId}_${item.variantSku}` : "";
+            let outletStock: number | null = null;
+            if (outletMap && typeof outletMap === "object") {
+              if (vKey && vKey in outletMap) outletStock = outletMap[vKey];
+              else if (pId in outletMap) outletStock = outletMap[pId];
+            }
+
+            const isDelivery = state.fulfillmentType === "delivery" && !isDairyItem(item);
+            let maxLimit = 999;
+            if (!isDelivery && outletStock !== null) {
+              maxLimit = Math.max(0, outletStock);
+            } else if (item.availableStock !== undefined && item.availableStock > 0) {
+              maxLimit = item.availableStock;
+            }
+
+            const cappedQty = Math.min(quantity, maxLimit > 0 ? maxLimit : quantity);
+            return { ...item, quantity: cappedQty };
           }
           return item;
         });

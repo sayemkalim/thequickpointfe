@@ -281,6 +281,27 @@ export default function CartPage() {
       isInventoryLoaded,
       Boolean(selectedOutlet)
     );
+
+    const pId = String(item.productId);
+    const vKey = item.variantSku ? `${pId}_${item.variantSku}` : "";
+    let liveOutletStock: number | null = null;
+    if (outletInventoryMap && isInventoryLoaded) {
+      if (vKey && vKey in outletInventoryMap) {
+        liveOutletStock = outletInventoryMap[vKey];
+      } else if (pId in outletInventoryMap) {
+        liveOutletStock = outletInventoryMap[pId];
+      }
+    }
+
+    const isNonDairyDeliveryItem = itemFulfillmentType === "delivery" && !isDairyItem(item);
+    let itemMaxStock = 999;
+    if (!isNonDairyDeliveryItem && liveOutletStock !== null) {
+      itemMaxStock = Math.max(0, liveOutletStock);
+    } else if (item.availableStock !== undefined && item.availableStock > 0) {
+      itemMaxStock = item.availableStock;
+    }
+
+    const isMaxStockReached = !isOutOfStock && itemMaxStock < 999 && item.quantity >= itemMaxStock;
     const itemUnitPrice =
       item.discountedPrice !== null && item.discountedPrice !== undefined
         ? item.discountedPrice
@@ -401,7 +422,7 @@ export default function CartPage() {
                 </span>
                 <button
                   type="button"
-                  disabled={isOutOfStock}
+                  disabled={isOutOfStock || isMaxStockReached}
                   onClick={() =>
                     updateQuantity(
                       item.productId,
@@ -411,11 +432,12 @@ export default function CartPage() {
                   }
                   className={cn(
                     "w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-colors shadow-xs",
-                    isOutOfStock
+                    isOutOfStock || isMaxStockReached
                       ? "bg-neutral-100 border-neutral-300 text-neutral-400 cursor-not-allowed opacity-50"
                       : "bg-[#990000] text-white hover:bg-[#800000] active:scale-95 cursor-pointer"
                   )}
                   aria-label="Increase quantity"
+                  title={isMaxStockReached ? `Maximum available stock (${itemMaxStock}) reached` : "Increase quantity"}
                 >
                   <Plus className="w-3 h-3" />
                 </button>

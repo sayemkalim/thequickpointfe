@@ -28,6 +28,7 @@ import {
   Truck,
   Store,
   Download,
+  Loader2,
 } from "lucide-react";
 
 function OrderDetailsContent({
@@ -41,6 +42,7 @@ function OrderDetailsContent({
   const [copiedOtp, setCopiedOtp] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [isFetchingBill, setIsFetchingBill] = useState(false);
 
   const isPickup = (order?.fulfillmentType || "pickup") === "pickup";
   const franchise = order?.franchise as Outlet | undefined;
@@ -52,8 +54,34 @@ function OrderDetailsContent({
   const canCancel =
     order?.status === "pending" && (isPickup ? order?.pickupStatus === "pending" : true);
 
-  const handleDownloadReceipt = () => {
+  const handleDownloadReceipt = async () => {
     if (!order) return;
+
+    // 1. Direct Backend Generated Bill PDF Check
+    const directBillUrl = (order as any).billUrl || (order as any).bill_url;
+    if (directBillUrl && typeof directBillUrl === "string" && directBillUrl.startsWith("http")) {
+      window.open(directBillUrl, "_blank");
+      return;
+    }
+
+    // 2. Fetch or trigger backend bill generation via API
+    setIsFetchingBill(true);
+    try {
+      const res = await orderApi.getOrderBill(order._id);
+      const fetchedBillUrl =
+        res?.data?.bill_url || (res?.data as any)?.billUrl || (res?.data as any)?.url;
+      if (fetchedBillUrl && typeof fetchedBillUrl === "string" && fetchedBillUrl.startsWith("http")) {
+        window.open(fetchedBillUrl, "_blank");
+        if (refetch) refetch();
+        return;
+      }
+    } catch (err) {
+      console.warn("Backend bill API error, using printable invoice fallback:", err);
+    } finally {
+      setIsFetchingBill(false);
+    }
+
+    // 3. Fallback: Printable QuickPoint Tax Invoice / Receipt
 
     const invoiceNo = `INV-${order.orderNumber || order._id.slice(-8).toUpperCase()}`;
     const orderNo = order.orderNumber || order._id.slice(-6).toUpperCase();
@@ -320,10 +348,15 @@ function OrderDetailsContent({
                   variant="outline"
                   size="sm"
                   onClick={handleDownloadReceipt}
-                  className="rounded-full px-3.5 h-8 text-xs font-bold bg-[#FFFCF5] border-[#990000] text-[#990000] hover:bg-[#990000] hover:text-white transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+                  disabled={isFetchingBill}
+                  className="rounded-full px-3.5 h-8 text-xs font-bold bg-[#FFFCF5] border-[#990000] text-[#990000] hover:bg-[#990000] hover:text-white transition-all shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Download Receipt</span>
+                  {isFetchingBill ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isFetchingBill ? "Opening Bill..." : "Download Bill"}</span>
                 </Button>
               )}
 
@@ -363,10 +396,15 @@ function OrderDetailsContent({
                   variant="outline"
                   size="sm"
                   onClick={handleDownloadReceipt}
-                  className="rounded-full px-4 text-xs font-bold bg-white text-emerald-800 border-emerald-400 hover:bg-emerald-600 hover:text-white shrink-0 self-start sm:self-auto cursor-pointer flex items-center gap-1.5"
+                  disabled={isFetchingBill}
+                  className="rounded-full px-4 text-xs font-bold bg-white text-emerald-800 border-emerald-400 hover:bg-emerald-600 hover:text-white shrink-0 self-start sm:self-auto cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Download Receipt</span>
+                  {isFetchingBill ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isFetchingBill ? "Opening..." : "Download Bill"}</span>
                 </Button>
               </div>
             ) : order.pickupOtp ? (
@@ -451,10 +489,15 @@ function OrderDetailsContent({
                       variant="outline"
                       size="sm"
                       onClick={handleDownloadReceipt}
-                      className="mt-2 rounded-full px-3.5 h-7 text-xs font-bold bg-white text-emerald-800 border-emerald-400 hover:bg-emerald-600 hover:text-white cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                      disabled={isFetchingBill}
+                      className="mt-2 rounded-full px-3.5 h-7 text-xs font-bold bg-white text-emerald-800 border-emerald-400 hover:bg-emerald-600 hover:text-white cursor-pointer flex items-center gap-1.5 shadow-2xs disabled:opacity-50"
                     >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Download Receipt</span>
+                      {isFetchingBill ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5" />
+                      )}
+                      <span>{isFetchingBill ? "Opening..." : "Download Bill"}</span>
                     </Button>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#666666]">
@@ -641,10 +684,15 @@ function OrderDetailsContent({
                       variant="outline"
                       size="sm"
                       onClick={handleDownloadReceipt}
-                      className="w-full rounded-2xl h-10 text-xs font-bold bg-[#FAF5ED] border-[#DECBB3] text-black hover:bg-[#990000] hover:text-white hover:border-[#990000] transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2"
+                      disabled={isFetchingBill}
+                      className="w-full rounded-2xl h-10 text-xs font-bold bg-[#FAF5ED] border-[#DECBB3] text-black hover:bg-[#990000] hover:text-white hover:border-[#990000] transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                     >
-                      <Download className="w-4 h-4" />
-                      <span>Download Tax Invoice / Receipt</span>
+                      {isFetchingBill ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-[#990000]" />
+                      ) : (
+                        <Download className="w-4 h-4" />
+                      )}
+                      <span>{isFetchingBill ? "Opening Backend Bill..." : "Download Official Bill"}</span>
                     </Button>
                   </div>
                 ) : (

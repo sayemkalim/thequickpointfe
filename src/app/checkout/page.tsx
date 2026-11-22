@@ -654,9 +654,10 @@ export default function CheckoutPage() {
         return;
       }
 
+      const gatewayDetails = res.data.gatewayDetails || (res.data as any)?.gatewayDetails;
       const paymentSessionId =
-        res.data.gatewayDetails?.payment_session_id ||
-        res.data.gatewayDetails?.paymentSessionId ||
+        gatewayDetails?.payment_session_id ||
+        gatewayDetails?.paymentSessionId ||
         (res.data as any)?.paymentSessionId ||
         (res.data as any)?.payment_session_id;
 
@@ -664,11 +665,17 @@ export default function CheckoutPage() {
         throw new Error("Payment session could not be created. Your order has not been placed.");
       }
 
-      // Step 2 (Checkout Modal): Open Cashfree Web SDK popup using paymentSessionId with redirectTarget: "_modal"
+      // Step 2 (Checkout Modal): Open Cashfree Web SDK popup using paymentSessionId with dynamic mode
       try {
+        const rawMode =
+          gatewayDetails?.mode ||
+          process.env.NEXT_PUBLIC_CASHFREE_MODE ||
+          "production";
+        const cfMode = rawMode === "sandbox" ? "sandbox" : "production";
+
         const CashfreeFactory = await loadCashfreeSdk();
         const cashfree = CashfreeFactory({
-          mode: (process.env.NEXT_PUBLIC_CASHFREE_MODE as string) || "sandbox",
+          mode: cfMode,
         });
 
         cashfree
@@ -777,22 +784,28 @@ export default function CheckoutPage() {
         error?.message ||
         "Checkout failed. Selected item may be out of stock in this store.";
 
-      const isDairyError =
-        errMsg.toLowerCase().includes("dairy") ||
-        errMsg.toLowerCase().includes("store takeaway (pickup) only") ||
-        errMsg.toLowerCase().includes("takeaway only") ||
-        errMsg.toLowerCase().includes("pickup only");
+      const lower = errMsg.toLowerCase();
+      // True dairy delivery violation error (when customer tried delivery for dairy)
+      const isDairyDeliveryError =
+        (lower.includes("dairy") &&
+          (lower.includes("store takeaway") ||
+            lower.includes("cannot be delivered") ||
+            lower.includes("pickup only") ||
+            lower.includes("cold-chain") ||
+            lower.includes("only available for store takeaway"))) ||
+        lower.includes("fresh dairy product and is only available") ||
+        lower.includes("fresh dairy products are strictly");
 
       const isStockIssue =
-        errMsg.toLowerCase().includes("stock") ||
-        errMsg.toLowerCase().includes("not available for store pickup") ||
-        errMsg.toLowerCase().includes("out of stock") ||
-        errMsg.toLowerCase().includes("outlet") ||
-        errMsg.toLowerCase().includes("takeaway") ||
-        errMsg.toLowerCase().includes("inventory") ||
-        errMsg.toLowerCase().includes("home delivery");
+        (lower.includes("stock") ||
+          lower.includes("not available for store pickup") ||
+          lower.includes("out of stock") ||
+          lower.includes("insufficient stock") ||
+          lower.includes("no longer available")) &&
+        !lower.includes("gateway") &&
+        !lower.includes("payment");
 
-      if (isDairyError) {
+      if (fulfillmentType === "delivery" && isDairyDeliveryError) {
         setBackendStockModal({
           isOpen: true,
           type: "switch_to_pickup",

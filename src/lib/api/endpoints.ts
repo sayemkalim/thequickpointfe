@@ -593,6 +593,22 @@ export const orderApi = {
     }
   },
 
+  getOrderBill: async (
+    orderId: string
+  ): Promise<ApiResponse<{ order_id?: string; bill_url?: string; filename?: string; generated_at?: string }>> => {
+    try {
+      const response = await apiClient.get<ApiResponse<any>>(
+        `/api/order/payment/${orderId}/bill`
+      );
+      return response.data;
+    } catch {
+      const fallback = await apiClient.get<ApiResponse<any>>(
+        `/api/order/${orderId}/bill`
+      );
+      return fallback.data;
+    }
+  },
+
   getRazorpayConfig: async (): Promise<ApiResponse<RazorpayConfigResponse>> => {
     const response = await apiClient.get<ApiResponse<RazorpayConfigResponse>>(
       "/api/order/razorpay/config"

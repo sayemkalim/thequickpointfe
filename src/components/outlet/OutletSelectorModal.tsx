@@ -96,7 +96,8 @@ export default function OutletSelectorModal({
     }
   };
 
-  const displayList = (nearbyOutlets || allOutlets || []).filter((o) => {
+  const rawList = nearbyOutlets || allOutlets || [];
+  const filteredList = rawList.filter((o) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
     const nameMatch = o.name?.toLowerCase().includes(q);
@@ -105,6 +106,15 @@ export default function OutletSelectorModal({
     const streetMatch = o.address?.street?.toLowerCase().includes(q);
     const codeMatch = o.code?.toLowerCase().includes(q);
     return nameMatch || localityMatch || cityMatch || streetMatch || codeMatch;
+  });
+
+  // Selected outlet always shows at the very top of the list
+  const displayList = [...filteredList].sort((a, b) => {
+    if (selectedOutlet?._id) {
+      if (a._id === selectedOutlet._id) return -1;
+      if (b._id === selectedOutlet._id) return 1;
+    }
+    return 0;
   });
 
   return (
@@ -215,10 +225,16 @@ export default function OutletSelectorModal({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h4 className="font-sans font-bold text-sm sm:text-base text-black">
                           {outlet.name}
                         </h4>
+                        {isSelected && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-tight bg-[#990000] text-white px-2 py-0.5 rounded-full shadow-2xs">
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>Selected</span>
+                          </span>
+                        )}
                       </div>
                       <p className="text-xs text-[#1A1A1A] mt-1 line-clamp-1">
                         {outlet.address?.street ? `${outlet.address.street}, ` : ""}

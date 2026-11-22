@@ -223,6 +223,8 @@ export interface Order {
   paymentStatus: "pending" | "paid" | "failed" | "cancelled";
   paymentMode?: "ONLINE" | "COD" | "UPI";
   razorpayOrderId?: string | null;
+  billUrl?: string | null;
+  billGeneratedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }

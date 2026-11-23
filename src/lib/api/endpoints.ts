@@ -58,6 +58,17 @@ export const authApi = {
     );
     return response.data;
   },
+
+  updateProfile: async (
+    userId: string,
+    data: { name?: string; email?: string; phone?: string }
+  ): Promise<ApiResponse<User>> => {
+    const response = await apiClient.patch<ApiResponse<User>>(
+      `/api/auth/user/${userId}`,
+      data
+    );
+    return response.data;
+  },
 };
 
 // ==========================================
@@ -594,16 +605,18 @@ export const orderApi = {
   },
 
   getOrderBill: async (
-    orderId: string
+    orderId: string,
+    regenerate?: boolean
   ): Promise<ApiResponse<{ order_id?: string; bill_url?: string; filename?: string; generated_at?: string }>> => {
+    const query = regenerate ? "?regenerate=true" : "";
     try {
       const response = await apiClient.get<ApiResponse<any>>(
-        `/api/order/payment/${orderId}/bill`
+        `/api/order/payment/${orderId}/bill${query}`
       );
       return response.data;
     } catch {
       const fallback = await apiClient.get<ApiResponse<any>>(
-        `/api/order/${orderId}/bill`
+        `/api/order/${orderId}/bill${query}`
       );
       return fallback.data;
     }

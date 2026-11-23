@@ -65,7 +65,7 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <p className="font-semibold text-xs uppercase tracking-wider text-black">Direct Line</p>
-                      <p className="font-sans font-bold text-sm text-black mt-0.5">+91 94310 98765</p>
+                      <p className="font-sans font-bold text-sm text-black mt-0.5">+91 94707 70350</p>
                       <p className="text-[13px] text-[#1A1A1A]">Daily: 06:00 AM – 09:00 PM</p>
                     </div>
                   </div>
@@ -76,7 +76,7 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <p className="font-semibold text-xs uppercase tracking-wider text-black">Email Support</p>
-                      <p className="font-sans font-bold text-sm text-black mt-0.5">support@quickpointdairy.in</p>
+                      <p className="font-sans font-bold text-sm text-black mt-0.5">thequickpointbarbigha@gmail.com</p>
                       <p className="text-[13px] text-[#1A1A1A]">Inquiries resolved within 24 hours</p>
                     </div>
                   </div>
@@ -88,7 +88,7 @@ export default function ContactPage() {
                     <div>
                       <p className="font-semibold text-xs uppercase tracking-wider text-black">Head Office</p>
                       <p className="text-[#1A1A1A] mt-0.5 leading-relaxed">
-                        Fraser Road, Dak Bungalow, Patna, Bihar — 800001
+                        Behind HDFC Bank Barbigha, Dist.- Sheikhpura (Bihar) 811101
                       </p>
                     </div>
                   </div>

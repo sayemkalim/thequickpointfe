@@ -661,17 +661,21 @@ export default function CheckoutPage() {
         (res.data as any)?.paymentSessionId ||
         (res.data as any)?.payment_session_id;
 
-      if (!paymentSessionId) {
-        throw new Error("Payment session could not be created. Your order has not been placed.");
+      if (!paymentSessionId || String(paymentSessionId).includes("mock")) {
+        throw new Error(
+          "Payment gateway session could not be established. Cashfree credentials may not be configured in backend. Please contact support or try again."
+        );
       }
 
       // Step 2 (Checkout Modal): Open Cashfree Web SDK popup using paymentSessionId with dynamic mode
       try {
-        const rawMode =
+        const rawMode = String(
           gatewayDetails?.mode ||
           process.env.NEXT_PUBLIC_CASHFREE_MODE ||
-          "production";
-        const cfMode = rawMode === "sandbox" ? "sandbox" : "production";
+          "production"
+        ).toLowerCase().trim();
+        const cfMode = rawMode === "sandbox" || rawMode === "test" ? "sandbox" : "production";
+        const cleanSessionId = String(paymentSessionId).trim();
 
         const CashfreeFactory = await loadCashfreeSdk();
         const cashfree = CashfreeFactory({
@@ -680,10 +684,20 @@ export default function CheckoutPage() {
 
         cashfree
           .checkout({
-            paymentSessionId,
+            paymentSessionId: cleanSessionId,
             redirectTarget: "_modal",
           })
           .then(async (result: any) => {
+            if (result?.error) {
+              console.error("Cashfree checkout error:", result.error);
+              setErrorMessage(
+                result.error?.message ||
+                  "Payment cancelled or could not be completed. Please try again."
+              );
+              setIsSubmitting(false);
+              setIsVerifyingPayment(false);
+              return;
+            }
             if (result?.paymentDetails) {
               // Step 4 (Verify Payment): Payment completed in modal -> Call POST /api/order/verify-payment
               setIsVerifyingPayment(true);

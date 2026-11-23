@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 import LoginModal from "@/components/auth/LoginModal";
+import ProfileModal from "@/components/profile/ProfileModal";
 import {
   Dialog,
   DialogContent,
@@ -51,6 +52,7 @@ function BottomNavContent() {
   const { user, isAuthenticated, logout } = useAuthStore();
   const [mounted, setMounted] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isAccountSheetOpen, setIsAccountSheetOpen] = useState(false);
 
   useEffect(() => {
@@ -190,6 +192,26 @@ function BottomNavContent() {
             </DialogHeader>
 
             <div className="space-y-1 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAccountSheetOpen(false);
+                  setIsProfileModalOpen(true);
+                }}
+                className="w-full flex items-center justify-between p-3 rounded-2xl hover:bg-[#FAF5ED] active:bg-[#FFF4B8]/40 transition-colors border border-transparent hover:border-[#E8DCC8] text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-[#FFF4B8] text-[#990000] flex items-center justify-center">
+                    <User className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="font-semibold text-xs text-black block">My Profile</span>
+                    <span className="text-[10px] text-[#666666]">Manage name, email & details</span>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-[#888888]" />
+              </button>
+
               <Link
                 href="/orders"
                 onClick={() => setIsAccountSheetOpen(false)}
@@ -246,6 +268,12 @@ function BottomNavContent() {
       <LoginModal
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
+      />
+
+      {/* Customer Profile Modal */}
+      <ProfileModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
       />
     </>
   );

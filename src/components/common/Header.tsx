@@ -25,6 +25,7 @@ import { useCartStore } from "@/store/useCartStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
 import LoginModal from "@/components/auth/LoginModal";
+import ProfileModal from "@/components/profile/ProfileModal";
 
 const NAV_LINKS = [
   { label: "Home", href: "/", icon: Home },
@@ -42,6 +43,7 @@ function HeaderContent() {
 
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -230,6 +232,18 @@ function HeaderContent() {
                           </p>
                         </div>
 
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsUserDropdownOpen(false);
+                            setIsProfileModalOpen(true);
+                          }}
+                          className="w-full flex items-center gap-2 px-4 py-2.5 text-black hover:bg-[#FFF4B8]/40 transition-colors cursor-pointer text-left"
+                        >
+                          <User className="w-3.5 h-3.5 text-[#990000]" />
+                          <span>My Profile</span>
+                        </button>
+
                         <Link
                           href="/orders"
                           onClick={() => setIsUserDropdownOpen(false)}
@@ -342,6 +356,12 @@ function HeaderContent() {
       <LoginModal
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
+      />
+
+      {/* Customer Profile Modal */}
+      <ProfileModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
       />
     </>
   );

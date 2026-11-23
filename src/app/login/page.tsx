@@ -243,16 +243,22 @@ function LoginContent() {
                 {/* Only prompt name if user is genuinely a new user */}
                 {isNewUser && (
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold uppercase tracking-wider text-black block">
-                      Your Full Name
-                    </label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-black block">
+                        Your Full Name
+                      </label>
+                      <span className="text-[11px] text-[#777777] font-normal lowercase">(optional)</span>
+                    </div>
                     <Input
                       type="text"
-                      placeholder="Enter your name"
+                      placeholder="e.g. Rahul Kumar (optional)"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       className="h-11 text-sm bg-[#FFFCF5] border-[#E8DCC8] rounded-xl focus:border-[#990000]"
                     />
+                    <p className="text-[11px] text-[#666666]">
+                      Optional — you can also add or edit your name & email anytime from your profile.
+                    </p>
                   </div>
                 )}
 

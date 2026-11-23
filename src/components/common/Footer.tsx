@@ -73,7 +73,7 @@ export default function Footer() {
                   Fresh Cow Milk
                 </Link>
               </li>
-              <li>
+              {/* <li>
                 <Link href="/about#lab" className="hover:text-[#990000] transition-colors">
                   Lab Reports
                 </Link>
@@ -87,7 +87,7 @@ export default function Footer() {
                 <Link href="/contact#careers" className="hover:text-[#990000] transition-colors">
                   Career
                 </Link>
-              </li>
+              </li> */}
             </ul>
           </div>
 
@@ -103,9 +103,9 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/terms#shipping" className="hover:text-[#990000] transition-colors">
+                {/* <Link href="/terms#shipping" className="hover:text-[#990000] transition-colors">
                   Shipping Policy
-                </Link>
+                </Link> */}
               </li>
               <li>
                 <Link href="/privacy-policy" className="hover:text-[#990000] transition-colors">
@@ -129,8 +129,10 @@ export default function Footer() {
               <div>
                 <p className="font-bold">The QuickPoint</p>
                 <p className="mt-0.5 text-[#3A322C]">
-Behind HDFC Bank Barbigha, Dist.- Sheikhpura (Bihar) 811101               </p>
-                <p className="font-bold mt-1 text-black tracking-wide">+91 94707 70350 </p>
+                  Behind HDFC Bank Barbigha, Dist.- Sheikhpura (Bihar) 811101
+                </p>
+                <p className="font-bold mt-1 text-black tracking-wide">+91 94707 70350</p>
+                <p className="text-xs text-[#3A322C] mt-0.5">thequickpointbarbigha@gmail.com</p>
               </div>
   {/* 
                 <div>
@@ -278,7 +280,7 @@ Behind HDFC Bank Barbigha, Dist.- Sheikhpura (Bihar) 811101               </p>
 
       {/* Floating WhatsApp Action Button */}
       <a
-        href="https://wa.me/919431098765?text=Hello%20QuickPoint%20Dairy"
+        href="https://wa.me/919470770350?text=Hello%20QuickPoint%20Dairy"
         target="_blank"
         rel="noreferrer"
         aria-label="Chat on WhatsApp"

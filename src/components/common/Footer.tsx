@@ -98,14 +98,14 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-xs sm:text-[15px] text-black">
               <li>
-                <Link href="/terms#refund" className="hover:text-[#990000] transition-colors">
+                <Link href="/refund" className="hover:text-[#990000] transition-colors">
                   Refund Policy
                 </Link>
               </li>
               <li>
-                {/* <Link href="/terms#shipping" className="hover:text-[#990000] transition-colors">
+                <Link href="/shipping-policy" className="hover:text-[#990000] transition-colors">
                   Shipping Policy
-                </Link> */}
+                </Link>
               </li>
               <li>
                 <Link href="/privacy-policy" className="hover:text-[#990000] transition-colors">

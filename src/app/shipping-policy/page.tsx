@@ -34,20 +34,23 @@ export default function ShippingPolicyPage() {
             <span className="text-black font-semibold">Shipping & Delivery Policy</span>
           </nav>
 
-          {/* Hero Banner */}
-          <div className="rounded-3xl border border-[#E8DCC8] bg-linear-to-b from-[#FFFDF8] via-[#FFFCF5] to-[#FAF3E6] p-7 sm:p-12 space-y-6 shadow-xs relative overflow-hidden">
-            <div className="space-y-3 relative z-10">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-xs font-bold text-[#990000] uppercase tracking-wider">
+          {/* Vibrant Colorful Hero Banner */}
+          <div className="rounded-3xl bg-linear-to-r from-[#990000] via-[#850000] to-[#5C0000] p-7 sm:p-12 text-white shadow-lg relative overflow-hidden">
+            <div className="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+            <div className="absolute right-28 -bottom-16 w-48 h-48 rounded-full bg-amber-400/20 blur-xl pointer-events-none" />
+
+            <div className="space-y-4 relative z-10">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF4B8] text-[#990000] text-xs font-black uppercase tracking-wider shadow-sm">
                 <Truck className="w-3.5 h-3.5" />
                 <span>Fast & Reliable Fulfillment</span>
               </div>
-              <h1 className="font-sans font-bold text-3xl sm:text-5xl text-black tracking-tight leading-tight">
+              <h1 className="font-sans font-black text-3xl sm:text-5xl text-white tracking-tight leading-tight">
                 Shipping & Delivery Policy
               </h1>
-              <p className="text-xs sm:text-sm text-[#555555] max-w-2xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-amber-100/90 max-w-2xl leading-relaxed">
                 Learn how The Quick Point delivers fresh dairy and packaged goods to your hands. We offer zero-cost store counter takeaway pickups across our outlet network in Bihar alongside door-to-door delivery for packaged products.
               </p>
-              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[#777777]">
+              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-amber-200/90 font-medium">
                 <span>• Effective: November 2026</span>
                 <span>• Servicing: Barbigha, Sheikhpura & Across Bihar</span>
               </div>

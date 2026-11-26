@@ -113,7 +113,7 @@ export default function HomePromoBanner() {
   // Loading skeleton state
   if (isLoading || isPending || !apiData) {
     return (
-      <section className="py-4 sm:py-8 bg-[#F5EBD8]">
+      <section className="py-4 sm:py-8 bg-[#F6EBD9]">
         <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
           <Skeleton className="w-full aspect-[16/7] rounded-2xl bg-[#DBC8AB] border border-[#D0BA98]/60" />
         </div>
@@ -127,7 +127,7 @@ export default function HomePromoBanner() {
   }
 
   return (
-    <section className="py-4 sm:py-8 bg-[#F5EBD8]" aria-label="Featured Collection Second Banner">
+    <section className="py-4 sm:py-8 bg-[#F6EBD9]" aria-label="Featured Collection Second Banner">
       <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href={banner.link || "/shop"}

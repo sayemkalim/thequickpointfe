@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import RewardHistoryModal from "@/components/reward/RewardHistoryModal";
 import {
   Dialog,
   DialogContent,
@@ -41,6 +42,7 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [rewardSummary, setRewardSummary] = useState<RewardSummary | null>(null);
+  const [isRewardHistoryOpen, setIsRewardHistoryOpen] = useState(false);
 
   // Sync state when modal opens
   useEffect(() => {
@@ -55,6 +57,7 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
         .then((res) => {
           if (res.success && res.data) {
             setRewardSummary(res.data);
+            updateUser({ rewardPoints: res.data.balance });
           }
         })
         .catch(() => {});
@@ -103,6 +106,7 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
   if (!user) return null;
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-[420px] p-6 rounded-3xl bg-[#FFFCF5] border-[#E8DCC8] shadow-2xl">
         <DialogHeader className="text-left space-y-1.5 pb-2 border-b border-[#E8DCC8]">
@@ -168,14 +172,14 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
           )}
 
           <div className="pt-0.5 flex items-center justify-end">
-            <Link
-              href="/profile?tab=rewards"
-              onClick={onClose}
+            <button
+              type="button"
+              onClick={() => setIsRewardHistoryOpen(true)}
               className="text-[11px] font-semibold text-[#990000] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <span>View Points &amp; Wallet History</span>
               <ArrowRight className="w-3 h-3" />
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -276,5 +280,11 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
         </form>
       </DialogContent>
     </Dialog>
+
+    <RewardHistoryModal
+      isOpen={isRewardHistoryOpen}
+      onClose={() => setIsRewardHistoryOpen(false)}
+    />
+    </>
   );
 }

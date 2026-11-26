@@ -33,7 +33,7 @@ export default function BiharTreasures({ onOpenOutletModal }: BiharTreasuresProp
   }
 
   return (
-    <section className="pt-4 pb-8 sm:pt-6 sm:pb-14 bg-[#F5EBD8]">
+    <section className="pt-4 pb-8 sm:pt-6 sm:pb-14 bg-[#F6EBD9]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-8">

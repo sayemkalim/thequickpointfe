@@ -10,7 +10,7 @@ import { ShieldCheck, HeartHandshake, MapPin, ArrowRight, Milk } from "lucide-re
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9]">
       <Header />
 
       <main className="grow py-12 sm:py-16">

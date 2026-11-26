@@ -4,7 +4,7 @@
   --color-primary: #990000;
   --color-primary-hover: #800000;
   --color-accent: #FFFF00;
-  --color-brand-bg: #F5EBD8;
+  --color-brand-bg: #F6EBD9;
   --color-brand-soft-yellow: #FFF4B8;
   --color-brand-card: #FFFCF5;
   --color-brand-text: #000000;
@@ -16,7 +16,7 @@
 }
 
 :root {
-  --background: #F5EBD8;
+  --background: #F6EBD9;
   --foreground: #000000;
   --card: #FFFCF5;
   --card-foreground: #000000;
@@ -49,13 +49,13 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #F5EBD8;
+  background-color: #F6EBD9;
   font-family: var(--font-sans);
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: #F5EBD8;
+  background-color: #F6EBD9;
   color: #000000;
   min-height: 100vh;
   display: flex;
@@ -68,7 +68,7 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F5EBD8;
+  background: #F6EBD9;
 }
 ::-webkit-scrollbar-thumb {
   background: #D9CBB3;

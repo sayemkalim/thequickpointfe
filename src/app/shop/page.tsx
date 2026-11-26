@@ -111,7 +111,7 @@ function ShopContent() {
     selectedCategory !== "all" || searchQuery !== "" || sortBy !== "featured";
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9]">
       <Header />
 
       <main className="grow py-6 sm:py-10">
@@ -312,7 +312,7 @@ export default function ShopPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-sm text-[#1A1A1A]">
+        <div className="min-h-screen bg-[#F6EBD9] flex items-center justify-center text-sm text-[#1A1A1A]">
           Loading Shop...
         </div>
       }

@@ -48,7 +48,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-[#F5EBD8] text-black pb-16 lg:pb-0">
+      <body className="min-h-full flex flex-col font-sans bg-[#F6EBD9] text-black pb-16 lg:pb-0">
         <QueryProvider>
           {children}
           <Suspense fallback={null}>

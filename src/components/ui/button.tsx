@@ -12,7 +12,7 @@ const buttonVariants = cva(
         secondary:
           "bg-[#FFF4B8] text-black hover:bg-[#ffe980] border border-[#E8DCC8] shadow-2xs",
         accent:
-          "bg-[#29231F] text-[#F5EBD8] hover:bg-[#1a1715] shadow-sm uppercase tracking-wider",
+          "bg-[#29231F] text-[#F6EBD9] hover:bg-[#1a1715] shadow-sm uppercase tracking-wider",
         outline:
           "border border-[#29231F] text-black bg-transparent hover:bg-[#29231F] hover:text-[#FFFCF5]",
         outlineCrimson:

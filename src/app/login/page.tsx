@@ -152,7 +152,7 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9]">
       <Header />
 
       <main className="grow flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8">
@@ -354,7 +354,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-xs text-[#1A1A1A]">
+        <div className="min-h-screen bg-[#F6EBD9] flex items-center justify-center text-xs text-[#1A1A1A]">
           Loading member portal...
         </div>
       }

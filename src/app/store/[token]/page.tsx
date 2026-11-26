@@ -97,7 +97,7 @@ function QrStoreContent({
   }, [token, setQrLock, router]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9]">
       <Header />
 
       <main className="grow py-8 sm:py-12">
@@ -242,7 +242,7 @@ export default function QrStorePage({
   return (
     <React.Suspense
       fallback={
-        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-xs text-[#1A1A1A]">
+        <div className="min-h-screen bg-[#F6EBD9] flex items-center justify-center text-xs text-[#1A1A1A]">
           Connecting to outlet...
         </div>
       }

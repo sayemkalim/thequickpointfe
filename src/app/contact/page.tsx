@@ -32,7 +32,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9]">
       <Header />
 
       <main className="grow py-12 sm:py-16">
@@ -109,7 +109,7 @@ export default function ContactPage() {
                     outlets.slice(0, 4).map((outlet) => (
                       <div
                         key={outlet._id}
-                        className="p-3.5 rounded-2xl bg-[#F5EBD8]/50 border border-[#E8DCC8]"
+                        className="p-3.5 rounded-2xl bg-[#F6EBD9]/50 border border-[#E8DCC8]"
                       >
                         <p className="font-sans font-bold text-sm text-black">{outlet.name}</p>
                         <p className="text-[#1A1A1A] text-[13px] mt-0.5">
@@ -119,15 +119,15 @@ export default function ContactPage() {
                     ))
                   ) : (
                     <div className="space-y-2 text-[#1A1A1A]">
-                      <div className="p-3.5 rounded-2xl bg-[#F5EBD8]/50 border border-[#E8DCC8]">
+                      <div className="p-3.5 rounded-2xl bg-[#F6EBD9]/50 border border-[#E8DCC8]">
                         <p className="font-sans font-bold text-sm text-black">Patna — Bailey Road</p>
                         <p className="text-[13px] text-[#1A1A1A]">Near Saguna More, Bailey Road, Patna</p>
                       </div>
-                      <div className="p-3.5 rounded-2xl bg-[#F5EBD8]/50 border border-[#E8DCC8]">
+                      <div className="p-3.5 rounded-2xl bg-[#F6EBD9]/50 border border-[#E8DCC8]">
                         <p className="font-sans font-bold text-sm text-black">Patna — Kankarbagh</p>
                         <p className="text-[13px] text-[#1A1A1A]">Main Road, Kankarbagh, Patna</p>
                       </div>
-                      <div className="p-3.5 rounded-2xl bg-[#F5EBD8]/50 border border-[#E8DCC8]">
+                      <div className="p-3.5 rounded-2xl bg-[#F6EBD9]/50 border border-[#E8DCC8]">
                         <p className="font-sans font-bold text-sm text-black">Muzaffarpur & Gaya</p>
                         <p className="text-[13px] text-[#1A1A1A]">Regional cold storage fulfillment centers</p>
                       </div>

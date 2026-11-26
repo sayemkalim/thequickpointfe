@@ -111,7 +111,7 @@ function OrderSuccessInner() {
           <Link href="/orders">
             <Button
               variant="outline"
-              className="rounded-full border-[#E8DCC8] bg-[#FFFCF5] hover:bg-[#F5EBD8] text-xs font-semibold px-5 h-10"
+              className="rounded-full border-[#E8DCC8] bg-[#FFFCF5] hover:bg-[#F6EBD9] text-xs font-semibold px-5 h-10"
             >
               View All Orders
             </Button>
@@ -366,7 +366,7 @@ function OrderSuccessInner() {
             return (
               <div key={idx} className="py-2.5 flex items-center justify-between gap-3 first:pt-0">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative w-11 h-11 rounded-lg bg-[#F5EBD8] border border-[#E8DCC8] overflow-hidden shrink-0">
+                  <div className="relative w-11 h-11 rounded-lg bg-[#F6EBD9] border border-[#E8DCC8] overflow-hidden shrink-0">
                     <Image
                       src={productImage}
                       alt={productName}
@@ -436,7 +436,7 @@ function OrderSuccessInner() {
           type="button"
           variant="outline"
           onClick={handlePrint}
-          className="w-full sm:w-auto rounded-full border-[#E8DCC8] bg-[#FFFCF5] hover:bg-[#F5EBD8] text-xs font-semibold text-[#111111] h-10 px-4 flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+          className="w-full sm:w-auto rounded-full border-[#E8DCC8] bg-[#FFFCF5] hover:bg-[#F6EBD9] text-xs font-semibold text-[#111111] h-10 px-4 flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
         >
           <Printer className="w-3.5 h-3.5 text-[#8b1e1e]" />
           <span>Print / Save Receipt</span>
@@ -446,7 +446,7 @@ function OrderSuccessInner() {
           <Link href="/orders" className="w-1/2 sm:w-auto">
             <Button
               variant="outline"
-              className="w-full sm:w-auto rounded-full border-[#E8DCC8] bg-[#FFFCF5] hover:bg-[#F5EBD8] text-xs font-semibold text-[#111111] h-10 px-5 cursor-pointer shadow-2xs"
+              className="w-full sm:w-auto rounded-full border-[#E8DCC8] bg-[#FFFCF5] hover:bg-[#F6EBD9] text-xs font-semibold text-[#111111] h-10 px-5 cursor-pointer shadow-2xs"
             >
               View Orders
             </Button>
@@ -468,7 +468,7 @@ function OrderSuccessInner() {
 
 export default function OrderSuccessPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9]">
       <Header />
       <main className="grow">
         <Suspense

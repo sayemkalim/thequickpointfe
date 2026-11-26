@@ -56,6 +56,7 @@ function ProfileContent() {
         .then((res) => {
           if (res.success && res.data) {
             setRewardSummary(res.data);
+            updateUser({ rewardPoints: res.data.balance });
           }
         })
         .catch(() => {});
@@ -121,7 +122,7 @@ function ProfileContent() {
 
   if (!mounted) {
     return (
-      <div className="min-h-screen bg-[#F5EBD8] flex flex-col">
+      <div className="min-h-screen bg-[#F6EBD9] flex flex-col">
         <Header />
         <main className="grow py-12 flex items-center justify-center">
           <div className="w-8 h-8 border-2 border-[#990000] border-t-transparent rounded-full animate-spin" />
@@ -133,7 +134,7 @@ function ProfileContent() {
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-[#F5EBD8] flex flex-col">
+      <div className="min-h-screen bg-[#F6EBD9] flex flex-col">
         <Header />
         <main className="grow py-16 flex items-center justify-center px-4">
           <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-8 max-w-md w-full text-center space-y-4 shadow-sm">
@@ -165,7 +166,7 @@ function ProfileContent() {
   const transactions = rewardSummary?.recentTransactions || [];
 
   return (
-    <div className="min-h-screen bg-[#F5EBD8] flex flex-col">
+    <div className="min-h-screen bg-[#F6EBD9] flex flex-col">
       <Header />
 
       <main className="grow py-8 sm:py-12">
@@ -594,7 +595,7 @@ function ProfileContent() {
 
 export default function ProfilePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F5EBD8]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#F6EBD9]" />}>
       <ProfileContent />
     </Suspense>
   );

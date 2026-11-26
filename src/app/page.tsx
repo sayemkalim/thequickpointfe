@@ -17,7 +17,7 @@ export default function HomePage() {
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9]">
       <Header />
       <main className="grow">
         <HeroBanner onOpenOutletModal={() => setIsOutletModalOpen(true)} />

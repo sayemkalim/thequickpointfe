@@ -108,7 +108,7 @@ function ProductDetailsContent({
   // Loading skeleton screen
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F5EBD8] flex flex-col">
+      <div className="min-h-screen bg-[#F6EBD9] flex flex-col">
         <Header />
         <main className="grow py-8 sm:py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -146,7 +146,7 @@ function ProductDetailsContent({
   // Not found screen
   if (!product) {
     return (
-      <div className="min-h-screen bg-[#F5EBD8] flex flex-col">
+      <div className="min-h-screen bg-[#F6EBD9] flex flex-col">
         <Header />
         <div className="grow max-w-md mx-auto px-4 py-24 text-center space-y-4">
           <div className="w-14 h-14 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center mx-auto text-[#990000]">
@@ -373,7 +373,7 @@ function ProductDetailsContent({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9]">
       <Header />
 
       <main className="grow py-6 sm:py-10">
@@ -857,7 +857,7 @@ export default function ProductDetailPage({
   return (
     <React.Suspense
       fallback={
-        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-sm text-[#1A1A1A]">
+        <div className="min-h-screen bg-[#F6EBD9] flex items-center justify-center text-sm text-[#1A1A1A]">
           Loading Product...
         </div>
       }

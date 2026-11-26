@@ -33,6 +33,7 @@ import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import CheckoutSteps from "@/components/cart/CheckoutSteps";
 import CouponSection from "@/components/checkout/CouponSection";
+import RewardHistoryModal from "@/components/reward/RewardHistoryModal";
 import { calculateCouponDiscount } from "@/types/coupon";
 import {
   MapPin,
@@ -120,7 +121,7 @@ export default function CheckoutPage() {
     markItemOutOfStock,
   } = useCartStore();
   const { selectedOutlet, setOutlet } = useOutletStore();
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user, updateUser } = useAuthStore();
 
   // Smart Inventory Scanning:
   // Detect if any items in cart cannot be fulfilled via store takeaway at selected outlet
@@ -201,6 +202,7 @@ export default function CheckoutPage() {
   // Reward Points State
   const [rewardSummary, setRewardSummary] = useState<RewardSummary | null>(null);
   const [useRewardPoints, setUseRewardPoints] = useState(false);
+  const [isRewardHistoryOpen, setIsRewardHistoryOpen] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -209,14 +211,25 @@ export default function CheckoutPage() {
         .then((res) => {
           if (res.success && res.data) {
             setRewardSummary(res.data);
+            updateUser({ rewardPoints: res.data.balance });
           }
         })
         .catch((e) => console.warn("Failed to load rewards:", e));
+
+      // Listen for instant real-time reward changes
+      const handleRewardsUpdated = (e: any) => {
+        const fresh = e?.detail?.balance;
+        if (typeof fresh === "number") {
+          setRewardSummary((prev) => (prev ? { ...prev, balance: fresh } : null));
+        }
+      };
+      window.addEventListener("qp_rewards_updated", handleRewardsUpdated);
+      return () => window.removeEventListener("qp_rewards_updated", handleRewardsUpdated);
     } else {
       setRewardSummary(null);
       setUseRewardPoints(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, updateUser]);
 
   // If a mixed cart with conflict reaches checkout, redirect to cart for clean 1-click split
   useEffect(() => {
@@ -327,7 +340,7 @@ export default function CheckoutPage() {
 
   if (!mounted) {
     return (
-      <div className="min-h-screen bg-[#F5EBD8] flex flex-col">
+      <div className="min-h-screen bg-[#F6EBD9] flex flex-col">
         <Header />
         <main className="grow py-6 sm:py-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -344,7 +357,7 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-[#F5EBD8] flex flex-col">
+      <div className="min-h-screen bg-[#F6EBD9] flex flex-col">
         <Header />
         <main className="grow py-6 sm:py-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -689,6 +702,10 @@ export default function CheckoutPage() {
 
       // For Cash on Delivery (COD), order is confirmed without online payment gateway modal
       if (paymentMethod === "cod") {
+        if (useRewardPoints && canRedeemRewards && maxRedeemablePoints > 0) {
+          updateUser({ rewardPoints: Math.max(0, userRewardBalance - maxRedeemablePoints) });
+        }
+        useAuthStore.getState().refreshRewards();
         clearCart();
         router.push(`/order-success?orderId=${orderId}`);
         return;
@@ -758,6 +775,10 @@ export default function CheckoutPage() {
 
                 // Step 5 (Order Confirmed): Only upon receiving success: true from verify-payment, clear cart & redirect
                 if (verifyRes && (verifyRes.success || verifyRes.statusCode === 200)) {
+                  if (useRewardPoints && canRedeemRewards && maxRedeemablePoints > 0) {
+                    updateUser({ rewardPoints: Math.max(0, userRewardBalance - maxRedeemablePoints) });
+                  }
+                  useAuthStore.getState().refreshRewards();
                   clearCart();
                   router.push(`/order-success?orderId=${orderId}`);
                 } else {
@@ -883,7 +904,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9]">
       <Header />
 
       <main className="grow py-4 sm:py-7">
@@ -1391,9 +1412,18 @@ export default function CheckoutPage() {
                       <span>Reward Wallet</span>
                     </span>
                     {isAuthenticated && (
-                      <span className="font-bold text-xs text-[#990000]">
-                        {userRewardBalance} Points ({formatPrice(userRewardBalance)})
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-xs text-[#990000]">
+                          {userRewardBalance} Points ({formatPrice(userRewardBalance)})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setIsRewardHistoryOpen(true)}
+                          className="text-[10px] text-[#990000] underline font-semibold hover:text-[#800000] cursor-pointer"
+                        >
+                          History
+                        </button>
+                      </div>
                     )}
                   </div>
 
@@ -1742,6 +1772,12 @@ export default function CheckoutPage() {
       <LoginModal
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
+      />
+
+      {/* Reward Points History Modal */}
+      <RewardHistoryModal
+        isOpen={isRewardHistoryOpen}
+        onClose={() => setIsRewardHistoryOpen(false)}
       />
     </div>
   );

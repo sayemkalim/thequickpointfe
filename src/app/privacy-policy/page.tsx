@@ -19,198 +19,266 @@ import {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9] text-[#1A1A1A] selection:bg-[#FFF4B8]">
       <Header />
 
-      <main className="grow py-10 sm:py-16">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
-          {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-xs text-[#555555]">
-            <Link href="/" className="hover:text-[#990000] font-semibold transition-colors">
-              Home
-            </Link>
-            <span>/</span>
-            <span className="text-[#990000] font-bold">Privacy Policy</span>
-          </nav>
+      <main className="grow py-12 md:py-20">
+        <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-12">
+          {/* Breadcrumb & Navigation */}
+          <div className="space-y-6">
+            <nav className="flex items-center gap-2 text-[10.5px] uppercase tracking-[0.2em] text-[#777777]">
+              <Link href="/" className="hover:text-[#990000] transition-colors">
+                Home
+              </Link>
+              <span className="text-[#CCCCCC]">/</span>
+              <span className="text-[#990000] font-semibold">Privacy Policy</span>
+            </nav>
 
-          {/* Vibrant Colorful Hero Banner */}
-          <div className="rounded-3xl bg-linear-to-r from-[#990000] via-[#850000] to-[#5C0000] p-7 sm:p-10 text-white shadow-lg relative overflow-hidden">
-            <div className="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-            <div className="absolute right-28 -bottom-16 w-48 h-48 rounded-full bg-amber-400/20 blur-xl pointer-events-none" />
-
-            <div className="space-y-3 relative z-10">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF4B8] text-[#990000] text-xs font-black uppercase tracking-wider shadow-sm">
-                <Lock className="w-3.5 h-3.5" />
-                <span>100% Encrypted & Safe</span>
-              </div>
-              <h1 className="font-sans font-black text-2xl sm:text-4xl text-white tracking-tight leading-tight">
+            {/* Policy Switcher Bar */}
+            <div className="flex flex-wrap items-center gap-2 pt-1 border-b border-[#E8DCC8] pb-4">
+              <Link
+                href="/privacy-policy"
+                className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#990000] text-white transition-all shadow-2xs"
+              >
                 Privacy Policy
-              </h1>
-              <p className="text-xs sm:text-sm text-amber-100/90 max-w-xl leading-relaxed">
-                How The Quick Point collects, uses, and safeguards your personal data. We prioritize complete confidentiality with zero third-party data sharing.
-              </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-amber-200/90 font-medium">
-                <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
-                  RBI-Authorized Gateways
-                </span>
-                <span>•</span>
-                <span>Zero Spam</span>
-                <span>•</span>
-                <span>Passwordless OTP</span>
-              </div>
+              </Link>
+              <Link
+                href="/terms"
+                className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#555555] hover:text-black hover:bg-[#FFF4B8]/60 transition-all"
+              >
+                Terms of Service
+              </Link>
+              <Link
+                href="/refund"
+                className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#555555] hover:text-black hover:bg-[#FFF4B8]/60 transition-all"
+              >
+                Refund &amp; Cancellation
+              </Link>
             </div>
           </div>
 
-          {/* Quick 3 Colored Highlight Badges */}
+          {/* Editorial Header */}
+          <div className="space-y-5">
+            <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.25em] text-[#990000] font-bold">
+              <Lock className="w-3.5 h-3.5" />
+              <span>100% Encrypted &amp; Safe</span>
+              <span>•</span>
+              <span className="text-[#666666] font-normal tracking-normal">
+                Last Updated: November 2026
+              </span>
+            </div>
+
+            <h1 className="font-serif text-3xl sm:text-5xl font-bold text-black tracking-tight leading-tight">
+              Privacy Policy
+            </h1>
+
+            <p className="text-sm sm:text-base text-[#444444] leading-relaxed max-w-3xl">
+              How The Quick Point collects, uses, and safeguards your personal data. We prioritize complete confidentiality with zero third-party data sharing.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#666666] font-medium">
+              <span className="flex items-center gap-1.5 font-semibold text-black">
+                <ShieldCheck className="w-4 h-4 text-[#990000]" />
+                RBI-Authorized Gateways
+              </span>
+              <span>•</span>
+              <span className="font-semibold text-black">Zero Spam</span>
+              <span>•</span>
+              <span className="font-semibold text-black">Passwordless OTP</span>
+            </div>
+          </div>
+
+          {/* Section Divider */}
+          <div className="border-t border-[#E8DCC8]" />
+
+          {/* Highlights */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div className="p-4 rounded-2xl bg-[#FFFCF5] border-2 border-emerald-200/80 border-l-4 border-l-emerald-600 space-y-1.5 shadow-2xs">
-              <div className="flex items-center gap-1.5 text-emerald-800 font-black text-xs">
-                <div className="w-7 h-7 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700">
+            <div className="p-4 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8] space-y-1.5 shadow-2xs">
+              <div className="flex items-center gap-2 text-black font-bold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-800">
                   <EyeOff className="w-4 h-4" />
                 </div>
                 <span>Zero Spam</span>
               </div>
-              <p className="text-[11px] text-[#555555]">We never sell or share your phone number with advertisers.</p>
+              <p className="text-xs text-[#555555] leading-relaxed">
+                We never sell or share your phone number with advertisers.
+              </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#FFFCF5] border-2 border-amber-200/80 border-l-4 border-l-amber-600 space-y-1.5 shadow-2xs">
-              <div className="flex items-center gap-1.5 text-amber-900 font-black text-xs">
-                <div className="w-7 h-7 rounded-lg bg-amber-100 flex items-center justify-center text-amber-700">
+            <div className="p-4 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8] space-y-1.5 shadow-2xs">
+              <div className="flex items-center gap-2 text-black font-bold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-amber-100 flex items-center justify-center text-amber-800">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <span>Secure Payments</span>
               </div>
-              <p className="text-[11px] text-[#555555]">256-bit encrypted gateway. We never store card or UPI PINs.</p>
+              <p className="text-xs text-[#555555] leading-relaxed">
+                256-bit encrypted gateway. We never store card or UPI PINs.
+              </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#FFFCF5] border-2 border-blue-200/80 border-l-4 border-l-blue-600 space-y-1.5 shadow-2xs">
-              <div className="flex items-center gap-1.5 text-blue-900 font-black text-xs">
-                <div className="w-7 h-7 rounded-lg bg-blue-100 flex items-center justify-center text-blue-700">
+            <div className="p-4 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8] space-y-1.5 shadow-2xs">
+              <div className="flex items-center gap-2 text-black font-bold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-blue-100 flex items-center justify-center text-blue-800">
                   <Smartphone className="w-4 h-4" />
                 </div>
                 <span>Passwordless</span>
               </div>
-              <p className="text-[11px] text-[#555555]">Secure 6-digit SMS OTP login without risking passwords.</p>
+              <p className="text-xs text-[#555555] leading-relaxed">
+                Secure 6-digit SMS OTP login without risking passwords.
+              </p>
             </div>
           </div>
 
-          {/* Content Card with Rich Section Accents */}
-          <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-6 sm:p-9 space-y-6 text-xs sm:text-sm text-[#333333] shadow-xs">
-            {/* 1. What We Collect */}
-            <div className="space-y-3">
-              <h2 className="font-bold text-sm text-black flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-[#FFF4B8] text-[#990000] font-black text-xs flex items-center justify-center shrink-0">1</span>
+          {/* Content Sections */}
+          <div className="space-y-12 text-sm text-[#333333]">
+            {/* 1. What Information We Collect */}
+            <section className="space-y-4">
+              <div className="text-xs uppercase tracking-[0.3em] text-[#990000] font-bold">
+                01. Information Collection
+              </div>
+              <h2 className="font-serif text-xl sm:text-2xl font-bold text-black">
                 What Information We Collect
               </h2>
-              <div className="pl-8 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#444444]">
-                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-[#E8DCC8]">
-                  <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center text-[#990000] shrink-0">
-                    <Smartphone className="w-4 h-4" />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+                <div className="flex items-center gap-3 p-4 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8]">
+                  <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-[#990000] shrink-0">
+                    <Smartphone className="w-4.5 h-4.5" />
                   </div>
                   <div>
-                    <strong className="text-black block">Mobile Number</strong>
-                    <span className="text-[#666666] text-[11px]">For OTP login & order pickup codes</span>
+                    <strong className="text-black block text-xs">Mobile Number</strong>
+                    <span className="text-[#666666] text-xs">For OTP login &amp; order pickup codes</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-[#E8DCC8]">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700 shrink-0">
-                    <User className="w-4 h-4" />
+
+                <div className="flex items-center gap-3 p-4 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8]">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800 shrink-0">
+                    <User className="w-4.5 h-4.5" />
                   </div>
                   <div>
-                    <strong className="text-black block">Customer Name</strong>
-                    <span className="text-[#666666] text-[11px]">For account & invoice greeting</span>
+                    <strong className="text-black block text-xs">Customer Name</strong>
+                    <span className="text-[#666666] text-xs">For account &amp; invoice greeting</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-[#E8DCC8]">
-                  <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-700 shrink-0">
-                    <Mail className="w-4 h-4" />
+
+                <div className="flex items-center gap-3 p-4 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8]">
+                  <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-800 shrink-0">
+                    <Mail className="w-4.5 h-4.5" />
                   </div>
                   <div>
-                    <strong className="text-black block">Email (Optional)</strong>
-                    <span className="text-[#666666] text-[11px]">To receive digital PDF tax invoices</span>
+                    <strong className="text-black block text-xs">Email (Optional)</strong>
+                    <span className="text-[#666666] text-xs">To receive digital PDF tax invoices</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-[#E8DCC8]">
-                  <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-700 shrink-0">
-                    <Home className="w-4 h-4" />
+
+                <div className="flex items-center gap-3 p-4 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8]">
+                  <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-800 shrink-0">
+                    <Home className="w-4.5 h-4.5" />
                   </div>
                   <div>
-                    <strong className="text-black block">Delivery Address</strong>
-                    <span className="text-[#666666] text-[11px]">Strictly for home delivery dispatches</span>
+                    <strong className="text-black block text-xs">Delivery Address</strong>
+                    <span className="text-[#666666] text-xs">Strictly for home delivery dispatches</span>
                   </div>
                 </div>
               </div>
-            </div>
+            </section>
 
             {/* 2. Payment Security */}
-            <div className="space-y-2 pt-5 border-t border-[#E8DCC8]">
-              <h2 className="font-bold text-sm text-black flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-[#FFF4B8] text-[#990000] font-black text-xs flex items-center justify-center shrink-0">2</span>
-                Payment & Card Security
+            <section className="space-y-3 pt-6 border-t border-[#E8DCC8]">
+              <div className="text-xs uppercase tracking-[0.3em] text-[#990000] font-bold">
+                02. Payment Security
+              </div>
+              <h2 className="font-serif text-xl sm:text-2xl font-bold text-black">
+                Payment &amp; Card Security
               </h2>
-              <p className="pl-8 text-xs text-[#555555] leading-relaxed">
-                All online transactions are processed through RBI-authorized payment gateways (Cashfree Payments). The Quick Point <strong>never</strong> views or stores your credit/debit card numbers, CVVs, or UPI PINs.
-              </p>
-            </div>
+              <div className="p-5 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8]">
+                <p className="text-xs sm:text-sm text-[#555555] leading-relaxed">
+                  All online transactions are processed through RBI-authorized payment gateways (Cashfree Payments). The Quick Point <strong>never</strong> views or stores your credit/debit card numbers, CVVs, or UPI PINs.
+                </p>
+              </div>
+            </section>
 
             {/* 3. Location Access */}
-            <div className="space-y-2 pt-5 border-t border-[#E8DCC8]">
-              <h2 className="font-bold text-sm text-black flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-[#FFF4B8] text-[#990000] font-black text-xs flex items-center justify-center shrink-0">3</span>
+            <section className="space-y-3 pt-6 border-t border-[#E8DCC8]">
+              <div className="text-xs uppercase tracking-[0.3em] text-[#990000] font-bold">
+                03. Location Access
+              </div>
+              <h2 className="font-serif text-xl sm:text-2xl font-bold text-black">
                 Location Access
               </h2>
-              <p className="pl-8 text-xs text-[#555555] leading-relaxed">
-                Browser location is used strictly to display the nearest QuickPoint milk outlet. We do not track you in the background.
-              </p>
-            </div>
+              <div className="p-5 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8]">
+                <p className="text-xs sm:text-sm text-[#555555] leading-relaxed">
+                  Browser location is used strictly to display the nearest QuickPoint milk outlet. We do not track you in the background.
+                </p>
+              </div>
+            </section>
 
             {/* 4. Your Rights */}
-            <div className="space-y-2 pt-5 border-t border-[#E8DCC8]">
-              <h2 className="font-bold text-sm text-black flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-[#FFF4B8] text-[#990000] font-black text-xs flex items-center justify-center shrink-0">4</span>
-                Your Control & Choices
-              </h2>
-              <p className="pl-8 text-xs text-[#555555] leading-relaxed">
-                You can view or update your name and email anytime via <strong>My Profile</strong>. You may also contact us to delete your account or stored data.
-              </p>
-            </div>
-
-            {/* Contact Box with Colorful Accents */}
-            <div className="pt-6 border-t border-[#E8DCC8] space-y-3">
-              <p className="font-bold text-xs text-black">Privacy Questions or Data Requests?</p>
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 text-xs">
-                <a
-                  href="tel:+919470770350"
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-50 text-[#990000] hover:bg-[#990000] hover:text-white font-bold transition-colors"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>+91 94707 70350</span>
-                </a>
-                <a
-                  href="mailto:thequickpointbarbigha@gmail.com"
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-900 hover:bg-amber-100 font-bold transition-colors"
-                >
-                  <Mail className="w-3.5 h-3.5 text-[#990000]" />
-                  <span>thequickpointbarbigha@gmail.com</span>
-                </a>
+            <section className="space-y-3 pt-6 border-t border-[#E8DCC8]">
+              <div className="text-xs uppercase tracking-[0.3em] text-[#990000] font-bold">
+                04. Customer Control
               </div>
-              <p className="text-[11px] text-[#777777] flex items-center gap-1.5 pt-1">
-                <MapPin className="w-3.5 h-3.5 text-[#990000] shrink-0" />
-                Behind HDFC Bank Barbigha, Dist.- Sheikhpura (Bihar) 811101
-              </p>
-            </div>
+              <h2 className="font-serif text-xl sm:text-2xl font-bold text-black">
+                Your Control &amp; Choices
+              </h2>
+              <div className="p-5 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8]">
+                <p className="text-xs sm:text-sm text-[#555555] leading-relaxed">
+                  You can view or update your name and email anytime via <strong>My Profile</strong>. You may also contact us to delete your account or stored data.
+                </p>
+              </div>
+            </section>
+
+            {/* Contact Box */}
+            <section className="space-y-4 pt-6 border-t border-[#E8DCC8]">
+              <div className="text-xs uppercase tracking-[0.3em] text-[#990000] font-bold">
+                05. Inquiries &amp; Support
+              </div>
+              <h2 className="font-serif text-xl sm:text-2xl font-bold text-black">
+                Privacy Questions or Data Requests?
+              </h2>
+
+              <div className="p-6 rounded-2xl bg-[#FFFCF5] border border-[#E8DCC8] space-y-4">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 text-xs">
+                  <a
+                    href="tel:+919470770350"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-50 text-[#990000] hover:bg-[#990000] hover:text-white font-bold transition-colors border border-red-200"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>+91 94707 70350</span>
+                  </a>
+                  <a
+                    href="mailto:thequickpointbarbigha@gmail.com"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 text-amber-900 hover:bg-amber-100 font-bold transition-colors border border-amber-200"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-[#990000]" />
+                    <span>thequickpointbarbigha@gmail.com</span>
+                  </a>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs text-[#666666] pt-1 border-t border-[#E8DCC8]/70">
+                  <MapPin className="w-3.5 h-3.5 text-[#990000] shrink-0" />
+                  <span>Behind HDFC Bank Barbigha, Dist.- Sheikhpura (Bihar) 811101</span>
+                </div>
+              </div>
+            </section>
           </div>
 
           {/* Quick Policy Navigation Links */}
-          <div className="flex items-center justify-between text-xs pt-1">
-            <Link href="/refund" className="font-bold text-[#990000] hover:underline flex items-center gap-1">
+          <div className="pt-6 border-t border-[#E8DCC8] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold">
+            <Link
+              href="/refund"
+              className="text-[#990000] hover:underline flex items-center gap-1.5"
+            >
               <span>Refund Policy</span>
-              <ArrowRight className="w-3 h-3" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
-            <Link href="/terms" className="font-bold text-[#990000] hover:underline flex items-center gap-1">
+            <Link
+              href="/terms"
+              className="text-[#990000] hover:underline flex items-center gap-1.5"
+            >
               <span>Terms of Service</span>
-              <ArrowRight className="w-3 h-3" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>

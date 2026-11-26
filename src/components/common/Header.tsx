@@ -28,6 +28,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
 import LoginModal from "@/components/auth/LoginModal";
 import ProfileModal from "@/components/profile/ProfileModal";
+import RewardHistoryModal from "@/components/reward/RewardHistoryModal";
 
 const NAV_LINKS = [
   { label: "Home", href: "/", icon: Home },
@@ -46,6 +47,7 @@ function HeaderContent() {
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isRewardHistoryOpen, setIsRewardHistoryOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -54,6 +56,19 @@ function HeaderContent() {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Instantly sync & refresh reward points on mount, focus, and state updates
+  useEffect(() => {
+    if (mounted && isAuthenticated) {
+      useAuthStore.getState().refreshRewards();
+
+      const onFocus = () => {
+        useAuthStore.getState().refreshRewards();
+      };
+      window.addEventListener("focus", onFocus);
+      return () => window.removeEventListener("focus", onFocus);
+    }
+  }, [mounted, isAuthenticated]);
 
   const cartCount = mounted ? totalItems() : 0;
 
@@ -75,7 +90,7 @@ function HeaderContent() {
   return (
     <>
       {/* Top Editorial Ribbon - Infinite Marquee */}
-      <div className="bg-[#29231F] text-[#F5EBD8] text-[11.5px] sm:text-[12.5px] tracking-[0.16em] sm:tracking-[0.2em] uppercase py-1.5 sm:py-2 border-b border-[#3d342e] overflow-hidden select-none">
+      <div className="bg-[#29231F] text-[#F6EBD9] text-[11.5px] sm:text-[12.5px] tracking-[0.16em] sm:tracking-[0.2em] uppercase py-1.5 sm:py-2 border-b border-[#3d342e] overflow-hidden select-none">
         <div className="animate-marquee flex items-center">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="flex items-center gap-6 shrink-0 pr-6">
@@ -226,7 +241,11 @@ function HeaderContent() {
                 {mounted && isAuthenticated && user ? (
                   <div className="relative">
                     <button
-                      onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
+                      onClick={() => {
+                        const next = !isUserDropdownOpen;
+                        setIsUserDropdownOpen(next);
+                        if (next) useAuthStore.getState().refreshRewards();
+                      }}
                       className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-black hover:border-[#990000] transition-all cursor-pointer shadow-2xs shrink-0"
                       aria-label="User Account Menu"
                       title={user.name || user.phone}
@@ -246,11 +265,14 @@ function HeaderContent() {
                           <p className="text-[13px] text-[#1A1A1A] font-mono truncate">
                             {user.phone}
                           </p>
-                          <Link
-                            href="/profile?tab=rewards"
-                            onClick={() => setIsUserDropdownOpen(false)}
-                            className="mt-2 flex items-center justify-between text-[11px] bg-[#FFF4B8]/60 hover:bg-[#FFF4B8] px-2.5 py-1.5 rounded-lg border border-[#E8DCC8] transition-colors cursor-pointer group"
-                            title="View Reward Wallet & History"
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsUserDropdownOpen(false);
+                              setIsRewardHistoryOpen(true);
+                            }}
+                            className="w-full mt-2 flex items-center justify-between text-[11px] bg-[#FFF4B8]/60 hover:bg-[#FFF4B8] px-2.5 py-1.5 rounded-lg border border-[#E8DCC8] transition-colors cursor-pointer group text-left"
+                            title="Open Reward Wallet & History"
                           >
                             <span className="flex items-center gap-1 font-semibold text-amber-800">
                               <Coins className="w-3 h-3 text-amber-600" />
@@ -259,17 +281,20 @@ function HeaderContent() {
                             <span className="font-bold text-[#990000] group-hover:underline">
                               {user.rewardPoints || 0} pts &rarr;
                             </span>
-                          </Link>
+                          </button>
                         </div>
 
-                        <Link
-                          href="/profile?tab=rewards"
-                          onClick={() => setIsUserDropdownOpen(false)}
-                          className="flex items-center gap-2 px-4 py-2.5 text-black hover:bg-[#FFF4B8]/40 transition-colors"
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsUserDropdownOpen(false);
+                            setIsRewardHistoryOpen(true);
+                          }}
+                          className="w-full flex items-center gap-2 px-4 py-2.5 text-black hover:bg-[#FFF4B8]/40 transition-colors cursor-pointer text-left"
                         >
                           <Coins className="w-3.5 h-3.5 text-amber-600" />
-                          <span>Reward Wallet & History</span>
-                        </Link>
+                          <span>Reward Wallet &amp; History</span>
+                        </button>
 
                         <button
                           type="button"
@@ -408,6 +433,12 @@ function HeaderContent() {
       <ProfileModal
         isOpen={isProfileModalOpen}
         onClose={() => setIsProfileModalOpen(false)}
+      />
+
+      {/* Reward Wallet History Modal */}
+      <RewardHistoryModal
+        isOpen={isRewardHistoryOpen}
+        onClose={() => setIsRewardHistoryOpen(false)}
       />
     </>
   );

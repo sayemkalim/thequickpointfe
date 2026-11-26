@@ -18,6 +18,7 @@ import {
 import { useAuthStore } from "@/store/useAuthStore";
 import LoginModal from "@/components/auth/LoginModal";
 import ProfileModal from "@/components/profile/ProfileModal";
+import RewardHistoryModal from "@/components/reward/RewardHistoryModal";
 import {
   Dialog,
   DialogContent,
@@ -55,6 +56,7 @@ function BottomNavContent() {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isAccountSheetOpen, setIsAccountSheetOpen] = useState(false);
+  const [isRewardHistoryOpen, setIsRewardHistoryOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -64,6 +66,7 @@ function BottomNavContent() {
 
   const handleAccountClick = () => {
     if (mounted && isAuthenticated && user) {
+      useAuthStore.getState().refreshRewards();
       setIsAccountSheetOpen(true);
     } else {
       setIsLoginModalOpen(true);
@@ -213,27 +216,30 @@ function BottomNavContent() {
                 <ChevronRight className="w-4 h-4 text-[#888888]" />
               </button>
 
-              <Link
-                href="/profile?tab=rewards"
-                onClick={() => setIsAccountSheetOpen(false)}
-                className="flex items-center justify-between p-3 rounded-2xl hover:bg-[#FAF5ED] active:bg-[#FFF4B8]/40 transition-colors border border-transparent hover:border-[#E8DCC8]"
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAccountSheetOpen(false);
+                  setIsRewardHistoryOpen(true);
+                }}
+                className="w-full flex items-center justify-between p-3 rounded-2xl hover:bg-[#FAF5ED] active:bg-[#FFF4B8]/40 transition-colors border border-transparent hover:border-[#E8DCC8] text-left cursor-pointer"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#FFF4B8] text-amber-700 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-[#FFF4B8] text-amber-700 flex items-center justify-center shrink-0">
                     <Coins className="w-4 h-4 text-amber-600" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="font-semibold text-xs text-black">Reward Wallet</span>
-                      <span className="text-[10px] font-bold text-[#990000] bg-[#FFF4B8] px-1.5 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold text-[#990000] bg-[#FFF4B8] px-1.5 py-0.5 rounded-full font-mono">
                         {user.rewardPoints || 0} pts
                       </span>
                     </div>
-                    <span className="text-[10px] text-[#666666]">View points balance & transaction history</span>
+                    <span className="text-[10px] text-[#666666] block truncate">View points &amp; transaction history</span>
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-[#888888]" />
-              </Link>
+                <ChevronRight className="w-4 h-4 text-[#888888] shrink-0" />
+              </button>
 
               <Link
                 href="/orders"
@@ -297,6 +303,12 @@ function BottomNavContent() {
       <ProfileModal
         isOpen={isProfileModalOpen}
         onClose={() => setIsProfileModalOpen(false)}
+      />
+
+      {/* Reward Wallet History Modal */}
+      <RewardHistoryModal
+        isOpen={isRewardHistoryOpen}
+        onClose={() => setIsRewardHistoryOpen(false)}
       />
     </>
   );

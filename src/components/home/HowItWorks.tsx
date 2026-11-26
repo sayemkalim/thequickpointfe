@@ -28,7 +28,7 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section className="py-6 sm:py-8 bg-[#F5EBD8]">
+    <section className="py-6 sm:py-8 bg-[#F6EBD9]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-xl mx-auto mb-4 sm:mb-5">
           <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#990000] block mb-0.5">

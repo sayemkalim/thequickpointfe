@@ -35,7 +35,7 @@ const PILLARS = [
 
 export default function WhyChooseUs() {
   return (
-    <section className="py-10 sm:py-16 bg-[#F5EBD8]">
+    <section className="py-10 sm:py-16 bg-[#F6EBD9]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
           <span className="text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1">

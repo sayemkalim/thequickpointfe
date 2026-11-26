@@ -74,7 +74,7 @@ function CategoryContent({
       : [];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9]">
       <Header />
 
       <main className="grow py-8 sm:py-12">
@@ -130,7 +130,7 @@ function CategoryContent({
                     key={n}
                     className="h-80 rounded-3xl bg-[#FFFCF5] border border-[#E8DCC8] animate-pulse p-4 flex flex-col justify-between"
                   >
-                    <div className="w-full aspect-square bg-[#F5EBD8]/60 rounded-2xl" />
+                    <div className="w-full aspect-square bg-[#F6EBD9]/60 rounded-2xl" />
                     <div className="space-y-2 pt-4">
                       <div className="h-4 bg-[#E8DCC8] rounded w-3/4" />
                       <div className="h-3 bg-[#E8DCC8]/60 rounded w-1/2" />
@@ -190,7 +190,7 @@ export default function CategoryPage({
   return (
     <React.Suspense
       fallback={
-        <div className="min-h-screen bg-[#F5EBD8] flex items-center justify-center text-xs text-[#1A1A1A]">
+        <div className="min-h-screen bg-[#F6EBD9] flex items-center justify-center text-xs text-[#1A1A1A]">
           Loading category...
         </div>
       }

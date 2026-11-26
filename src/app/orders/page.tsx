@@ -28,7 +28,7 @@ export default function OrdersHistoryPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#F5EBD8] flex flex-col">
+      <div className="min-h-screen bg-[#F6EBD9] flex flex-col">
         <Header />
         <div className="grow flex items-center justify-center p-4">
           <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-8 text-center max-w-sm space-y-4 shadow-xs">
@@ -84,7 +84,7 @@ export default function OrdersHistoryPage() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9]">
       <Header />
 
       <main className="grow py-8 sm:py-12">

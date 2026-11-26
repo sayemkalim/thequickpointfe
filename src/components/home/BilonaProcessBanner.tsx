@@ -5,7 +5,7 @@ import Image from "next/image";
 
 export default function BilonaProcessBanner() {
   return (
-    <section className="py-4 sm:py-8 bg-[#F5EBD8]" aria-label="Traditional Bilona & Vedic Dairy Process">
+    <section className="py-4 sm:py-8 bg-[#F6EBD9]" aria-label="Traditional Bilona & Vedic Dairy Process">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-center">
           <div className="relative w-full max-w-4xl aspect-[1024/341]">

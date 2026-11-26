@@ -41,6 +41,7 @@ import {
   XCircle,
   Lock,
   AlertCircle,
+  Coins,
 } from "lucide-react";
 
 export default function CartPage() {
@@ -521,7 +522,7 @@ export default function CartPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBD8]">
+    <div className="min-h-screen flex flex-col bg-[#F6EBD9]">
       <Header />
 
       <main className="grow py-3 sm:py-5">
@@ -1078,6 +1079,16 @@ export default function CartPage() {
                       <span>Taxes & Packaging</span>
                       <span className="font-sans font-medium text-xs text-black">Included</span>
                     </div>
+
+                    {/* Instant Potential Reward Points Notice */}
+                    {finalCartTotal >= 100 && (
+                      <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-[11px] text-amber-900 flex items-center gap-2 font-medium">
+                        <Coins className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                        <span>
+                          You will earn <strong>+{Math.floor(finalCartTotal / 100) * 2} Reward Points</strong> on this order!
+                        </span>
+                      </div>
+                    )}
 
                     <div className="pt-2.5 border-t border-[#E8DCC8] flex justify-between items-baseline">
                       <span className="font-sans font-bold text-sm sm:text-base text-black">

@@ -69,7 +69,7 @@ export default function CategoryGrid() {
   }, [api]);
 
   return (
-    <section className="py-8 sm:py-14 bg-[#F5EBD8]">
+    <section className="py-8 sm:py-14 bg-[#F6EBD9]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-8">
@@ -102,7 +102,7 @@ export default function CategoryGrid() {
                   className="group rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-2.5 sm:p-3.5 flex flex-col justify-between hover:shadow-md hover:border-[#990000]/60 transition-all duration-300 relative overflow-hidden h-full shadow-2xs block"
                 >
                   {/* Image Frame */}
-                  <div className="relative aspect-square rounded-2xl overflow-hidden bg-[#F5EBD8] mb-2.5 sm:mb-3">
+                  <div className="relative aspect-square rounded-2xl overflow-hidden bg-[#F6EBD9] mb-2.5 sm:mb-3">
                     <Image
                       src={cat.image}
                       alt={cat.name}

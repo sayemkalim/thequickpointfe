@@ -34,7 +34,7 @@ export default function FeaturedProducts({
   }
 
   return (
-    <section className="pt-8 pb-4 sm:pt-14 sm:pb-6 bg-[#F5EBD8]">
+    <section className="pt-8 pb-4 sm:pt-14 sm:pb-6 bg-[#F6EBD9]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial Header */}
         <div className="flex items-end justify-between mb-5 sm:mb-7">

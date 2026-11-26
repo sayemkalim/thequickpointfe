@@ -2,10 +2,12 @@
 
 import React, { useEffect, useState, use } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import ProductCard from "@/components/product/ProductCard";
 import { useOutletStore } from "@/store/useOutletStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { outletApi } from "@/lib/api/endpoints";
 import { useProducts } from "@/hooks/useDairyData";
 import { Outlet } from "@/types";
@@ -28,6 +30,7 @@ function QrStoreContent({
 }: {
   params: Promise<{ token: string }>;
 }) {
+  const router = useRouter();
   const { token } = use(params);
   const { setQrLock } = useOutletStore();
 
@@ -51,6 +54,13 @@ function QrStoreContent({
             const outlet = res.data.outlet;
             setScannedOutlet(outlet);
             setQrLock(outlet, token);
+
+            // Direct scan: if not authenticated, redirect straight to login
+            const isAuthed = useAuthStore.getState().isAuthenticated;
+            if (!isAuthed) {
+              router.push(`/login?redirect=/store/${encodeURIComponent(token)}`);
+              return;
+            }
           }
         } else {
           if (isMounted) {

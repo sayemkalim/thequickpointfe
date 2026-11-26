@@ -25,6 +25,8 @@ import {
   Phone,
   Lock,
   Building2,
+  RotateCcw,
+  X,
 } from "lucide-react";
 
 interface OutletSelectorModalProps {
@@ -63,10 +65,10 @@ export default function OutletSelectorModal({
             radiusKm: 25,
           });
 
-          if (res.success && res.data) {
+          if (res.success && res.data && res.data.length > 0) {
             setNearbyOutlets(res.data);
           } else {
-            setLocationError("No active outlets found within 25km of your location.");
+            setNearbyOutlets([]);
           }
         } catch (err: unknown) {
           const error = err as Error;
@@ -94,6 +96,12 @@ export default function OutletSelectorModal({
     if (success) {
       onClose();
     }
+  };
+
+  const handleReset = () => {
+    setSearchQuery("");
+    setNearbyOutlets(null);
+    setLocationError(null);
   };
 
   const rawList = nearbyOutlets || allOutlets || [];
@@ -190,10 +198,37 @@ export default function OutletSelectorModal({
             placeholder="Search by area, locality, or city (e.g. Patna, Gaya)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 h-11"
+            className="pl-10 pr-10 h-11"
             disabled={isQrLocked}
           />
+          {searchQuery && !isQrLocked && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="absolute right-3 top-3.5 text-[#666666] hover:text-black transition-colors cursor-pointer"
+              aria-label="Clear search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
+
+        {/* Active Location Filter Banner */}
+        {nearbyOutlets !== null && (
+          <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#FFF4B8]/60 border border-[#E8DCC8] text-xs">
+            <span className="text-[#990000] font-semibold flex items-center gap-1.5">
+              <Navigation className="w-3.5 h-3.5 text-[#990000]" />
+              <span>Stores near your location ({filteredList.length})</span>
+            </span>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="text-xs font-bold text-black hover:text-[#990000] underline cursor-pointer"
+            >
+              Show All Stores
+            </button>
+          </div>
+        )}
 
         {/* Outlets Listing */}
         <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1">
@@ -202,12 +237,32 @@ export default function OutletSelectorModal({
               Loading QuickPoint stores...
             </div>
           ) : displayList.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#1A1A1A] bg-[#FFF4B8]/30 rounded-2xl p-4">
-              <Building2 className="w-6 h-6 text-[#1A1A1A]/50 mx-auto mb-1.5" />
-              <p className="font-sans font-bold text-black">No stores found matching &quot;{searchQuery}&quot;</p>
-              <p className="text-[#1A1A1A] mt-0.5">
-                Try searching for Patna, Gaya, Muzaffarpur, or check spelling.
+            <div className="py-7 px-4 text-center text-xs text-[#1A1A1A] bg-[#FFF4B8]/30 border border-[#E8DCC8] rounded-2xl flex flex-col items-center justify-center space-y-2">
+              <div className="w-10 h-10 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] flex items-center justify-center text-[#990000]">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <p className="font-sans font-bold text-sm text-black">
+                {searchQuery
+                  ? `No stores found matching "${searchQuery}"`
+                  : nearbyOutlets !== null
+                  ? "No stores found near your current location"
+                  : "No stores found"}
               </p>
+              <p className="text-xs text-[#555555] max-w-sm">
+                {nearbyOutlets !== null
+                  ? "We currently service outlets across Bihar. Reset to see all available stores."
+                  : "Try searching for Patna, Gaya, Barbigha, or check spelling."}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleReset}
+                className="mt-2 rounded-full border-[#990000] bg-white text-[#990000] hover:bg-[#990000] hover:text-white font-semibold text-xs px-4 py-2 gap-1.5 transition-all shadow-2xs hover:shadow-xs cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset & Show All Stores</span>
+              </Button>
             </div>
           ) : (
             displayList.map((outlet) => {

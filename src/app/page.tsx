@@ -21,7 +21,7 @@ export default function HomePage() {
       <Header />
       <main className="grow">
         <HeroBanner onOpenOutletModal={() => setIsOutletModalOpen(true)} />
-        <CategoryGrid />
+        {/* <CategoryGrid /> */}
         <FeaturedProducts onOpenOutletModal={() => setIsOutletModalOpen(true)} />
         <BilonaProcessBanner />
         <BiharTreasures onOpenOutletModal={() => setIsOutletModalOpen(true)} />

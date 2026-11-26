@@ -22,9 +22,10 @@ import {
   orderApi,
   outletApi,
   addressApi,
+  rewardApi,
   CreateOrderPayload,
 } from "@/lib/api/endpoints";
-import { SavedAddress } from "@/types";
+import { SavedAddress, RewardSummary } from "@/types";
 import SavedAddressesSection from "@/components/address/SavedAddressesSection";
 import { formatPrice, cn } from "@/lib/utils";
 import { lookupPincode, fetchLocationByPincode } from "@/lib/pincode";
@@ -55,6 +56,8 @@ import {
   Tag,
   X,
   Lock,
+  Coins,
+  Gift,
 } from "lucide-react";
 
 declare global {
@@ -195,6 +198,26 @@ export default function CheckoutPage() {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
+  // Reward Points State
+  const [rewardSummary, setRewardSummary] = useState<RewardSummary | null>(null);
+  const [useRewardPoints, setUseRewardPoints] = useState(false);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      rewardApi
+        .getSummary()
+        .then((res) => {
+          if (res.success && res.data) {
+            setRewardSummary(res.data);
+          }
+        })
+        .catch((e) => console.warn("Failed to load rewards:", e));
+    } else {
+      setRewardSummary(null);
+      setUseRewardPoints(false);
+    }
+  }, [isAuthenticated]);
+
   // If a mixed cart with conflict reaches checkout, redirect to cart for clean 1-click split
   useEffect(() => {
     if (mounted && isFulfillmentConflict) {
@@ -287,7 +310,20 @@ export default function CheckoutPage() {
   const count = mounted ? totalItems() : 0;
   const deliveryFee = 0; // Free delivery
   const couponDiscount = mounted ? calculateCouponDiscount(appliedCoupon, cartSubtotal) : 0;
-  const totalAmount = Math.max(0, cartSubtotal + deliveryFee - couponDiscount);
+  const subtotalAfterCoupon = Math.max(0, cartSubtotal - couponDiscount);
+
+  // Reward points calculation (Min order ₹100 earns 2 pts per ₹100, Min 100 pts to redeem, 1 pt = ₹1)
+  const userRewardBalance = rewardSummary?.balance ?? user?.rewardPoints ?? 0;
+  const canRedeemRewards = userRewardBalance >= 100;
+  const maxRedeemablePoints = canRedeemRewards
+    ? Math.min(userRewardBalance, Math.floor(subtotalAfterCoupon))
+    : 0;
+  const rewardDiscount =
+    useRewardPoints && canRedeemRewards ? maxRedeemablePoints : 0;
+  const payableSubtotal = Math.max(0, subtotalAfterCoupon - rewardDiscount);
+  const totalAmount = Math.max(0, payableSubtotal + deliveryFee);
+  const potentialPointsEarned =
+    payableSubtotal >= 100 ? Math.floor(payableSubtotal / 100) * 2 : 0;
 
   if (!mounted) {
     return (
@@ -540,6 +576,8 @@ export default function CheckoutPage() {
           },
           shippingCost: 0,
           ...couponFields,
+          redeemRewardPoints: useRewardPoints && canRedeemRewards,
+          rewardPointsToRedeem: useRewardPoints && canRedeemRewards ? maxRedeemablePoints : 0,
         };
       } else {
         const couponDiscountVal = Number(couponDiscount || 0);
@@ -591,6 +629,8 @@ export default function CheckoutPage() {
           customerEmail: customerEmail.trim() || undefined,
           guestInfo: guestInfoData,
           ...couponFields,
+          redeemRewardPoints: useRewardPoints && canRedeemRewards,
+          rewardPointsToRedeem: useRewardPoints && canRedeemRewards ? maxRedeemablePoints : 0,
         };
       }
 
@@ -920,7 +960,7 @@ export default function CheckoutPage() {
                 <AlertTriangle className="w-5 h-5 text-[#8b1e1e] shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <p className="font-sans font-bold text-sm sm:text-base text-[#111111]">
-                    🥛 Fresh dairy products ({dairyItems.map((i) => `"${i.name}"`).join(", ")}) are only available for Store Takeaway. Please remove them or switch to Store Takeaway.
+                    Fresh dairy products ({dairyItems.map((i) => `"${i.name}"`).join(", ")}) are only available for Store Takeaway. Please remove them or switch to Store Takeaway.
                   </p>
                   <p className="text-xs sm:text-[13px] text-[#555555] leading-relaxed">
                     Fresh farm milk, bilona curd, and malai paneer are cold-chain perishable items served strictly at physical store counters and cannot be delivered via central home delivery.
@@ -1343,6 +1383,85 @@ export default function CheckoutPage() {
                   </div>
                 )}
 
+                {/* Reward Points Wallet Redemption */}
+                <div className="pt-2.5 border-t border-[#E8DCC8] space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-black flex items-center gap-1.5">
+                      <Coins className="w-4 h-4 text-amber-600" />
+                      <span>Reward Wallet</span>
+                    </span>
+                    {isAuthenticated && (
+                      <span className="font-bold text-xs text-[#990000]">
+                        {userRewardBalance} Points ({formatPrice(userRewardBalance)})
+                      </span>
+                    )}
+                  </div>
+
+                  {!isAuthenticated ? (
+                    <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-[11px] text-amber-900 flex items-center justify-between gap-2">
+                      <span>Log in to earn &amp; redeem reward points.</span>
+                      <button
+                        type="button"
+                        onClick={() => setIsLoginModalOpen(true)}
+                        className="font-bold underline text-[#990000] shrink-0 cursor-pointer"
+                      >
+                        Login
+                      </button>
+                    </div>
+                  ) : userRewardBalance < 100 ? (
+                    <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] space-y-1 text-[11px] text-[#555555]">
+                      <p className="font-semibold text-black">
+                        Current Balance: {userRewardBalance} Points ({formatPrice(userRewardBalance)})
+                      </p>
+                      <p className="text-[10px] text-[#666666] leading-relaxed">
+                        Redemption unlocks when your wallet reaches 100 points (₹100). Points keep accumulating with every order without any upper limit.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="p-3.5 rounded-xl bg-[#FFF4B8]/50 border-2 border-amber-300/80 space-y-2">
+                      <div className="flex items-center justify-between text-xs pb-1 border-b border-amber-200/80">
+                        <span className="font-bold text-emerald-800 flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Redemption Unlocked</span>
+                        </span>
+                        <span className="font-black text-black">
+                          {userRewardBalance} Points Available
+                        </span>
+                      </div>
+                      <label className="flex items-start gap-2.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={useRewardPoints}
+                          onChange={(e) => setUseRewardPoints(e.target.checked)}
+                          className="mt-0.5 rounded border-[#C5A88B] text-[#990000] focus:ring-[#990000] h-4 w-4 cursor-pointer"
+                        />
+                        <div className="text-xs">
+                          <span className="font-bold text-black block">
+                            Redeem {maxRedeemablePoints} Points (Save {formatPrice(maxRedeemablePoints)})
+                          </span>
+                          <span className="text-[11px] text-[#555555]">
+                            1 Point = ₹1. Uncheck if you prefer to save points for future orders.
+                          </span>
+                        </div>
+                      </label>
+                    </div>
+                  )}
+
+                  {/* Points Earning Notice */}
+                  {potentialPointsEarned > 0 ? (
+                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-2 font-medium">
+                      <Gift className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                      <span>
+                        You will earn <strong>+{potentialPointsEarned} Points ({formatPrice(potentialPointsEarned)})</strong> on this order. Points keep growing with every purchase!
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="text-[10px] text-[#777777] px-0.5">
+                      Earn 2 points for every ₹100 spent (min order ₹100). Points have no maximum cap.
+                    </p>
+                  )}
+                </div>
+
                 {/* Subtotals & Delivery */}
                 <div className="border-t border-[#E8DCC8] pt-3.5 space-y-2.5 text-xs sm:text-sm">
                   <div className="flex justify-between items-center text-[#1A1A1A]">
@@ -1360,6 +1479,18 @@ export default function CheckoutPage() {
                       </span>
                       <span className="font-sans font-bold text-xs sm:text-sm text-[#8b1e1e]">
                         -{formatPrice(couponDiscount)}
+                      </span>
+                    </div>
+                  )}
+
+                  {rewardDiscount > 0 && (
+                    <div className="flex justify-between items-center text-[#1A1A1A]">
+                      <span className="flex items-center gap-1.5 font-normal text-[#333333]">
+                        <Coins className="w-3.5 h-3.5 text-amber-600" />
+                        <span>Reward Points ({maxRedeemablePoints} pts)</span>
+                      </span>
+                      <span className="font-sans font-bold text-xs sm:text-sm text-emerald-700">
+                        -{formatPrice(rewardDiscount)}
                       </span>
                     </div>
                   )}

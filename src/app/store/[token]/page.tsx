@@ -43,6 +43,18 @@ function QrStoreContent({
   useEffect(() => {
     let isMounted = true;
 
+    // If customer is not authenticated, lock token and immediately redirect to login
+    const isAuthed = useAuthStore.getState().isAuthenticated;
+    if (!isAuthed && token) {
+      outletApi.scanQrToken(token).then((res) => {
+        if (res.success && res.data?.outlet) {
+          setQrLock(res.data.outlet, token);
+        }
+      }).catch((e) => console.warn(e));
+      router.replace(`/login?storeToken=${encodeURIComponent(token)}&redirect=/store/${encodeURIComponent(token)}`);
+      return;
+    }
+
     async function loadQrOutlet() {
       setIsLoading(true);
       setError(null);
@@ -54,13 +66,6 @@ function QrStoreContent({
             const outlet = res.data.outlet;
             setScannedOutlet(outlet);
             setQrLock(outlet, token);
-
-            // Direct scan: if not authenticated, redirect straight to login
-            const isAuthed = useAuthStore.getState().isAuthenticated;
-            if (!isAuthed) {
-              router.push(`/login?redirect=/store/${encodeURIComponent(token)}`);
-              return;
-            }
           }
         } else {
           if (isMounted) {
@@ -89,7 +94,7 @@ function QrStoreContent({
     return () => {
       isMounted = false;
     };
-  }, [token, setQrLock]);
+  }, [token, setQrLock, router]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F5EBD8]">

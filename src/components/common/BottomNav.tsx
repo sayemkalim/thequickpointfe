@@ -13,6 +13,7 @@ import {
   MapPin,
   LogOut,
   ChevronRight,
+  Coins,
 } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 import LoginModal from "@/components/auth/LoginModal";
@@ -211,6 +212,28 @@ function BottomNavContent() {
                 </div>
                 <ChevronRight className="w-4 h-4 text-[#888888]" />
               </button>
+
+              <Link
+                href="/profile?tab=rewards"
+                onClick={() => setIsAccountSheetOpen(false)}
+                className="flex items-center justify-between p-3 rounded-2xl hover:bg-[#FAF5ED] active:bg-[#FFF4B8]/40 transition-colors border border-transparent hover:border-[#E8DCC8]"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-[#FFF4B8] text-amber-700 flex items-center justify-center">
+                    <Coins className="w-4 h-4 text-amber-600" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold text-xs text-black">Reward Wallet</span>
+                      <span className="text-[10px] font-bold text-[#990000] bg-[#FFF4B8] px-1.5 py-0.5 rounded-full">
+                        {user.rewardPoints || 0} pts
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-[#666666]">View points balance & transaction history</span>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-[#888888]" />
+              </Link>
 
               <Link
                 href="/orders"

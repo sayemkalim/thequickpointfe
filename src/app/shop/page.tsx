@@ -12,7 +12,7 @@ import { useOutletStore } from "@/store/useOutletStore";
 import { Button } from "@/ui/button";
 import { Product } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FilterX, X } from "lucide-react";
+import { FilterX, X, Check, Leaf, Package, Zap } from "lucide-react";
 
 // Categorized Filter Chips
 const DAIRY_CATEGORIES = [
@@ -267,28 +267,28 @@ function ShopContent() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
               <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-4 text-center space-y-1">
                 <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
-                  ✓
+                  <Check className="w-4 h-4" />
                 </div>
-                <h4 className="font-sans font-bold text-sm text-black">100% Pure & Tested</h4>
+                <h4 className="font-sans font-bold text-sm text-black">100% Pure &amp; Tested</h4>
                 <p className="text-[11px] text-[#1A1A1A]">Zero chemical additives or synthetic adulteration.</p>
               </div>
               <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-4 text-center space-y-1">
                 <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
-                  🌱
+                  <Leaf className="w-4 h-4" />
                 </div>
                 <h4 className="font-sans font-bold text-sm text-black">Daily Farm Fresh</h4>
                 <p className="text-[11px] text-[#1A1A1A]">Sourced directly from local indigenous farms.</p>
               </div>
               <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-4 text-center space-y-1">
                 <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
-                  🏺
+                  <Package className="w-4 h-4" />
                 </div>
                 <h4 className="font-sans font-bold text-sm text-black">Traditional Churn</h4>
                 <p className="text-[11px] text-[#1A1A1A]">Slow-crafted with heritage wooden bilona methods.</p>
               </div>
               <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-4 text-center space-y-1">
                 <div className="w-8 h-8 rounded-full bg-[#990000]/10 text-[#990000] flex items-center justify-center mx-auto text-sm font-bold">
-                  ⚡
+                  <Zap className="w-4 h-4" />
                 </div>
                 <h4 className="font-sans font-bold text-sm text-black">Instant Store Pickup</h4>
                 <p className="text-[11px] text-[#1A1A1A]">Order online, collect immediately at counter.</p>

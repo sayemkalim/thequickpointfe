@@ -151,16 +151,8 @@ export default function OutletSelectorModal({
                 Connected via Store QR: {selectedOutlet.name}
               </p>
               <p className="text-[#1A1A1A] mt-0.5">
-                Your order is currently locked to this store.
+                Your order is securely locked to this store for immediate counter pickup.
               </p>
-              <button
-                onClick={() => {
-                  unlockOutlet();
-                }}
-                className="mt-1.5 text-xs font-semibold text-[#990000] hover:underline cursor-pointer"
-              >
-                Unlock to select another store
-              </button>
             </div>
           </div>
         )}

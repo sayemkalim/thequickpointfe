@@ -9,6 +9,8 @@ import {
   User,
   SavedAddress,
   CreateAddressDto,
+  RewardSummary,
+  RewardTransaction,
 } from "@/types";
 
 // ==========================================
@@ -411,6 +413,8 @@ export interface CreateOrderPayload {
   final_total_amount?: number;
   discountedTotalAmount?: number;
   discounted_total_amount?: number;
+  redeemRewardPoints?: boolean;
+  rewardPointsToRedeem?: number;
 }
 
 export interface VerifyOrderPaymentPayload {
@@ -625,6 +629,42 @@ export const orderApi = {
   getRazorpayConfig: async (): Promise<ApiResponse<RazorpayConfigResponse>> => {
     const response = await apiClient.get<ApiResponse<RazorpayConfigResponse>>(
       "/api/order/razorpay/config"
+    );
+    return response.data;
+  },
+};
+
+export const rewardApi = {
+  getSummary: async (): Promise<ApiResponse<RewardSummary>> => {
+    const response = await apiClient.get<ApiResponse<RewardSummary>>(
+      "/api/reward/summary"
+    );
+    return response.data;
+  },
+
+  getTransactions: async (
+    page = 1,
+    limit = 20
+  ): Promise<ApiResponse<RewardTransaction[]>> => {
+    const response = await apiClient.get<ApiResponse<RewardTransaction[]>>(
+      `/api/reward/transactions?page=${page}&limit=${limit}`
+    );
+    return response.data;
+  },
+
+  getPreview: async (
+    subtotal: number
+  ): Promise<
+    ApiResponse<{
+      subtotal: number;
+      pointsToEarn: number;
+      pointsValueInRupees: number;
+      minOrderToEarn: number;
+      minPointsToRedeem: number;
+    }>
+  > => {
+    const response = await apiClient.get<ApiResponse<any>>(
+      `/api/reward/preview?subtotal=${subtotal}`
     );
     return response.data;
   },

@@ -21,7 +21,6 @@ import {
   PackageX,
   CreditCard,
   MessageCircle,
-  Sparkles,
 } from "lucide-react";
 
 export default function RefundPage() {
@@ -59,7 +58,7 @@ export default function RefundPage() {
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-amber-200/90 font-medium">
                 <span className="flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
                   Instant Counter Replacement
                 </span>
                 <span>•</span>
@@ -73,7 +72,7 @@ export default function RefundPage() {
           {/* 3 Step Visual Refund Timeline with Vibrant Color Accents */}
           <div className="space-y-3">
             <h3 className="font-sans font-black text-xs uppercase tracking-widest text-[#990000] px-1 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#990000]" />
+              <RotateCcw className="w-3.5 h-3.5 text-[#990000]" />
               <span>How Fast Refunds Work</span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">

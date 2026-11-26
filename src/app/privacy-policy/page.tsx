@@ -15,7 +15,6 @@ import {
   Phone,
   MapPin,
   ArrowRight,
-  Sparkles,
 } from "lucide-react";
 
 export default function PrivacyPolicyPage() {
@@ -52,7 +51,7 @@ export default function PrivacyPolicyPage() {
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-amber-200/90 font-medium">
                 <span className="flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
                   RBI-Authorized Gateways
                 </span>
                 <span>•</span>

@@ -112,6 +112,29 @@ export interface User {
   name?: string;
   phone: string;
   email?: string;
+  rewardPoints?: number;
+}
+
+export interface RewardTransaction {
+  _id: string;
+  type: "earned" | "redeemed" | "refunded" | "adjusted";
+  points: number;
+  amount: number;
+  orderId?: string;
+  orderNumber?: string;
+  description: string;
+  balanceAfter: number;
+  createdAt: string;
+}
+
+export interface RewardSummary {
+  balance: number;
+  valueInRupees: number;
+  minRedeemThreshold: number;
+  canRedeem: boolean;
+  pointsPerHundred: number;
+  minOrderToEarn: number;
+  recentTransactions: RewardTransaction[];
 }
 
 export interface SavedAddress {
@@ -219,6 +242,10 @@ export interface Order {
   totalAmount: number;
   discountedTotalAmount?: number;
   finalTotalAmount?: number;
+  couponDiscountAmount?: number;
+  rewardPointsEarned?: number;
+  rewardPointsRedeemed?: number;
+  rewardDiscountAmount?: number;
   status: "pending" | "confirmed" | "processing" | "shipped" | "out_for_delivery" | "delivered" | "cancelled";
   paymentStatus: "pending" | "paid" | "failed" | "cancelled";
   paymentMode?: "ONLINE" | "COD" | "UPI";

@@ -13,7 +13,6 @@ import {
   Mail,
   MapPin,
   ArrowRight,
-  Sparkles,
 } from "lucide-react";
 
 export default function TermsPage() {
@@ -50,7 +49,7 @@ export default function TermsPage() {
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-amber-200/90 font-medium">
                 <span className="flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  <Store className="w-3.5 h-3.5 text-amber-300" />
                   ₹0 Store Takeaway
                 </span>
                 <span>•</span>

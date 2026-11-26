@@ -17,6 +17,8 @@ import {
   Home,
   Info,
   Phone,
+  Coins,
+  Lock,
 } from "lucide-react";
 import { Button } from "@/ui/button";
 import { Badge } from "@/ui/badge";
@@ -37,7 +39,7 @@ const NAV_LINKS = [
 function HeaderContent() {
   const router = useRouter();
   const pathname = usePathname();
-  const { selectedOutlet } = useOutletStore();
+  const { selectedOutlet, isQrLocked } = useOutletStore();
   const { totalItems } = useCartStore();
   const { user, isAuthenticated, logout } = useAuthStore();
 
@@ -157,18 +159,32 @@ function HeaderContent() {
               {/* Outlet Selector Pill (Desktop) */}
               <div className="hidden md:flex items-center">
                 <button
-                  onClick={() => setIsOutletModalOpen(true)}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs transition-all cursor-pointer shadow-2xs ${
-                    selectedOutlet
-                      ? "bg-[#FFFCF5] border-[#E8DCC8] text-black hover:border-[#990000]"
-                      : "bg-[#FFF4B8] border-[#E8DCC8] text-[#990000] hover:bg-[#ffe980]"
+                  type="button"
+                  onClick={() => !isQrLocked && setIsOutletModalOpen(true)}
+                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs transition-all shadow-2xs ${
+                    isQrLocked
+                      ? "bg-[#FFF4B8] border-[#990000]/30 text-[#990000] cursor-default"
+                      : selectedOutlet
+                      ? "bg-[#FFFCF5] border-[#E8DCC8] text-black hover:border-[#990000] cursor-pointer"
+                      : "bg-[#FFF4B8] border-[#E8DCC8] text-[#990000] hover:bg-[#ffe980] cursor-pointer"
                   }`}
+                  title={isQrLocked ? "Store is locked via QR Code scan" : "Select Store"}
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#990000]" />
+                  {isQrLocked ? (
+                    <Lock className="w-3.5 h-3.5 text-[#990000]" />
+                  ) : (
+                    <MapPin className="w-3.5 h-3.5 text-[#990000]" />
+                  )}
                   <span className="font-medium text-[13px] truncate max-w-[130px]">
                     {selectedOutlet ? selectedOutlet.name : "Select Bihar Store"}
                   </span>
-                  <ChevronDown className="w-3 h-3 text-[#1A1A1A]" />
+                  {isQrLocked ? (
+                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-[#990000]/40 text-[#990000] font-bold">
+                      Locked
+                    </Badge>
+                  ) : (
+                    <ChevronDown className="w-3 h-3 text-[#1A1A1A]" />
+                  )}
                 </button>
               </div>
 
@@ -230,7 +246,30 @@ function HeaderContent() {
                           <p className="text-[13px] text-[#1A1A1A] font-mono truncate">
                             {user.phone}
                           </p>
+                          <Link
+                            href="/profile?tab=rewards"
+                            onClick={() => setIsUserDropdownOpen(false)}
+                            className="mt-2 flex items-center justify-between text-[11px] bg-[#FFF4B8]/60 hover:bg-[#FFF4B8] px-2.5 py-1.5 rounded-lg border border-[#E8DCC8] transition-colors cursor-pointer group"
+                            title="View Reward Wallet & History"
+                          >
+                            <span className="flex items-center gap-1 font-semibold text-amber-800">
+                              <Coins className="w-3 h-3 text-amber-600" />
+                              <span>Reward Wallet</span>
+                            </span>
+                            <span className="font-bold text-[#990000] group-hover:underline">
+                              {user.rewardPoints || 0} pts &rarr;
+                            </span>
+                          </Link>
                         </div>
+
+                        <Link
+                          href="/profile?tab=rewards"
+                          onClick={() => setIsUserDropdownOpen(false)}
+                          className="flex items-center gap-2 px-4 py-2.5 text-black hover:bg-[#FFF4B8]/40 transition-colors"
+                        >
+                          <Coins className="w-3.5 h-3.5 text-amber-600" />
+                          <span>Reward Wallet & History</span>
+                        </Link>
 
                         <button
                           type="button"
@@ -327,18 +366,25 @@ function HeaderContent() {
           {pathname === "/" && (
             <div className="md:hidden pb-2.5">
               <button
-                onClick={() => setIsOutletModalOpen(true)}
-                className="w-full flex items-center justify-between px-3 py-1.5 rounded-full border border-[#E8DCC8] bg-[#FFFCF5] text-[13px] font-medium"
+                type="button"
+                onClick={() => !isQrLocked && setIsOutletModalOpen(true)}
+                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-full border border-[#E8DCC8] text-[13px] font-medium ${
+                  isQrLocked ? "bg-[#FFF4B8] border-[#990000]/30 cursor-default" : "bg-[#FFFCF5] cursor-pointer"
+                }`}
               >
                 <div className="flex items-center gap-1.5 truncate">
-                  <MapPin className="w-3 h-3 text-[#990000] shrink-0" />
+                  {isQrLocked ? (
+                    <Lock className="w-3 h-3 text-[#990000] shrink-0" />
+                  ) : (
+                    <MapPin className="w-3 h-3 text-[#990000] shrink-0" />
+                  )}
                   <span className="text-[#1A1A1A] shrink-0">Store:</span>
                   <span className="font-semibold text-black truncate max-w-[190px]">
                     {selectedOutlet ? `${selectedOutlet.name} (${selectedOutlet.address?.city || "Bihar"})` : "Select Bihar Store"}
                   </span>
                 </div>
-                <Badge variant="accent" className="text-[11px] px-2 py-0.5 shrink-0 ml-1">
-                  {selectedOutlet ? "Change" : "Select"}
+                <Badge variant={isQrLocked ? "primary" : "accent"} className="text-[11px] px-2 py-0.5 shrink-0 ml-1">
+                  {isQrLocked ? "Locked" : selectedOutlet ? "Change" : "Select"}
                 </Badge>
               </button>
             </div>

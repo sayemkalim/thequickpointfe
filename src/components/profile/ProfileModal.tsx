@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   Dialog,
   DialogContent,
@@ -8,8 +9,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/ui/dialog";
-import { authApi } from "@/lib/api/endpoints";
+import { authApi, rewardApi } from "@/lib/api/endpoints";
 import { useAuthStore } from "@/store/useAuthStore";
+import { RewardSummary } from "@/types";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import {
@@ -20,6 +22,9 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
+  Coins,
+  Gift,
+  ArrowRight,
 } from "lucide-react";
 
 interface ProfileModalProps {
@@ -35,6 +40,7 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [rewardSummary, setRewardSummary] = useState<RewardSummary | null>(null);
 
   // Sync state when modal opens
   useEffect(() => {
@@ -43,6 +49,15 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
       setEmail(user.email || "");
       setErrorMessage(null);
       setSuccessMessage(null);
+
+      rewardApi
+        .getSummary()
+        .then((res) => {
+          if (res.success && res.data) {
+            setRewardSummary(res.data);
+          }
+        })
+        .catch(() => {});
     }
   }, [isOpen, user]);
 
@@ -120,6 +135,49 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
             <span>{errorMessage}</span>
           </div>
         )}
+
+        {/* Reward Wallet Card */}
+        <div className="mt-3 p-3.5 rounded-2xl bg-[#FFF4B8]/50 border border-[#E8DCC8] space-y-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5 font-bold text-xs text-black">
+              <Coins className="w-4 h-4 text-amber-600" />
+              <span>Reward Wallet</span>
+            </div>
+            <span className="font-sans font-black text-xs text-[#990000]">
+              {rewardSummary ? rewardSummary.balance : user.rewardPoints || 0} Points (₹
+              {rewardSummary ? rewardSummary.balance : user.rewardPoints || 0})
+            </span>
+          </div>
+
+          {(rewardSummary ? rewardSummary.balance : user.rewardPoints || 0) < 100 ? (
+            <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] space-y-1 text-[11px] text-[#555555]">
+              <p className="font-semibold text-black">
+                Current Balance: {rewardSummary ? rewardSummary.balance : user.rewardPoints || 0} Points
+              </p>
+              <p className="text-[10px] text-[#666666] leading-relaxed">
+                Earn 2 points per ₹100 spent (min order ₹100). Redemption starts once you collect 100 points (₹100). Points keep growing with every purchase without any limit.
+              </p>
+            </div>
+          ) : (
+            <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-2 font-medium">
+              <Gift className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+              <span>
+                Redemption unlocked! You have ₹{rewardSummary ? rewardSummary.balance : user.rewardPoints || 0} worth of points. Redeem anytime or keep saving.
+              </span>
+            </div>
+          )}
+
+          <div className="pt-0.5 flex items-center justify-end">
+            <Link
+              href="/profile?tab=rewards"
+              onClick={onClose}
+              className="text-[11px] font-semibold text-[#990000] hover:underline inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span>View Points &amp; Wallet History</span>
+              <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+        </div>
 
         <form onSubmit={handleSave} className="space-y-4 mt-3">
           {/* Mobile Phone (read-only verified) */}

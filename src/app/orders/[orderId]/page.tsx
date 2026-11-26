@@ -30,6 +30,8 @@ import {
   Download,
   Loader2,
   FileText,
+  Coins,
+  Gift,
 } from "lucide-react";
 
 function OrderDetailsContent({
@@ -454,10 +456,34 @@ function OrderDetailsContent({
                     </div>
                   )}
 
+                  {Number(order.rewardDiscountAmount || 0) > 0 && (
+                    <div className="flex justify-between text-[#1A1A1A]">
+                      <span className="flex items-center gap-1.5">
+                        <Coins className="w-3.5 h-3.5 text-amber-600" />
+                        <span>Reward Points Redeemed ({order.rewardPointsRedeemed || 0} pts)</span>
+                      </span>
+                      <span className="font-sans font-bold text-xs sm:text-sm text-emerald-700">
+                        -{formatPrice(Number(order.rewardDiscountAmount))}
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex justify-between text-[#1A1A1A]">
                     <span>Taxes &amp; Packaging</span>
                     <span className="font-medium text-black">Included</span>
                   </div>
+
+                  {Number(order.rewardPointsEarned || 0) > 0 && (
+                    <div className="flex justify-between text-xs text-emerald-800 bg-emerald-50/80 p-2 rounded-xl border border-emerald-200">
+                      <span className="flex items-center gap-1.5 font-medium">
+                        <Gift className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>Reward Points Earned</span>
+                      </span>
+                      <span className="font-sans font-bold text-emerald-700">
+                        +{order.rewardPointsEarned} pts ({formatPrice(order.rewardPointsEarned || 0)})
+                      </span>
+                    </div>
+                  )}
 
                   <div className="pt-3 border-t border-[#E8DCC8] flex justify-between items-baseline">
                     <span className="font-sans font-bold text-base text-black">Total Paid</span>

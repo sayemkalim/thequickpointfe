@@ -5,11 +5,12 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
-import { authApi } from "@/lib/api/endpoints";
+import { authApi, outletApi } from "@/lib/api/endpoints";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useOutletStore } from "@/store/useOutletStore";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
-import { ArrowRight, ShieldCheck, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { ArrowRight, ShieldCheck, CheckCircle2, AlertCircle, Loader2, Lock } from "lucide-react";
 
 function LoginContent() {
   const router = useRouter();
@@ -17,6 +18,21 @@ function LoginContent() {
   const redirect = searchParams.get("redirect") || "/";
 
   const { login, isAuthenticated } = useAuthStore();
+  const { setQrLock, selectedOutlet, isQrLocked } = useOutletStore();
+
+  const storeTokenParam =
+    searchParams.get("storeToken") ||
+    (redirect.startsWith("/store/") ? redirect.replace("/store/", "").split("?")[0] : null);
+
+  React.useEffect(() => {
+    if (storeTokenParam) {
+      outletApi.scanQrToken(storeTokenParam).then((res) => {
+        if (res.success && res.data?.outlet) {
+          setQrLock(res.data.outlet, storeTokenParam);
+        }
+      }).catch((e) => console.warn("Failed to lock store from token:", e));
+    }
+  }, [storeTokenParam, setQrLock]);
 
   React.useEffect(() => {
     if (isAuthenticated) {
@@ -144,6 +160,12 @@ function LoginContent() {
           <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-8 sm:p-10 space-y-6 shadow-xs">
             {/* Header Brand */}
             <div className="text-center space-y-2">
+              {isQrLocked && selectedOutlet && (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-[11px] font-semibold text-[#990000] mb-1">
+                  <Lock className="w-3 h-3" />
+                  <span>Store Locked: {selectedOutlet.name}</span>
+                </div>
+              )}
               <div className="flex justify-center pt-1 pb-1">
                 <div className="relative h-10 sm:h-12 w-52 sm:w-60 aspect-[1024/177] shrink-0">
                   <Image

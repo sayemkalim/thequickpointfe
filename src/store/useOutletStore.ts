@@ -107,6 +107,9 @@ export const useOutletStore = create<OutletState>()(
     {
       name: "qp_outlet",
       onRehydrateStorage: () => (state) => {
+        if (state) {
+          state.isQrLocked = false;
+        }
         if (state?.selectedOutlet?._id) {
           state.loadOutletInventory(state.selectedOutlet._id);
         }

@@ -51,7 +51,7 @@ export default function WhyChooseUs() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
           <span className="text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1.5">
-            The QuickPoint Standard
+            The Quick Point Standard
           </span>
           <h2 className="font-sans font-bold text-3xl sm:text-4xl text-black tracking-tight">
             Why Families Across Bihar Trust Us

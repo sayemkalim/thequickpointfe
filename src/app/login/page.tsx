@@ -18,7 +18,7 @@ function LoginContent() {
   const redirect = searchParams.get("redirect") || "/";
 
   const { login, isAuthenticated } = useAuthStore();
-  const { setQrLock, selectedOutlet, isQrLocked } = useOutletStore();
+  const { setQrLock, selectedOutlet } = useOutletStore();
 
   const storeTokenParam =
     searchParams.get("storeToken") ||

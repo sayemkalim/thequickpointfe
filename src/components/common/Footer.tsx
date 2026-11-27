@@ -43,7 +43,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-xs sm:text-sm text-black leading-relaxed max-w-xs font-normal">
-              Bringing the wisdom and flavors of Old Bharat to today&apos;s tables — that&apos;s the QuickPoint promise.
+              Bringing the wisdom and flavors of Old Bharat to today&apos;s tables — that&apos;s the Quick Point promise.
             </p>
           </div>
 

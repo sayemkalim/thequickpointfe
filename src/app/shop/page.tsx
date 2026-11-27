@@ -9,7 +9,6 @@ import ProductCard from "@/components/product/ProductCard";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
 import { useProducts } from "@/hooks/useDairyData";
 import { useOutletStore } from "@/store/useOutletStore";
-import { resolveProductAvailability } from "@/store/useCartStore";
 import { Button } from "@/ui/button";
 import { Product } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,12 +26,11 @@ const DAIRY_CATEGORIES = [
 
 function ShopContent() {
   const searchParams = useSearchParams();
-  const { selectedOutlet, isQrLocked, outletInventoryMap } = useOutletStore();
+  const { selectedOutlet } = useOutletStore();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<"featured" | "price_asc" | "price_desc" | "best_seller">("featured");
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
-  const [onlyAvailableStock, setOnlyAvailableStock] = useState<boolean>(true);
 
   // Sync category & search from URL
   React.useEffect(() => {
@@ -50,33 +48,21 @@ function ShopContent() {
     search: searchQuery || undefined,
     category: selectedCategory !== "all" ? selectedCategory : undefined,
     outletId: selectedOutlet?._id || undefined,
+    per_page: 50,
   });
 
-  // Extract products from API - strictly real products only, no mock/dummy data
+  // Extract products from API - last product added in DB appears first
   const rawProducts: Product[] = useMemo(() => {
     if (apiData?.data && Array.isArray(apiData.data)) {
-      return apiData.data;
+      return [...apiData.data].reverse();
     }
     return [];
   }, [apiData]);
 
-  // Client-side filtering & sorting
+  // Client-side filtering & sorting - preserves exact product order so the first product always shows first
   const filteredProducts = useMemo(() => {
     return rawProducts
       .filter((p) => {
-        // When an outlet is selected and in-stock filter is active, only show available stock
-        if (selectedOutlet && onlyAvailableStock) {
-          const availability = resolveProductAvailability(
-            p,
-            null,
-            selectedOutlet._id,
-            outletInventoryMap
-          );
-          if (!availability.isOrderable) {
-            return false;
-          }
-        }
-
         if (selectedCategory !== "all") {
           const cat = selectedCategory.toLowerCase();
           const pCat = p.dairyCategory?.toLowerCase() || "";
@@ -111,9 +97,9 @@ function ShopContent() {
         if (sortBy === "price_asc") return priceA - priceB;
         if (sortBy === "price_desc") return priceB - priceA;
         if (sortBy === "best_seller") return (b.is_best_seller ? 1 : 0) - (a.is_best_seller ? 1 : 0);
-        return 0;
+        return 0; // Natural API sequence: the first product always displays first!
       });
-  }, [rawProducts, selectedCategory, searchQuery, sortBy, selectedOutlet, onlyAvailableStock, outletInventoryMap]);
+  }, [rawProducts, selectedCategory, searchQuery, sortBy]);
 
   const clearAllFilters = () => {
     setSelectedCategory("all");
@@ -208,27 +194,22 @@ function ShopContent() {
             })}
           </div>
 
-          {/* Active Outlet Stock Banner when store is selected/locked */}
+          {/* Active Outlet Banner when store is selected */}
           {selectedOutlet && (
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FFF4B8]/60 border border-[#E8DCC8] flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xs">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse shrink-0" />
-                <span className="font-bold text-black">
-                  Pickup Store: {selectedOutlet.name}
-                </span>
-                <span className="text-[#555555]">
-                  • {onlyAvailableStock ? "Showing live available stock" : "Showing all catalog items"}
+            <div className="py-2 px-3 sm:px-4 rounded-xl bg-[#FFFDF9] border border-[#E8DCC8] flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-[#666666]">Pickup Store:</span>
+                <span className="font-semibold text-black truncate">
+                  {selectedOutlet.name}
                 </span>
               </div>
-              <div className="flex items-center gap-3 ml-auto">
-                <button
-                  type="button"
-                  onClick={() => setOnlyAvailableStock(!onlyAvailableStock)}
-                  className="font-bold text-[#990000] hover:underline cursor-pointer text-xs"
-                >
-                  {onlyAvailableStock ? "Show All Items" : "Show Available Stock Only"}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setIsOutletModalOpen(true)}
+                className="font-medium text-[#990000] hover:underline cursor-pointer text-xs shrink-0"
+              >
+                Change Store
+              </button>
             </div>
           )}
 
@@ -276,21 +257,9 @@ function ShopContent() {
                   No products found
                 </h3>
                 <p className="text-xs sm:text-sm text-[#1A1A1A] leading-relaxed">
-                  {selectedOutlet && onlyAvailableStock
-                    ? `No products currently in stock for this filter at ${selectedOutlet.name}.`
-                    : "Try adjusting your search terms or clearing selected category filters."}
+                  Try adjusting your search terms or clearing selected category filters.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                  {selectedOutlet && onlyAvailableStock && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setOnlyAvailableStock(false)}
-                      className="border-[#990000] text-[#990000] hover:bg-[#990000] hover:text-white text-xs px-4 py-2 rounded-lg font-semibold cursor-pointer"
-                    >
-                      Show All Catalog Items
-                    </Button>
-                  )}
                   <Button
                     variant="primary"
                     size="sm"

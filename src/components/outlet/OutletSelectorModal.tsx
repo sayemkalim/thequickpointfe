@@ -38,7 +38,7 @@ export default function OutletSelectorModal({
   isOpen,
   onClose,
 }: OutletSelectorModalProps) {
-  const { selectedOutlet, isQrLocked, setOutlet } = useOutletStore();
+  const { selectedOutlet, setOutlet } = useOutletStore();
   const { data: allOutlets, isLoading: isLoadingAll } = useOutlets();
 
   const [searchQuery, setSearchQuery] = useState("");

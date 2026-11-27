@@ -70,7 +70,7 @@ function CategoryContent({
 
   const products: Product[] =
     apiData?.data && Array.isArray(apiData.data) && apiData.data.length > 0
-      ? apiData.data
+      ? [...apiData.data].reverse()
       : [];
 
   return (

@@ -40,7 +40,7 @@ const NAV_LINKS = [
 function HeaderContent() {
   const router = useRouter();
   const pathname = usePathname();
-  const { selectedOutlet, isQrLocked } = useOutletStore();
+  const { selectedOutlet } = useOutletStore();
   const { totalItems } = useCartStore();
   const { user, isAuthenticated, logout } = useAuthStore();
 

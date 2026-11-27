@@ -127,7 +127,7 @@ export default function Footer() {
             </h4>
             <div className="space-y-3 text-xs sm:text-[15px] text-black leading-snug">
               <div>
-                <p className="font-bold">The QuickPoint</p>
+                <p className="font-bold">The Quick Point</p>
                 <p className="mt-0.5 text-[#3A322C]">
                   Behind HDFC Bank Barbigha, Dist.- Sheikhpura (Bihar) 811101
                 </p>

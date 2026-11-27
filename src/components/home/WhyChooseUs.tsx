@@ -54,11 +54,11 @@ export default function WhyChooseUs() {
             The Quick Point Standard
           </span>
           <h2 className="font-sans font-bold text-3xl sm:text-4xl text-black tracking-tight">
-            Why Families Across Bihar Trust Us
-          </h2>
-          <p className="mt-2 text-sm sm:text-base font-semibold text-[#800000]">
             जानिए क्या बनाता है हमें सबसे अलग!
-          </p>
+          </h2>
+          {/* <p className="mt-2 text-sm sm:text-base font-semibold text-[#800000]">
+            जानिए क्या बनाता है हमें सबसे अलग!
+          </p> */}
           <SectionDivider className="mt-3" />
         </div>
 

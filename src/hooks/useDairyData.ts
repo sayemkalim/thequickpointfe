@@ -4,6 +4,7 @@ import {
   productApi,
   categoryApi,
   bannerApi,
+  marqueeApi,
   orderApi,
   ProductListParams,
 } from "@/lib/api/endpoints";
@@ -107,6 +108,17 @@ export function useSecondBanner() {
       const res = await bannerApi.getSecondBanner();
       return res.data;
     },
+  });
+}
+
+export function useActiveMarquees() {
+  return useQuery({
+    queryKey: ["marquees", "active"],
+    queryFn: async () => {
+      const res = await marqueeApi.getActiveMarquees();
+      return res?.data || [];
+    },
+    staleTime: 1000 * 60 * 5,
   });
 }
 

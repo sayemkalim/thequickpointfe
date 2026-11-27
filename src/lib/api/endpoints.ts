@@ -5,6 +5,7 @@ import {
   Product,
   Category,
   Banner,
+  MarqueeItem,
   Order,
   User,
   SavedAddress,
@@ -288,6 +289,24 @@ export const bannerApi = {
       "/api/second-banner/active"
     );
     return response.data;
+  },
+};
+
+export const marqueeApi = {
+  getActiveMarquees: async (): Promise<ApiResponse<MarqueeItem[]>> => {
+    try {
+      const response = await apiClient.get<ApiResponse<MarqueeItem[]>>(
+        "/api/marquee/active"
+      );
+      return response.data;
+    } catch {
+      return {
+        data: [],
+        message: "Failed to fetch active marquees",
+        success: false,
+        statusCode: 500,
+      };
+    }
   },
 };
 

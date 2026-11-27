@@ -106,6 +106,18 @@ export interface Banner {
   products?: string[];
 }
 
+export interface MarqueeItem {
+  _id?: string;
+  text?: string;
+  title?: string;
+  message?: string;
+  content?: string;
+  link?: string;
+  url?: string;
+  order?: number;
+  is_active?: boolean;
+}
+
 export interface User {
   id: string;
   _id?: string;

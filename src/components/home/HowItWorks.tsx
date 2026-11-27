@@ -35,11 +35,13 @@ export default function HowItWorks() {
             Effortless Collection
           </span>
           <h2 className="font-sans font-bold text-2xl sm:text-3xl md:text-4xl text-black tracking-tight">
-            How Counter Pickup Works
-          </h2>
-          <p className="mt-2 text-sm sm:text-base font-semibold text-[#800000]">
             आसान काउंटर पिकअप
-          </p>
+
+
+          </h2>
+            {/* <p className="mt-2 text-sm sm:text-base font-semibold text-[#800000]">
+              आसान काउंटर पिकअप
+            </p> */}
           <SectionDivider className="mt-2.5" />
         </div>
 

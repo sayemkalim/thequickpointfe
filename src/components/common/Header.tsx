@@ -25,6 +25,7 @@ import { Badge } from "@/ui/badge";
 import { useOutletStore } from "@/store/useOutletStore";
 import { useCartStore } from "@/store/useCartStore";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useActiveMarquees } from "@/hooks/useDairyData";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
 import LoginModal from "@/components/auth/LoginModal";
 import ProfileModal from "@/components/profile/ProfileModal";
@@ -81,6 +82,38 @@ function HeaderContent() {
     }
   };
 
+  const { data: marqueeData } = useActiveMarquees();
+
+  const marqueeItems = React.useMemo(() => {
+    if (marqueeData && Array.isArray(marqueeData) && marqueeData.length > 0) {
+      const parsed = marqueeData
+        .map((item: any) => {
+          const text =
+            item.text ||
+            item.title ||
+            item.message ||
+            item.content ||
+            (typeof item === "string" ? item : "");
+          return {
+            text: typeof text === "string" ? text.trim() : "",
+            link: item.link || item.url || null,
+          };
+        })
+        .filter((item) => item.text.length > 0);
+
+      if (parsed.length > 0) {
+        return parsed;
+      }
+    }
+
+    return [
+      { text: "Pure Farm-Fresh Dairy & A2 Bilona Ghee", link: null },
+      { text: "Instant Counter Pickup Across Bihar", link: null },
+      { text: "100% Raw & Unadulterated", link: null },
+      { text: "Traditional Wooden Bilona Churn", link: null },
+    ];
+  }, [marqueeData]);
+
   const handleLogout = () => {
     logout();
     setIsUserDropdownOpen(false);
@@ -90,26 +123,33 @@ function HeaderContent() {
   return (
     <>
       {/* Top Editorial Ribbon - Infinite Marquee */}
-      <div className="bg-[#29231F] text-[#F6EBD9] text-[11.5px] sm:text-[12.5px] tracking-[0.16em] sm:tracking-[0.2em] uppercase py-1.5 sm:py-2 border-b border-[#3d342e] overflow-hidden select-none">
+      <div className="bg-[#29231F] text-[#F6EBD9] text-xs sm:text-[13px] py-2 border-b border-[#3d342e] overflow-hidden select-none">
         <div className="animate-marquee flex items-center">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="flex items-center gap-6 shrink-0 pr-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FFF4B8]" />
-              <span className="font-semibold text-[#FFF4B8]">
-                Pure Farm-Fresh Dairy & A2 Bilona Ghee
-              </span>
-              <span className="text-[#FFF4B8]/60">•</span>
-              <span className="font-medium">
-                Instant Counter Pickup Across Bihar
-              </span>
-              <span className="text-[#FFF4B8]/60">•</span>
-              <span className="text-[#A89E92]">
-                100% Raw & Unadulterated
-              </span>
-              <span className="text-[#FFF4B8]/60">•</span>
-              <span className="text-[#A89E92]">
-                Traditional Wooden Bilona Churn
-              </span>
+          {[1, 2, 3, 4].map((setIndex) => (
+            <div key={setIndex} className="flex items-center gap-6 shrink-0 pr-6">
+              {marqueeItems.map((item, idx) => (
+                <React.Fragment key={`${setIndex}-${idx}`}>
+                  {item.link ? (
+                    <a
+                      href={item.link}
+                      className="font-medium hover:text-[#FFF4B8] hover:underline transition-colors shrink-0"
+                    >
+                      {item.text}
+                    </a>
+                  ) : (
+                    <span
+                      className={
+                        idx === 0
+                          ? "font-semibold text-[#FFF4B8] shrink-0"
+                          : "font-medium text-[#F6EBD9] shrink-0"
+                      }
+                    >
+                      {item.text}
+                    </span>
+                  )}
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFF4B8] shrink-0" />
+                </React.Fragment>
+              ))}
             </div>
           ))}
         </div>

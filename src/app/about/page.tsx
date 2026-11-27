@@ -38,7 +38,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="space-y-3.5 text-sm sm:text-base text-[#2E2822] leading-relaxed max-w-3xl pt-2">
+            <div className="space-y-3.5 text-sm sm:text-base text-[#2E2822] leading-relaxed max-w-3xl pt-2 text-justify">
               <p>
                 आज के इस दौर में जब हर चीज़ मशीनों की तेज़ रफ़्तार और मिलावट की भेंट चढ़ रही है, &apos;द क्विक पॉइंट&apos; आपके लिए लेकर आया है वही पुराना, शुद्ध और असली देसी स्वाद - जिसमें गाँव की मिट्टी का अपनापन और माँ के हाथों जैसा प्यार घुला है।
               </p>
@@ -76,7 +76,7 @@ export default function AboutPage() {
               <h2 className="font-sans font-bold text-xl text-black leading-snug">
                 1. पशुपालकों से सीधा और पारदर्शी जुड़ाव
               </h2>
-              <p className="text-sm text-[#3E332A] leading-relaxed">
+              <p className="text-sm text-[#3E332A] leading-relaxed text-justify">
                 अच्छा स्वाद हमेशा अच्छे स्रोत से शुरू होता है। हम सीधे स्थानीय गाँवों के उन किसानों व पशुपालकों से ताज़ा दूध लेते हैं जो अपने पशुओं को प्राकृतिक चारा खिलाते हैं और बिना किसी केमिकल या हार्मोन के उनकी देखभाल करते हैं। शुद्धता की सही परख के साथ उन्हें मिलता है अपनी मेहनत का पूरा और पारदर्शी मूल्य।
               </p>
             </div>
@@ -88,7 +88,7 @@ export default function AboutPage() {
               <h2 className="font-sans font-bold text-xl text-black leading-snug">
                 2. देसी हुनर और हर दिन की शुद्ध ताज़गी
               </h2>
-              <p className="text-sm text-[#3E332A] leading-relaxed">
+              <p className="text-sm text-[#3E332A] leading-relaxed text-justify">
                 गाँव से आए इस शुद्ध दूध को असली स्वाद देने का काम हमारी कुशल गृहिणियों के हाथों में होता है। बिना किसी मशीन या गैस के, लकड़ी की धीमी आँच पर पकाकर और मिट्टी के मटके व कुल्हड़ में जमाकर हम हर दिन ताज़ा, गाढ़ा दही और बिना मिलावट वाला नरम मलाई पनीर तैयार करते हैं।
               </p>
             </div>
@@ -103,7 +103,7 @@ export default function AboutPage() {
               <h3 className="font-sans font-bold text-base sm:text-lg text-black">
                 1. मिलावट-मुक्त ताज़गी
               </h3>
-              <p className="text-xs sm:text-sm text-[#443322] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#443322] leading-relaxed text-justify">
                 किसी भी केमिकल या मिलावट के बिना तैयार हर उत्पाद आप तक पहुँचाता है केवल शुद्ध और प्राकृतिक स्वाद।
               </p>
             </div>
@@ -115,7 +115,7 @@ export default function AboutPage() {
               <h3 className="font-sans font-bold text-base sm:text-lg text-black">
                 2. स्वच्छ और सुरक्षित पैकिंग
               </h3>
-              <p className="text-xs sm:text-sm text-[#443322] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#443322] leading-relaxed text-justify">
                 पूरी साफ़-सफ़ाई के साथ मिट्टी के मटकों और कुल्हड़ को सुरक्षित रूप से पैक किया जाता है।
               </p>
             </div>
@@ -127,7 +127,7 @@ export default function AboutPage() {
               <h3 className="font-sans font-bold text-base sm:text-lg text-black">
                 3. शीत सुरक्षित भंडारण
               </h3>
-              <p className="text-xs sm:text-sm text-[#443322] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#443322] leading-relaxed text-justify">
                 उत्पादों की ताज़गी और बनावट को बनाए रखने के लिए इन्हें सही तापमान पर सुरक्षित रखा जाता है।
               </p>
             </div>

@@ -154,7 +154,7 @@ export default function Footer() {
             <div className="flex items-center gap-3">
               {/* Facebook */}
               <a
-                href="https://facebook.com"
+                href="https://www.facebook.com/thequickpointofficial"
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-[#3D2516] text-[#FAF4E8] flex items-center justify-center hover:bg-[#990000] transition-colors"
@@ -167,7 +167,7 @@ export default function Footer() {
 
               {/* Instagram */}
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/thequickpointofficial"
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-[#3D2516] text-[#FAF4E8] flex items-center justify-center hover:bg-[#990000] transition-colors"
@@ -180,7 +180,7 @@ export default function Footer() {
 
               {/* YouTube */}
               <a
-                href="https://youtube.com"
+                href="https://www.youtube.com/thequickpointofficial"
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-[#3D2516] text-[#FAF4E8] flex items-center justify-center hover:bg-[#990000] transition-colors"

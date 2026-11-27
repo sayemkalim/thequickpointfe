@@ -142,40 +142,23 @@ export default function OutletSelectorModal({
           </div>
         </DialogHeader>
 
-        {/* QR Locked State Banner */}
-        {isQrLocked && selectedOutlet && (
-          <div className="p-4 rounded-2xl bg-[#FFF4B8] border border-[#E8DCC8] flex items-start gap-3">
-            <Lock className="w-4 h-4 text-[#990000] shrink-0 mt-0.5" />
-            <div className="text-xs">
-              <p className="font-sans font-bold text-black">
-                Connected via Store QR: {selectedOutlet.name}
-              </p>
-              <p className="text-[#1A1A1A] mt-0.5">
-                Your order is securely locked to this store for immediate counter pickup.
-              </p>
-            </div>
-          </div>
-        )}
-
         {/* Location Detection Button */}
-        {!isQrLocked && (
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="default"
-              className="w-full justify-center gap-2 font-semibold"
-              onClick={handleUseLocation}
-              disabled={isLocating}
-            >
-              {isLocating ? (
-                <Loader2 className="w-4 h-4 text-[#990000] animate-spin shrink-0" />
-              ) : (
-                <Navigation className="w-3.5 h-3.5 text-[#990000] shrink-0" />
-              )}
-              <span>Use My Current Location</span>
-            </Button>
-          </div>
-        )}
+        <div className="flex gap-2">
+          <Button
+            variant="secondary"
+            size="default"
+            className="w-full justify-center gap-2 font-semibold"
+            onClick={handleUseLocation}
+            disabled={isLocating}
+          >
+            {isLocating ? (
+              <Loader2 className="w-4 h-4 text-[#990000] animate-spin shrink-0" />
+            ) : (
+              <Navigation className="w-3.5 h-3.5 text-[#990000] shrink-0" />
+            )}
+            <span>Use My Current Location</span>
+          </Button>
+        </div>
 
         {locationError && (
           <div className="p-3 text-xs bg-red-50 text-red-700 border border-red-200 rounded-xl">
@@ -191,9 +174,8 @@ export default function OutletSelectorModal({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10 pr-10 h-11"
-            disabled={isQrLocked}
           />
-          {searchQuery && !isQrLocked && (
+          {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
@@ -262,12 +244,12 @@ export default function OutletSelectorModal({
               return (
                 <div
                   key={outlet._id}
-                  onClick={() => !isQrLocked && confirmSelectOutlet(outlet)}
-                  className={`p-4 rounded-2xl border-2 transition-all text-left flex flex-col justify-between gap-3 ${
+                  onClick={() => confirmSelectOutlet(outlet)}
+                  className={`p-4 rounded-2xl border-2 transition-all text-left flex flex-col justify-between gap-3 cursor-pointer ${
                     isSelected
                       ? "!border-[#990000] bg-[#FFF4B8]/40 shadow-xs"
                       : "border-transparent bg-[#FAF5ED] hover:bg-[#FAF5ED]/80 hover:border-[#E8DCC8]"
-                  } ${isQrLocked ? "opacity-75 cursor-not-allowed" : "cursor-pointer"}`}
+                  }`}
                   style={isSelected ? { borderColor: "#990000" } : undefined}
                 >
                   <div className="flex items-start justify-between gap-3">

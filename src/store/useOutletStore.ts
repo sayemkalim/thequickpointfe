@@ -73,11 +73,6 @@ export const useOutletStore = create<OutletState>()(
       },
 
       setOutlet: (outlet: Outlet) => {
-        const state = get();
-        // If locked to a different outlet by QR code, prevent switching
-        if (state.isQrLocked && state.selectedOutlet?._id !== outlet._id) {
-          return false;
-        }
         set({ selectedOutlet: outlet });
         // Immediately trigger inventory load for the new selected outlet
         if (outlet?._id) {
@@ -89,7 +84,7 @@ export const useOutletStore = create<OutletState>()(
       setQrLock: (outlet: Outlet, qrToken: string) => {
         set({
           selectedOutlet: outlet,
-          isQrLocked: true,
+          isQrLocked: false,
           qrToken,
         });
         if (outlet?._id) {
@@ -105,11 +100,7 @@ export const useOutletStore = create<OutletState>()(
       },
 
       clearOutlet: () => {
-        const state = get();
-        if (state.isQrLocked) {
-          return false;
-        }
-        set({ selectedOutlet: null, outletInventoryMap: {}, isInventoryLoaded: false });
+        set({ selectedOutlet: null, outletInventoryMap: {}, isInventoryLoaded: false, isQrLocked: false });
         return true;
       },
     }),

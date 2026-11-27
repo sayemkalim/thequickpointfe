@@ -214,7 +214,7 @@ function ShopContent() {
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse shrink-0" />
                 <span className="font-bold text-black">
-                  {isQrLocked ? "Store QR Locked:" : "Pickup Store:"} {selectedOutlet.name}
+                  Pickup Store: {selectedOutlet.name}
                 </span>
                 <span className="text-[#555555]">
                   • {onlyAvailableStock ? "Showing live available stock" : "Showing all catalog items"}

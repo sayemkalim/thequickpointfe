@@ -10,7 +10,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
-import { ArrowRight, ShieldCheck, CheckCircle2, AlertCircle, Loader2, Lock } from "lucide-react";
+import { ArrowRight, ShieldCheck, CheckCircle2, AlertCircle, Loader2, MapPin } from "lucide-react";
 
 function LoginContent() {
   const router = useRouter();
@@ -24,13 +24,11 @@ function LoginContent() {
     searchParams.get("storeToken") ||
     (redirect.startsWith("/store/") ? redirect.replace("/store/", "").split("?")[0] : null);
 
-  // When logging in from store QR scan, redirect back to that exact store page (/store/[token])
+  // Directly open /shop page when coming from store QR or login
   const targetRedirect =
-    redirect && redirect.startsWith("/store/")
+    redirect && redirect !== "/" && !redirect.startsWith("/store/")
       ? redirect
-      : storeTokenParam
-      ? `/store/${encodeURIComponent(storeTokenParam)}`
-      : redirect;
+      : "/shop";
 
   React.useEffect(() => {
     if (storeTokenParam) {
@@ -168,10 +166,10 @@ function LoginContent() {
           <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF5] p-8 sm:p-10 space-y-6 shadow-xs">
             {/* Header Brand */}
             <div className="text-center space-y-2">
-              {isQrLocked && selectedOutlet && (
+              {selectedOutlet && (
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-[11px] font-semibold text-[#990000] mb-1">
-                  <Lock className="w-3 h-3" />
-                  <span>Store Locked: {selectedOutlet.name}</span>
+                  <MapPin className="w-3 h-3" />
+                  <span>Pickup Store: {selectedOutlet.name}</span>
                 </div>
               )}
               <div className="flex justify-center pt-1 pb-1">

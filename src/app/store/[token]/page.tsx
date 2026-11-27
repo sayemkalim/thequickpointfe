@@ -64,20 +64,6 @@ function QrStoreContent({
   useEffect(() => {
     let isMounted = true;
 
-    // If customer is not authenticated, lock token and immediately redirect to login with destination back to this store page
-    const isAuthed = useAuthStore.getState().isAuthenticated;
-    if (!isAuthed && token) {
-      outletApi.scanQrToken(token).then((res) => {
-        if (res.success && res.data?.outlet) {
-          setQrLock(res.data.outlet, token);
-        }
-      }).catch((e) => console.warn(e));
-      router.replace(
-        `/login?storeToken=${encodeURIComponent(token)}&redirect=${encodeURIComponent(`/store/${token}`)}`
-      );
-      return;
-    }
-
     async function loadQrOutlet() {
       setIsLoading(true);
       setError(null);
@@ -89,7 +75,9 @@ function QrStoreContent({
             const outlet = res.data.outlet;
             setScannedOutlet(outlet);
             setQrLock(outlet, token);
-            // Stay directly on this store landing page so customer sees branch details & in-stock items
+            // Direct /shop page open hoga
+            router.replace("/shop");
+            return;
           }
         } else {
           if (isMounted) {

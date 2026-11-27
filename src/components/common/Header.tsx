@@ -175,31 +175,19 @@ function HeaderContent() {
               <div className="hidden md:flex items-center">
                 <button
                   type="button"
-                  onClick={() => !isQrLocked && setIsOutletModalOpen(true)}
+                  onClick={() => setIsOutletModalOpen(true)}
                   className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs transition-all shadow-2xs ${
-                    isQrLocked
-                      ? "bg-[#FFF4B8] border-[#990000]/30 text-[#990000] cursor-default"
-                      : selectedOutlet
+                    selectedOutlet
                       ? "bg-[#FFFCF5] border-[#E8DCC8] text-black hover:border-[#990000] cursor-pointer"
                       : "bg-[#FFF4B8] border-[#E8DCC8] text-[#990000] hover:bg-[#ffe980] cursor-pointer"
                   }`}
-                  title={isQrLocked ? "Store is locked via QR Code scan" : "Select Store"}
+                  title="Select Store"
                 >
-                  {isQrLocked ? (
-                    <Lock className="w-3.5 h-3.5 text-[#990000]" />
-                  ) : (
-                    <MapPin className="w-3.5 h-3.5 text-[#990000]" />
-                  )}
+                  <MapPin className="w-3.5 h-3.5 text-[#990000]" />
                   <span className="font-medium text-[13px] truncate max-w-[130px]">
                     {selectedOutlet ? selectedOutlet.name : "Select Bihar Store"}
                   </span>
-                  {isQrLocked ? (
-                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-[#990000]/40 text-[#990000] font-bold">
-                      Locked
-                    </Badge>
-                  ) : (
-                    <ChevronDown className="w-3 h-3 text-[#1A1A1A]" />
-                  )}
+                  <ChevronDown className="w-3 h-3 text-[#1A1A1A]" />
                 </button>
               </div>
 
@@ -392,24 +380,18 @@ function HeaderContent() {
             <div className="md:hidden pb-2.5">
               <button
                 type="button"
-                onClick={() => !isQrLocked && setIsOutletModalOpen(true)}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-full border border-[#E8DCC8] text-[13px] font-medium ${
-                  isQrLocked ? "bg-[#FFF4B8] border-[#990000]/30 cursor-default" : "bg-[#FFFCF5] cursor-pointer"
-                }`}
+                onClick={() => setIsOutletModalOpen(true)}
+                className="w-full flex items-center justify-between px-3 py-1.5 rounded-full border border-[#E8DCC8] text-[13px] font-medium bg-[#FFFCF5] cursor-pointer hover:border-[#990000]"
               >
                 <div className="flex items-center gap-1.5 truncate">
-                  {isQrLocked ? (
-                    <Lock className="w-3 h-3 text-[#990000] shrink-0" />
-                  ) : (
-                    <MapPin className="w-3 h-3 text-[#990000] shrink-0" />
-                  )}
+                  <MapPin className="w-3 h-3 text-[#990000] shrink-0" />
                   <span className="text-[#1A1A1A] shrink-0">Store:</span>
                   <span className="font-semibold text-black truncate max-w-[190px]">
                     {selectedOutlet ? `${selectedOutlet.name} (${selectedOutlet.address?.city || "Bihar"})` : "Select Bihar Store"}
                   </span>
                 </div>
-                <Badge variant={isQrLocked ? "primary" : "accent"} className="text-[11px] px-2 py-0.5 shrink-0 ml-1">
-                  {isQrLocked ? "Locked" : selectedOutlet ? "Change" : "Select"}
+                <Badge variant="accent" className="text-[11px] px-2 py-0.5 shrink-0 ml-1">
+                  {selectedOutlet ? "Change" : "Select"}
                 </Badge>
               </button>
             </div>

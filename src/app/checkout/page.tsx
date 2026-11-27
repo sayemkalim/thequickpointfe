@@ -27,7 +27,7 @@ import {
 } from "@/lib/api/endpoints";
 import { SavedAddress, RewardSummary } from "@/types";
 import SavedAddressesSection from "@/components/address/SavedAddressesSection";
-import { formatPrice, cn } from "@/lib/utils";
+import { formatPrice, cn, getOutletGoogleMapsUrl } from "@/lib/utils";
 import { lookupPincode, fetchLocationByPincode } from "@/lib/pincode";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
@@ -1126,20 +1126,34 @@ export default function CheckoutPage() {
                           </p>
                         </div>
 
-                        <div className="pt-2.5 border-t border-[#E8DCC8] flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-[#333333] font-medium">
-                          <div className="flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5 text-[#8b1e1e]" />
-                            <span>
-                              {selectedOutlet.operatingHours?.openingTime || selectedOutlet.operatingHours?.open || "06:00"} – {selectedOutlet.operatingHours?.closingTime || selectedOutlet.operatingHours?.close || "22:00"}
-                            </span>
+                        <div className="pt-2.5 border-t border-[#E8DCC8] flex flex-wrap items-center justify-between gap-3 text-xs text-[#333333] font-medium">
+                          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+                            <div className="flex items-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5 text-[#8b1e1e]" />
+                              <span>
+                                {selectedOutlet.operatingHours?.openingTime || selectedOutlet.operatingHours?.open || "06:00"} – {selectedOutlet.operatingHours?.closingTime || selectedOutlet.operatingHours?.close || "22:00"}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <Phone className="w-3.5 h-3.5 text-[#8b1e1e]" />
+                              <span>{selectedOutlet.phone || "9876543210"}</span>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-1.5">
-                            <Phone className="w-3.5 h-3.5 text-[#8b1e1e]" />
-                            <span>{selectedOutlet.phone || "9876543210"}</span>
-                          </div>
-                          <div className="sm:ml-auto flex items-center gap-1.5 text-emerald-800 text-[11px] font-bold">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
-                            <span>Verified Pickup Counter</span>
+                          <div className="flex items-center gap-3 ml-auto">
+                            <a
+                              href={getOutletGoogleMapsUrl(selectedOutlet)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-[#990000] hover:text-[#800000] font-bold text-xs hover:underline"
+                              title="Google Maps"
+                            >
+                              <MapPin className="w-3.5 h-3.5 shrink-0" />
+                              <span>Google Maps</span>
+                            </a>
+                            <div className="hidden sm:flex items-center gap-1.5 text-emerald-800 text-[11px] font-bold">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                              <span>Verified Counter</span>
+                            </div>
                           </div>
                         </div>
                       </div>

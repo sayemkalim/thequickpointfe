@@ -8,7 +8,7 @@ import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import LottieAnimation from "@/components/common/LottieAnimation";
 import { orderApi } from "@/lib/api/endpoints";
-import { formatPrice, formatDateTime, parseDecimal } from "@/lib/utils";
+import { formatPrice, formatDateTime, parseDecimal, getOutletGoogleMapsUrl } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import { Badge } from "@/ui/badge";
 import { Order, Outlet } from "@/types";
@@ -279,20 +279,32 @@ function OrderSuccessInner() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[#E8DCC8]/60 text-[11px] text-[#666666]">
-                <div className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-[#8b1e1e]" />
-                  <span>
-                    {franchise.operatingHours?.openingTime || "06:00"} –{" "}
-                    {franchise.operatingHours?.closingTime || "22:00"}
-                  </span>
-                </div>
-                {franchise.phone && (
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E8DCC8]/60 text-[11px] text-[#666666]">
+                <div className="flex flex-wrap items-center gap-4">
                   <div className="flex items-center gap-1">
-                    <Phone className="w-3.5 h-3.5 text-[#8b1e1e]" />
-                    <span>{franchise.phone}</span>
+                    <Clock className="w-3.5 h-3.5 text-[#8b1e1e]" />
+                    <span>
+                      {franchise.operatingHours?.openingTime || "06:00"} –{" "}
+                      {franchise.operatingHours?.closingTime || "22:00"}
+                    </span>
                   </div>
-                )}
+                  {franchise.phone && (
+                    <div className="flex items-center gap-1">
+                      <Phone className="w-3.5 h-3.5 text-[#8b1e1e]" />
+                      <span>{franchise.phone}</span>
+                    </div>
+                  )}
+                </div>
+                <a
+                  href={getOutletGoogleMapsUrl(franchise)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#8b1e1e] hover:text-[#700000] hover:underline font-bold text-xs shrink-0"
+                  title="Google Maps"
+                >
+                  <MapPin className="w-3.5 h-3.5 shrink-0" />
+                  <span>Google Maps</span>
+                </a>
               </div>
             </div>
           )}

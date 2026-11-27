@@ -14,6 +14,7 @@ import { Badge } from "@/ui/badge";
 import { useOutletStore } from "@/store/useOutletStore";
 import { useOutlets } from "@/hooks/useDairyData";
 import { outletApi } from "@/lib/api/endpoints";
+import { findNearestOutlet, getOutletGoogleMapsUrl } from "@/lib/utils";
 import { Outlet } from "@/types";
 import {
   MapPin,
@@ -59,16 +60,31 @@ export default function OutletSelectorModal({
       async (pos) => {
         try {
           const { latitude, longitude } = pos.coords;
+          let nearest: Outlet | null = null;
+
           const res = await outletApi.getNearbyOutlets({
             latitude,
             longitude,
-            radiusKm: 25,
+            radiusKm: 300,
           });
 
           if (res.success && res.data && res.data.length > 0) {
             setNearbyOutlets(res.data);
+            nearest = res.data[0];
           } else {
-            setNearbyOutlets([]);
+            const list = allOutlets || [];
+            const result = findNearestOutlet(latitude, longitude, list);
+            if (result?.outlet) {
+              nearest = result.outlet;
+              setNearbyOutlets([result.outlet]);
+            } else {
+              setNearbyOutlets([]);
+            }
+          }
+
+          // Auto-select nearest store
+          if (nearest) {
+            confirmSelectOutlet(nearest);
           }
         } catch (err: unknown) {
           const error = err as Error;
@@ -282,19 +298,32 @@ export default function OutletSelectorModal({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-[#1A1A1A] pt-1.5 border-t border-[#E8DCC8]/60">
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#990000]" />
-                      <span>
-                        {outlet.operatingHours?.openingTime || "06:00"} – {outlet.operatingHours?.closingTime || "21:00"}
-                      </span>
-                    </div>
-                    {outlet.phone && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#1A1A1A] pt-2 border-t border-[#E8DCC8]/60">
+                    <div className="flex flex-wrap items-center gap-3">
                       <div className="flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 text-[#990000]" />
-                        <span>{outlet.phone}</span>
+                        <Clock className="w-3.5 h-3.5 text-[#990000]" />
+                        <span>
+                          {outlet.operatingHours?.openingTime || "06:00"} – {outlet.operatingHours?.closingTime || "21:00"}
+                        </span>
                       </div>
-                    )}
+                      {outlet.phone && (
+                        <div className="flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 text-[#990000]" />
+                          <span>{outlet.phone}</span>
+                        </div>
+                      )}
+                    </div>
+                    <a
+                      href={getOutletGoogleMapsUrl(outlet)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#990000] hover:text-[#800000] hover:underline shrink-0"
+                      title="Google Maps"
+                    >
+                      <MapPin className="w-3.5 h-3.5 shrink-0" />
+                      <span>Google Maps</span>
+                    </a>
                   </div>
                 </div>
               );

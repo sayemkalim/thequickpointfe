@@ -7,7 +7,7 @@ import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { useOrder } from "@/hooks/useDairyData";
 import { orderApi } from "@/lib/api/endpoints";
-import { formatPrice, formatDateTime } from "@/lib/utils";
+import { formatPrice, formatDateTime, getOutletGoogleMapsUrl } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import { Badge } from "@/ui/badge";
 import { Outlet, DeliveryAddress } from "@/types";
@@ -603,6 +603,18 @@ function OrderDetailsContent({
                             <span>{franchise.phone}</span>
                           </div>
                         )}
+                        <div className="pt-1">
+                          <a
+                            href={getOutletGoogleMapsUrl(franchise)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#990000] hover:text-[#800000] hover:underline"
+                            title="Google Maps"
+                          >
+                            <MapPin className="w-3.5 h-3.5 shrink-0" />
+                            <span>Google Maps</span>
+                          </a>
+                        </div>
                       </div>
                     </div>
                   ) : (

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import QueryProvider from "@/components/providers/QueryProvider";
 import BottomNav from "@/components/common/BottomNav";
+import MandatoryLocationModal from "@/components/outlet/MandatoryLocationModal";
 
 export const metadata: Metadata = {
   title: "The Quick Point — Pure Farm-Fresh Dairy & Food in Bihar",
@@ -50,6 +51,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col font-sans bg-[#F6EBD9] text-black pb-16 lg:pb-0">
         <QueryProvider>
+          <Suspense fallback={null}>
+            <MandatoryLocationModal />
+          </Suspense>
           {children}
           <Suspense fallback={null}>
             <BottomNav />

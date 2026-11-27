@@ -9,10 +9,11 @@ import ProductCard from "@/components/product/ProductCard";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
 import { useProducts } from "@/hooks/useDairyData";
 import { useOutletStore } from "@/store/useOutletStore";
+import { getOutletGoogleMapsUrl } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import { Product } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FilterX, X, Check, Leaf, Package, Zap } from "lucide-react";
+import { FilterX, X, Check, Leaf, Package, Zap, MapPin } from "lucide-react";
 
 // Categorized Filter Chips
 const DAIRY_CATEGORIES = [
@@ -203,13 +204,26 @@ function ShopContent() {
                   {selectedOutlet.name}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsOutletModalOpen(true)}
-                className="font-medium text-[#990000] hover:underline cursor-pointer text-xs shrink-0"
-              >
-                Change Store
-              </button>
+              <div className="flex items-center gap-3 shrink-0 ml-auto">
+                <a
+                  href={getOutletGoogleMapsUrl(selectedOutlet)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[#990000] hover:text-[#800000] font-medium text-xs hover:underline"
+                  title="Google Maps"
+                >
+                  <MapPin className="w-3.5 h-3.5 shrink-0" />
+                  <span>Google Maps</span>
+                </a>
+                <span className="text-[#E8DCC8]">•</span>
+                <button
+                  type="button"
+                  onClick={() => setIsOutletModalOpen(true)}
+                  className="font-medium text-[#990000] hover:underline cursor-pointer text-xs"
+                >
+                  Change Store
+                </button>
+              </div>
             </div>
           )}
 

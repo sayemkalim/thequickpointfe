@@ -9,6 +9,7 @@ import ProductCard from "@/components/product/ProductCard";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
 import { useProducts } from "@/hooks/useDairyData";
 import { useOutletStore } from "@/store/useOutletStore";
+import { resolveProductAvailability } from "@/store/useCartStore";
 import { Button } from "@/ui/button";
 import { Product } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,11 +27,12 @@ const DAIRY_CATEGORIES = [
 
 function ShopContent() {
   const searchParams = useSearchParams();
-  const { selectedOutlet } = useOutletStore();
+  const { selectedOutlet, isQrLocked, outletInventoryMap } = useOutletStore();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<"featured" | "price_asc" | "price_desc" | "best_seller">("featured");
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
+  const [onlyAvailableStock, setOnlyAvailableStock] = useState<boolean>(true);
 
   // Sync category & search from URL
   React.useEffect(() => {
@@ -62,6 +64,18 @@ function ShopContent() {
   const filteredProducts = useMemo(() => {
     return rawProducts
       .filter((p) => {
+        // When an outlet is selected and in-stock filter is active, only show available stock
+        if (selectedOutlet && onlyAvailableStock) {
+          const availability = resolveProductAvailability(
+            p,
+            null,
+            selectedOutlet._id,
+            outletInventoryMap
+          );
+          if (!availability.isOrderable) {
+            return false;
+          }
+        }
 
         if (selectedCategory !== "all") {
           const cat = selectedCategory.toLowerCase();
@@ -99,7 +113,7 @@ function ShopContent() {
         if (sortBy === "best_seller") return (b.is_best_seller ? 1 : 0) - (a.is_best_seller ? 1 : 0);
         return 0;
       });
-  }, [rawProducts, selectedCategory, searchQuery, sortBy]);
+  }, [rawProducts, selectedCategory, searchQuery, sortBy, selectedOutlet, onlyAvailableStock, outletInventoryMap]);
 
   const clearAllFilters = () => {
     setSelectedCategory("all");
@@ -194,6 +208,30 @@ function ShopContent() {
             })}
           </div>
 
+          {/* Active Outlet Stock Banner when store is selected/locked */}
+          {selectedOutlet && (
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FFF4B8]/60 border border-[#E8DCC8] flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xs">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+                <span className="font-bold text-black">
+                  {isQrLocked ? "Store QR Locked:" : "Pickup Store:"} {selectedOutlet.name}
+                </span>
+                <span className="text-[#555555]">
+                  • {onlyAvailableStock ? "Showing live available stock" : "Showing all catalog items"}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 ml-auto">
+                <button
+                  type="button"
+                  onClick={() => setOnlyAvailableStock(!onlyAvailableStock)}
+                  className="font-bold text-[#990000] hover:underline cursor-pointer text-xs"
+                >
+                  {onlyAvailableStock ? "Show All Items" : "Show Available Stock Only"}
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Active Search Indicator */}
           {searchQuery && (
             <div className="flex items-center gap-2">
@@ -238,16 +276,30 @@ function ShopContent() {
                   No products found
                 </h3>
                 <p className="text-xs sm:text-sm text-[#1A1A1A] leading-relaxed">
-                  Try adjusting your search terms or clearing selected category filters.
+                  {selectedOutlet && onlyAvailableStock
+                    ? `No products currently in stock for this filter at ${selectedOutlet.name}.`
+                    : "Try adjusting your search terms or clearing selected category filters."}
                 </p>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={clearAllFilters}
-                  className="bg-[#990000] hover:bg-[#800000] text-white text-xs px-5 py-2 rounded-lg font-semibold cursor-pointer"
-                >
-                  View All Products
-                </Button>
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                  {selectedOutlet && onlyAvailableStock && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setOnlyAvailableStock(false)}
+                      className="border-[#990000] text-[#990000] hover:bg-[#990000] hover:text-white text-xs px-4 py-2 rounded-lg font-semibold cursor-pointer"
+                    >
+                      Show All Catalog Items
+                    </Button>
+                  )}
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={clearAllFilters}
+                    className="bg-[#990000] hover:bg-[#800000] text-white text-xs px-5 py-2 rounded-lg font-semibold cursor-pointer"
+                  >
+                    Reset Filters
+                  </Button>
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">

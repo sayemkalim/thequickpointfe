@@ -24,6 +24,14 @@ function LoginContent() {
     searchParams.get("storeToken") ||
     (redirect.startsWith("/store/") ? redirect.replace("/store/", "").split("?")[0] : null);
 
+  // When logging in from store QR scan, redirect back to that exact store page (/store/[token])
+  const targetRedirect =
+    redirect && redirect.startsWith("/store/")
+      ? redirect
+      : storeTokenParam
+      ? `/store/${encodeURIComponent(storeTokenParam)}`
+      : redirect;
+
   React.useEffect(() => {
     if (storeTokenParam) {
       outletApi.scanQrToken(storeTokenParam).then((res) => {
@@ -36,9 +44,9 @@ function LoginContent() {
 
   React.useEffect(() => {
     if (isAuthenticated) {
-      router.push(redirect);
+      router.push(targetRedirect);
     }
-  }, [isAuthenticated, redirect, router]);
+  }, [isAuthenticated, targetRedirect, router]);
 
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phoneNumber, setPhoneNumber] = useState("");

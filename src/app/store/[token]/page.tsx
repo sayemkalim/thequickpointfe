@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, use } from "react";
+import React, { useEffect, useState, useMemo, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Header from "@/components/common/Header";
@@ -8,6 +8,7 @@ import Footer from "@/components/common/Footer";
 import ProductCard from "@/components/product/ProductCard";
 import { useOutletStore } from "@/store/useOutletStore";
 import { useAuthStore } from "@/store/useAuthStore";
+import { resolveProductAvailability } from "@/store/useCartStore";
 import { outletApi } from "@/lib/api/endpoints";
 import { useProducts } from "@/hooks/useDairyData";
 import { Outlet } from "@/types";
@@ -32,18 +33,38 @@ function QrStoreContent({
 }) {
   const router = useRouter();
   const { token } = use(params);
-  const { setQrLock } = useOutletStore();
+  const { setQrLock, outletInventoryMap, selectedOutlet } = useOutletStore();
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [scannedOutlet, setScannedOutlet] = useState<Outlet | null>(null);
 
-  const { data: productsData } = useProducts({ per_page: 8 });
+  const activeOutlet = scannedOutlet || selectedOutlet;
+
+  const { data: productsData } = useProducts({
+    outletId: activeOutlet?._id || undefined,
+    per_page: 50,
+  });
+
+  const availableProducts = useMemo(() => {
+    const list = productsData?.data || [];
+    const targetOutletId = activeOutlet?._id;
+    if (!targetOutletId) return list;
+    return list.filter((p) => {
+      const availability = resolveProductAvailability(
+        p,
+        null,
+        targetOutletId,
+        outletInventoryMap
+      );
+      return availability.isOrderable;
+    });
+  }, [productsData, activeOutlet, outletInventoryMap]);
 
   useEffect(() => {
     let isMounted = true;
 
-    // If customer is not authenticated, lock token and immediately redirect to login
+    // If customer is not authenticated, lock token and immediately redirect to login with destination back to this store page
     const isAuthed = useAuthStore.getState().isAuthenticated;
     if (!isAuthed && token) {
       outletApi.scanQrToken(token).then((res) => {
@@ -51,7 +72,9 @@ function QrStoreContent({
           setQrLock(res.data.outlet, token);
         }
       }).catch((e) => console.warn(e));
-      router.replace(`/login?storeToken=${encodeURIComponent(token)}&redirect=/store/${encodeURIComponent(token)}`);
+      router.replace(
+        `/login?storeToken=${encodeURIComponent(token)}&redirect=${encodeURIComponent(`/store/${token}`)}`
+      );
       return;
     }
 
@@ -66,6 +89,7 @@ function QrStoreContent({
             const outlet = res.data.outlet;
             setScannedOutlet(outlet);
             setQrLock(outlet, token);
+            // Stay directly on this store landing page so customer sees branch details & in-stock items
           }
         } else {
           if (isMounted) {
@@ -218,11 +242,29 @@ function QrStoreContent({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                  {productsData?.data?.slice(0, 8).map((product) => (
-                    <ProductCard key={product._id} product={product} />
-                  ))}
-                </div>
+                {availableProducts.length > 0 ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                    {availableProducts.map((product) => (
+                      <ProductCard key={product._id} product={product} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] p-8 text-center space-y-3">
+                    <p className="text-sm font-bold text-black">
+                      Currently preparing fresh stock for this branch
+                    </p>
+                    <p className="text-xs text-[#555555]">
+                      Browse the full collection to explore all fresh dairy products.
+                    </p>
+                    <div className="pt-1">
+                      <Link href="/shop">
+                        <Button variant="primary" size="sm" className="rounded-full px-5 text-xs">
+                          Browse Shop
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                )}
               </div>
             </>
           ) : null}

@@ -43,6 +43,7 @@ import {
   Lock,
   AlertCircle,
   Coins,
+  Layers,
 } from "lucide-react";
 
 export default function CartPage() {
@@ -361,23 +362,6 @@ export default function CartPage() {
               </h3>
 
               <div className="flex items-center gap-1 shrink-0 -mr-1 -mt-1">
-                {isFulfillmentConflict && !isOutOfStock && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      saveItemsForLater(
-                        (i) =>
-                          i.productId === item.productId &&
-                          (i.variantSku || null) === (item.variantSku || null)
-                      )
-                    }
-                    className="p-1.5 text-xs text-[#555555] hover:text-[#990000] transition-colors cursor-pointer rounded-lg hover:bg-[#990000]/10 flex items-center gap-1"
-                    title="Save for Later"
-                  >
-                    <Bookmark className="w-4 h-4" />
-                    <span className="hidden sm:inline text-[11px] font-medium">Save for later</span>
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={() => removeItem(item.productId, item.variantSku)}
@@ -385,7 +369,7 @@ export default function CartPage() {
                     "p-1.5 transition-colors cursor-pointer rounded-lg",
                     isOutOfStock
                       ? "text-red-600 hover:text-red-700 hover:bg-red-50"
-                      : "text-[#444444] hover:text-[#990000] hover:bg-[#990000]/10"
+                      : "text-[#555555] hover:text-[#990000] hover:bg-[#990000]/10"
                   )}
                   aria-label="Remove item"
                   title="Remove from Cart"
@@ -665,23 +649,23 @@ export default function CartPage() {
                 {/* ==================================================== */}
                 {isFulfillmentConflict ? (
                   /* Mixed Fulfillment Conflict Header */
-                  <div className="rounded-xl border border-amber-300 bg-[#FFFDF5] p-3.5 sm:p-4 space-y-3 shadow-2xs">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="rounded-2xl border border-[#E8DCC8] bg-[#FAF5ED] p-4 space-y-3 shadow-2xs">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-900 shrink-0 mt-0.5">
-                          <AlertTriangle className="w-4 h-4 stroke-[2]" />
+                        <div className="w-9 h-9 rounded-xl bg-[#FFF4B8] border border-[#E3CD9E] flex items-center justify-center text-[#8b1e1e] shrink-0 mt-0.5 shadow-2xs">
+                          <Layers className="w-4.5 h-4.5 stroke-[2]" />
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
                             <h4 className="font-sans font-bold text-sm text-black">
-                              2 Fulfillment Methods in Bag
+                              2 Fulfillment Shipments in Bag
                             </h4>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wide">
-                              Split Required
+                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FFF4B8] text-[#8b1e1e] border border-[#E3CD9E] uppercase tracking-wide">
+                              Multi-Package
                             </span>
                           </div>
-                          <p className="text-xs text-[#555555] mt-0.5">
-                            Fresh dairy is store takeaway only, and non-dairy items out of stock at this store are PAN Delivery.
+                          <p className="text-xs text-[#555555] mt-0.5 leading-relaxed">
+                            Fresh dairy is prepared for physical counter pickup, while warehouse items are dispatched via courier to your address.
                           </p>
                         </div>
                       </div>
@@ -689,34 +673,38 @@ export default function CartPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => setIsOutletModalOpen(true)}
-                        className="text-xs font-semibold rounded-full h-7.5 px-3.5 bg-white border-black text-black hover:bg-black hover:text-white transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+                        className="text-xs font-semibold rounded-full h-8 px-4 bg-white border-[#D6C7B2] text-black hover:bg-black hover:text-white transition-colors cursor-pointer self-start sm:self-auto shrink-0 shadow-2xs"
                       >
                         Change Store
                       </Button>
                     </div>
 
                     {/* Split Breakdown Summary Pills */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-[#E8DCC8]">
-                      <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-xs">
-                        <div className="flex items-center gap-2">
-                          <Store className="w-3.5 h-3.5 text-[#8b1e1e]" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#E8DCC8]">
+                      <div className="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E8DCC8] text-xs shadow-2xs">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800">
+                            <Store className="w-3.5 h-3.5" />
+                          </div>
                           <div>
-                            <p className="font-bold text-black">Store Counter Takeaway</p>
+                            <p className="font-bold text-black text-xs">Store Counter Pickup</p>
                             <p className="text-[11px] text-[#666666]">{selectedOutlet?.name || "Selected Store"}</p>
                           </div>
                         </div>
-                        <span className="font-extrabold text-black font-sans">{formatPrice(takeawaySubtotal)}</span>
+                        <span className="font-extrabold text-black font-sans text-sm">{formatPrice(takeawaySubtotal)}</span>
                       </div>
 
-                      <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-xs">
-                        <div className="flex items-center gap-2">
-                          <Truck className="w-3.5 h-3.5 text-amber-800" />
+                      <div className="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E8DCC8] text-xs shadow-2xs">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-800">
+                            <Truck className="w-3.5 h-3.5" />
+                          </div>
                           <div>
-                            <p className="font-bold text-black">PAN Delivery</p>
+                            <p className="font-bold text-black text-xs">PAN Courier Delivery</p>
                             <p className="text-[11px] text-[#666666]">Dispatched via Courier</p>
                           </div>
                         </div>
-                        <span className="font-extrabold text-black font-sans">{formatPrice(homeDeliverySubtotal)}</span>
+                        <span className="font-extrabold text-black font-sans text-sm">{formatPrice(homeDeliverySubtotal)}</span>
                       </div>
                     </div>
                   </div>
@@ -883,55 +871,67 @@ export default function CartPage() {
                 )}
 
                 {/* Items Container */}
-                <div className="rounded-2xl border border-[#E8DCC8] bg-[#fefbf3] overflow-hidden shadow-2xs">
-                  {isFulfillmentConflict ? (
-                    <div>
-                      {/* Section 1: Store Takeaway Available Items */}
-                      {takeawayAvailableItems.length > 0 && (
-                        <div>
-                          <div className="bg-[#FAF5ED] px-4 py-2.5 border-b border-[#E8DCC8] flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Store className="w-4 h-4 text-[#8b1e1e]" />
-                              <span className="font-sans font-bold text-xs uppercase tracking-wider text-black">
-                                Store Counter Takeaway ({takeawayAvailableItems.length})
+                {isFulfillmentConflict ? (
+                  <div className="space-y-4">
+                    {/* Package 1: Store Takeaway Package */}
+                    {takeawayAvailableItems.length > 0 && (
+                      <div className="rounded-2xl border border-[#E8DCC8] bg-[#fefbf3] overflow-hidden shadow-2xs">
+                        <div className="bg-[#FAF5ED] px-4 py-3 border-b border-[#E8DCC8] flex items-center justify-between">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800 shadow-2xs">
+                              <Store className="w-3.5 h-3.5" />
+                            </div>
+                            <div>
+                              <span className="font-sans font-bold text-xs uppercase tracking-wider text-black block">
+                                Package 1: Store Counter Pickup ({takeawayAvailableItems.length})
+                              </span>
+                              <span className="text-[11px] text-[#666666] font-medium">
+                                Collect with OTP from counter
                               </span>
                             </div>
-                            <span className="text-[11px] font-semibold text-[#666666]">
-                              {selectedOutlet ? selectedOutlet.name : "Counter Pickup"}
-                            </span>
                           </div>
-                          <div className="divide-y divide-[#E8DCC8]/60">
-                            {takeawayAvailableItems.map((item) => renderItemRow(item))}
-                          </div>
+                          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white border border-[#E8DCC8] text-black">
+                            {selectedOutlet ? selectedOutlet.name : "Counter Pickup"}
+                          </span>
                         </div>
-                      )}
+                        <div className="divide-y divide-[#E8DCC8]/60">
+                          {takeawayAvailableItems.map((item) => renderItemRow(item))}
+                        </div>
+                      </div>
+                    )}
 
-                      {/* Section 2: PAN Delivery Only Items */}
-                      {homeDeliveryOnlyItems.length > 0 && (
-                        <div>
-                          <div className="bg-[#FAF5ED] px-4 py-2.5 border-b border-[#E8DCC8] border-t border-[#E8DCC8] flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Truck className="w-4 h-4 text-amber-800" />
-                              <span className="font-sans font-bold text-xs uppercase tracking-wider text-black">
-                                PAN Delivery Only ({homeDeliveryOnlyItems.length})
+                    {/* Package 2: PAN Delivery Package */}
+                    {homeDeliveryOnlyItems.length > 0 && (
+                      <div className="rounded-2xl border border-[#E8DCC8] bg-[#fefbf3] overflow-hidden shadow-2xs">
+                        <div className="bg-[#FAF5ED] px-4 py-3 border-b border-[#E8DCC8] flex items-center justify-between">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-800 shadow-2xs">
+                              <Truck className="w-3.5 h-3.5" />
+                            </div>
+                            <div>
+                              <span className="font-sans font-bold text-xs uppercase tracking-wider text-black block">
+                                Package 2: PAN Delivery ({homeDeliveryOnlyItems.length})
+                              </span>
+                              <span className="text-[11px] text-[#666666] font-medium">
+                                Dispatched via courier to your doorstep
                               </span>
                             </div>
-                            <span className="text-[11px] font-semibold text-[#666666]">
-                              Dispatched from Central Warehouse
-                            </span>
                           </div>
-                          <div className="divide-y divide-[#E8DCC8]/60">
-                            {homeDeliveryOnlyItems.map((item) => renderItemRow(item))}
-                          </div>
+                          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white border border-[#E8DCC8] text-[#555555]">
+                            Central Warehouse
+                          </span>
                         </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-[#E8DCC8]/60">
-                      {items.map((item) => renderItemRow(item))}
-                    </div>
-                  )}
-                </div>
+                        <div className="divide-y divide-[#E8DCC8]/60">
+                          {homeDeliveryOnlyItems.map((item) => renderItemRow(item))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-[#E8DCC8] bg-[#fefbf3] overflow-hidden shadow-2xs divide-y divide-[#E8DCC8]/60">
+                    {items.map((item) => renderItemRow(item))}
+                  </div>
+                )}
 
                 <div className="flex justify-between items-center pt-1">
                   <Button
@@ -1174,31 +1174,51 @@ export default function CartPage() {
                       <span>Login to Checkout ({formatPrice(finalCartTotal)})</span>
                     </Button>
                   ) : isFulfillmentConflict ? (
-                    <div className="space-y-2 pt-1">
-                      <Button
-                        variant="primary"
-                        size="lg"
-                        disabled={hasAnyOutOfStock}
-                        className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 bg-[#990000] hover:bg-[#800000] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                        onClick={handleCheckoutTakeaway}
-                      >
-                        <Store className="w-4 h-4" />
-                        <span>Checkout Takeaway ({formatPrice(takeawaySubtotal)})</span>
-                      </Button>
+                    <div className="space-y-2.5 pt-1">
+                      {/* Sub-card 1: Takeaway */}
+                      <div className="rounded-xl border border-[#E8DCC8] bg-[#FAF5ED] p-3 space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-black flex items-center gap-1.5">
+                            <Store className="w-3.5 h-3.5 text-[#8b1e1e]" />
+                            <span>Package 1: Store Takeaway</span>
+                          </span>
+                          <span className="font-extrabold text-black font-sans">{formatPrice(takeawaySubtotal)}</span>
+                        </div>
+                        <Button
+                          variant="primary"
+                          size="default"
+                          disabled={hasAnyOutOfStock}
+                          className="w-full font-bold gap-2 text-xs rounded-xl py-2.5 bg-[#990000] hover:bg-[#800000] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50"
+                          onClick={handleCheckoutTakeaway}
+                        >
+                          <Store className="w-4 h-4" />
+                          <span>Checkout Store Takeaway ({formatPrice(takeawaySubtotal)})</span>
+                        </Button>
+                      </div>
 
-                      <Button
-                        variant="outline"
-                        size="lg"
-                        disabled={hasAnyOutOfStock}
-                        className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 border-[#990000] text-[#990000] hover:bg-[#990000]/10 shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                        onClick={handleCheckoutHomeDelivery}
-                      >
-                        <Truck className="w-4 h-4" />
-                        <span>Checkout PAN Delivery ({formatPrice(homeDeliverySubtotal)})</span>
-                      </Button>
+                      {/* Sub-card 2: Delivery */}
+                      <div className="rounded-xl border border-[#E8DCC8] bg-[#FAF5ED] p-3 space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-black flex items-center gap-1.5">
+                            <Truck className="w-3.5 h-3.5 text-sky-800" />
+                            <span>Package 2: PAN Delivery</span>
+                          </span>
+                          <span className="font-extrabold text-black font-sans">{formatPrice(homeDeliverySubtotal)}</span>
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="default"
+                          disabled={hasAnyOutOfStock}
+                          className="w-full font-bold gap-2 text-xs rounded-xl py-2.5 bg-white border-[#990000] text-[#990000] hover:bg-[#990000]/10 shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50"
+                          onClick={handleCheckoutHomeDelivery}
+                        >
+                          <Truck className="w-4 h-4" />
+                          <span>Checkout PAN Delivery ({formatPrice(homeDeliverySubtotal)})</span>
+                        </Button>
+                      </div>
 
-                      <p className="text-[11px] text-[#666666] text-center leading-tight pt-0.5">
-                        Checking out one group keeps the other saved in your bag for your next order.
+                      <p className="text-[11px] text-[#776655] text-center leading-tight pt-0.5">
+                        Place one package now; the other remains saved in your bag for your next order.
                       </p>
                     </div>
                   ) : fulfillmentType === "delivery" && hasDairy ? (

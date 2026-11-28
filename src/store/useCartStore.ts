@@ -8,9 +8,13 @@ export const isDairyItem = (item: {
   name?: string;
   isDairy?: boolean;
 }): boolean => {
+  const nameLower = (item.name || "").toLowerCase();
+  // Ghee is shelf-stable and supports BOTH Store Takeaway & PAN Delivery
+  if (nameLower.includes("ghee")) {
+    return false;
+  }
   if (item.isDairy === false) return false;
   if (item.isDairy === true) return true;
-  const nameLower = (item.name || "").toLowerCase();
   if (
     nameLower.includes("chura") ||
     nameLower.includes("poha") ||
@@ -714,10 +718,12 @@ export const useCartStore = create<CartState>()(
         const effectiveOutletId = targetOutletId || state.outletId;
 
         const isProductDairy = Boolean(
+          isDairyItem(product) &&
           product.isDairy !== false &&
           (product as any).is_dairy !== false &&
           (product as any).isDairy !== "false" &&
           (product as any).is_dairy !== "false" &&
+          !product.name?.toLowerCase().includes("ghee") &&
           !product.name?.toLowerCase().includes("chura") &&
           !product.name?.toLowerCase().includes("poha") &&
           !product.name?.toLowerCase().includes("makhana") &&

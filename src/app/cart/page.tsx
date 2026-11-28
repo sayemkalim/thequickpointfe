@@ -20,6 +20,7 @@ import { Button } from "@/ui/button";
 import CheckoutSteps from "@/components/cart/CheckoutSteps";
 import CouponSection from "@/components/checkout/CouponSection";
 import LoginModal from "@/components/auth/LoginModal";
+import CashbackTermsModal from "@/components/reward/CashbackTermsModal";
 import { calculateCouponDiscount } from "@/types/coupon";
 import { CartItem } from "@/types";
 import { outletApi } from "@/lib/api/endpoints";
@@ -75,6 +76,7 @@ export default function CartPage() {
 
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isCashbackTermsOpen, setIsCashbackTermsOpen] = useState(false);
   const [stockValidationError, setStockValidationError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -1082,20 +1084,49 @@ export default function CartPage() {
 
                     {/* Instant Potential Reward Points Notice */}
                     {finalCartTotal >= 200 ? (
-                      <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-50/80 via-[#FFF4B8]/40 to-amber-50/80 border border-amber-300 text-amber-950 text-xs space-y-1 shadow-2xs">
-                        <div className="flex items-center gap-1.5 font-bold text-amber-900">
-                          <Coins className="w-4 h-4 text-amber-700 shrink-0" />
-                          <span>First Order Offer: 100% Cashback</span>
+                      <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-50/80 via-[#FFF4B8]/40 to-amber-50/80 border border-amber-300 text-amber-950 text-xs space-y-1.5 shadow-2xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                            <Coins className="w-4 h-4 text-amber-700 shrink-0" />
+                            <span>First Order Offer: 100% Cashback</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsCashbackTermsOpen(true)}
+                            className="text-[10px] font-bold text-[#990000] hover:underline cursor-pointer bg-white/70 px-2 py-0.5 rounded-full border border-amber-200 shrink-0"
+                          >
+                            *T&amp;C Apply
+                          </button>
                         </div>
                         <p className="text-[11px] text-[#443322] leading-relaxed">
                           You will receive <strong>+{Math.floor(finalCartTotal)} Reward Points (100% Cashback worth {formatPrice(finalCartTotal)})</strong> on your first order! On your next orders, you can redeem these points to pay up to <strong>10% of the total order value</strong> (1 Point = ₹1).
                         </p>
+                        <button
+                          type="button"
+                          onClick={() => setIsCashbackTermsOpen(true)}
+                          className="text-[11px] font-semibold text-[#990000] hover:text-[#800000] hover:underline inline-flex items-center gap-1 cursor-pointer pt-0.5"
+                        >
+                          <span>View Terms &amp; Conditions</span>
+                          <span aria-hidden="true">&rarr;</span>
+                        </button>
                       </div>
                     ) : finalCartTotal > 0 ? (
-                      <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-[11px] text-[#555555] flex items-start gap-2">
-                        <Coins className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+                      <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-[11px] text-[#555555] space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 font-medium text-amber-900">
+                            <Coins className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                            <span>First Order Offer: 100% Cashback</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsCashbackTermsOpen(true)}
+                            className="text-[10px] font-bold text-[#990000] hover:underline cursor-pointer shrink-0"
+                          >
+                            *T&amp;C
+                          </button>
+                        </div>
                         <p className="leading-relaxed">
-                          First Order Offer: Add <strong>{formatPrice(200 - finalCartTotal)}</strong> more to unlock <strong>100% Cashback in Points</strong>! On your next orders, redeem up to <strong>10% of the total amount</strong> (min order ₹200).
+                          Add <strong>{formatPrice(200 - finalCartTotal)}</strong> more to unlock <strong>100% Cashback in Points</strong>! On your next orders, redeem up to <strong>10% of the total amount</strong> (min order ₹200).
                         </p>
                       </div>
                     ) : null}
@@ -1250,6 +1281,11 @@ export default function CartPage() {
       <LoginModal
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
+      />
+
+      <CashbackTermsModal
+        isOpen={isCashbackTermsOpen}
+        onClose={() => setIsCashbackTermsOpen(false)}
       />
     </div>
   );

@@ -1088,14 +1088,14 @@ export default function CartPage() {
                           <span>First Order Offer: 100% Cashback</span>
                         </div>
                         <p className="text-[11px] text-[#443322] leading-relaxed">
-                          You will receive <strong>+{Math.floor(finalCartTotal)} Reward Points (100% Cashback worth {formatPrice(finalCartTotal)})</strong> on your first order!
+                          You will receive <strong>+{Math.floor(finalCartTotal)} Reward Points (100% Cashback worth {formatPrice(finalCartTotal)})</strong> on your first order! On your next orders, you can redeem these points to pay up to <strong>10% of the total order value</strong> (1 Point = ₹1).
                         </p>
                       </div>
                     ) : finalCartTotal > 0 ? (
                       <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-[11px] text-[#555555] flex items-start gap-2">
                         <Coins className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
                         <p className="leading-relaxed">
-                          First Order Offer: Add <strong>{formatPrice(200 - finalCartTotal)}</strong> more to unlock <strong>100% Cashback in Points</strong>! (Min order ₹200)
+                          First Order Offer: Add <strong>{formatPrice(200 - finalCartTotal)}</strong> more to unlock <strong>100% Cashback in Points</strong>! On your next orders, redeem up to <strong>10% of the total amount</strong> (min order ₹200).
                         </p>
                       </div>
                     ) : null}

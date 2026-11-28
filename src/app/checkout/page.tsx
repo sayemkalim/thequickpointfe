@@ -1489,7 +1489,7 @@ export default function CheckoutPage() {
                         <span>First Order 100% Cashback Offer</span>
                       </div>
                       <p className="text-[11px] text-[#333333] leading-relaxed">
-                        You will receive <strong>+{potentialPointsEarned} Points (100% Cashback worth {formatPrice(potentialPointsEarned)})</strong> credited to your wallet upon order delivery!
+                        You will receive <strong>+{potentialPointsEarned} Points (100% Cashback worth {formatPrice(potentialPointsEarned)})</strong> credited to your wallet upon order delivery! On your next orders, you can redeem these points to pay up to <strong>10% of the total order value</strong> (1 Point = ₹1).
                       </p>
                     </div>
                   ) : isFirstOrder && payableSubtotal > 0 && payableSubtotal < 200 ? (
@@ -1499,7 +1499,7 @@ export default function CheckoutPage() {
                         <span>First Order 100% Cashback Offer</span>
                       </div>
                       <p className="text-[11px] text-[#555555] leading-relaxed">
-                        Add <strong>{formatPrice(200 - payableSubtotal)}</strong> more to your order to unlock <strong>100% Cashback in Points</strong>! (Valid on your first order of ₹200 or more)
+                        Add <strong>{formatPrice(200 - payableSubtotal)}</strong> more to your order to unlock <strong>100% Cashback in Points</strong>! On your next orders, redeem up to <strong>10% of the total amount</strong> (min order ₹200).
                       </p>
                     </div>
                   ) : potentialPointsEarned > 0 ? (

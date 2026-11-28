@@ -78,6 +78,7 @@ export default function CartPage() {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isCashbackTermsOpen, setIsCashbackTermsOpen] = useState(false);
   const [stockValidationError, setStockValidationError] = useState<string | null>(null);
+  const [activeOrderTab, setActiveOrderTab] = useState<"takeaway" | "delivery">("takeaway");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -167,17 +168,40 @@ export default function CartPage() {
       if (fulfillmentType !== "pickup") {
         setFulfillmentType("pickup");
       }
+      if (activeOrderTab === "takeaway" && takeawayAvailableItems.length === 0 && homeDeliveryOnlyItems.length > 0) {
+        setActiveOrderTab("delivery");
+      } else if (activeOrderTab === "delivery" && homeDeliveryOnlyItems.length === 0 && takeawayAvailableItems.length > 0) {
+        setActiveOrderTab("takeaway");
+      }
     } else if (hasDairy && fulfillmentType !== "pickup") {
       setFulfillmentType("pickup");
     } else if (!hasDairy && hasUnavailablePickupItems && fulfillmentType === "pickup") {
       setFulfillmentType("delivery");
     }
-  }, [hasDairy, hasUnavailablePickupItems, isFulfillmentConflict, fulfillmentType, setFulfillmentType]);
+  }, [
+    hasDairy,
+    hasUnavailablePickupItems,
+    isFulfillmentConflict,
+    fulfillmentType,
+    setFulfillmentType,
+    activeOrderTab,
+    takeawayAvailableItems.length,
+    homeDeliveryOnlyItems.length,
+  ]);
 
   const cartSubtotal = mounted ? subtotal() : 0;
   const count = mounted ? totalItems() : 0;
   const couponDiscount = mounted ? calculateCouponDiscount(appliedCoupon, cartSubtotal) : 0;
   const finalCartTotal = Math.max(0, cartSubtotal - couponDiscount);
+
+  // Active tab conflict metrics
+  const activeConflictSubtotal = activeOrderTab === "takeaway" ? takeawaySubtotal : homeDeliverySubtotal;
+  const activeConflictCount =
+    activeOrderTab === "takeaway"
+      ? takeawayAvailableItems.reduce((acc, i) => acc + i.quantity, 0)
+      : homeDeliveryOnlyItems.reduce((acc, i) => acc + i.quantity, 0);
+  const activeConflictCouponDiscount = mounted ? calculateCouponDiscount(appliedCoupon, activeConflictSubtotal) : 0;
+  const activeConflictTotal = Math.max(0, activeConflictSubtotal - activeConflictCouponDiscount);
 
   const handleCheckoutTakeaway = () => {
     setStockValidationError(null);
@@ -664,61 +688,169 @@ export default function CartPage() {
                 {/* FULFILLMENT HEADER / RESOLUTION BANNER */}
                 {/* ==================================================== */}
                 {isFulfillmentConflict ? (
-                  /* Mixed Fulfillment Conflict Header */
-                  <div className="rounded-xl border border-amber-300 bg-[#FFFDF5] p-3.5 sm:p-4 space-y-3 shadow-2xs">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-900 shrink-0 mt-0.5">
-                          <AlertTriangle className="w-4 h-4 stroke-[2]" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="font-sans font-bold text-sm text-black">
-                              2 Fulfillment Methods in Bag
-                            </h4>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wide">
-                              Split Required
-                            </span>
-                          </div>
-                          <p className="text-xs text-[#555555] mt-0.5">
-                            Fresh dairy is store takeaway only, and non-dairy items out of stock at this store are PAN Delivery.
-                          </p>
-                        </div>
-                      </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setIsOutletModalOpen(true)}
-                        className="text-xs font-semibold rounded-full h-7.5 px-3.5 bg-white border-black text-black hover:bg-black hover:text-white transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+                  /* ==================================================== */
+                  /* TWO ORDERS TABS SWITCHER */
+                  /* ==================================================== */
+                  <div className="space-y-3">
+                    {/* Modern Tabs Bar */}
+                    <div className="bg-[#FAF5ED] border border-[#E8DCC8] p-1.5 rounded-2xl grid grid-cols-2 gap-2 shadow-2xs">
+                      {/* Tab 1: Store Takeaway */}
+                      <button
+                        type="button"
+                        onClick={() => setActiveOrderTab("takeaway")}
+                        className={cn(
+                          "flex items-center justify-between p-3 rounded-xl transition-all text-left cursor-pointer",
+                          activeOrderTab === "takeaway"
+                            ? "bg-[#990000] text-white shadow-xs"
+                            : "bg-white/80 hover:bg-white text-black border border-[#E8DCC8]/60"
+                        )}
                       >
-                        Change Store
-                      </Button>
-                    </div>
-
-                    {/* Split Breakdown Summary Pills */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-[#E8DCC8]">
-                      <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-xs">
-                        <div className="flex items-center gap-2">
-                          <Store className="w-3.5 h-3.5 text-[#8b1e1e]" />
-                          <div>
-                            <p className="font-bold text-black">Store Counter Takeaway</p>
-                            <p className="text-[11px] text-[#666666]">{selectedOutlet?.name || "Selected Store"}</p>
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            className={cn(
+                              "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
+                              activeOrderTab === "takeaway"
+                                ? "bg-white/20 text-white"
+                                : "bg-[#FAF5ED] text-[#990000] border border-[#E8DCC8]"
+                            )}
+                          >
+                            <Store className="w-4 h-4 stroke-[2.2]" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <p className="font-bold text-xs sm:text-sm truncate">Store Takeaway</p>
+                              <span
+                                className={cn(
+                                  "text-[10px] font-extrabold px-1.5 py-0.2 rounded-full",
+                                  activeOrderTab === "takeaway"
+                                    ? "bg-white text-[#990000]"
+                                    : "bg-[#FAF5ED] text-[#555555] border border-[#E8DCC8]"
+                                )}
+                              >
+                                {takeawayAvailableItems.length}
+                              </span>
+                            </div>
+                            <p
+                              className={cn(
+                                "text-[11px] truncate",
+                                activeOrderTab === "takeaway" ? "text-white/85" : "text-[#666666]"
+                              )}
+                            >
+                              {selectedOutlet?.name || "Counter Pickup"}
+                            </p>
                           </div>
                         </div>
-                        <span className="font-extrabold text-black font-sans">{formatPrice(takeawaySubtotal)}</span>
-                      </div>
+                        <span className="font-extrabold text-xs sm:text-sm font-sans shrink-0 ml-2">
+                          {formatPrice(takeawaySubtotal)}
+                        </span>
+                      </button>
 
-                      <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-xs">
-                        <div className="flex items-center gap-2">
-                          <Truck className="w-3.5 h-3.5 text-amber-800" />
-                          <div>
-                            <p className="font-bold text-black">PAN Delivery</p>
-                            <p className="text-[11px] text-[#666666]">Dispatched via Courier</p>
+                      {/* Tab 2: PAN Delivery */}
+                      <button
+                        type="button"
+                        onClick={() => setActiveOrderTab("delivery")}
+                        className={cn(
+                          "flex items-center justify-between p-3 rounded-xl transition-all text-left cursor-pointer",
+                          activeOrderTab === "delivery"
+                            ? "bg-[#990000] text-white shadow-xs"
+                            : "bg-white/80 hover:bg-white text-black border border-[#E8DCC8]/60"
+                        )}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            className={cn(
+                              "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
+                              activeOrderTab === "delivery"
+                                ? "bg-white/20 text-white"
+                                : "bg-[#FAF5ED] text-[#990000] border border-[#E8DCC8]"
+                            )}
+                          >
+                            <Truck className="w-4 h-4 stroke-[2.2]" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <p className="font-bold text-xs sm:text-sm truncate">PAN Delivery</p>
+                              <span
+                                className={cn(
+                                  "text-[10px] font-extrabold px-1.5 py-0.2 rounded-full",
+                                  activeOrderTab === "delivery"
+                                    ? "bg-white text-[#990000]"
+                                    : "bg-[#FAF5ED] text-[#555555] border border-[#E8DCC8]"
+                                )}
+                              >
+                                {homeDeliveryOnlyItems.length}
+                              </span>
+                            </div>
+                            <p
+                              className={cn(
+                                "text-[11px] truncate",
+                                activeOrderTab === "delivery" ? "text-white/85" : "text-[#666666]"
+                              )}
+                            >
+                              Courier Doorstep
+                            </p>
                           </div>
                         </div>
-                        <span className="font-extrabold text-black font-sans">{formatPrice(homeDeliverySubtotal)}</span>
-                      </div>
+                        <span className="font-extrabold text-xs sm:text-sm font-sans shrink-0 ml-2">
+                          {formatPrice(homeDeliverySubtotal)}
+                        </span>
+                      </button>
                     </div>
+
+                    {/* Active Tab Context Header */}
+                    {activeOrderTab === "takeaway" ? (
+                      <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-3 sm:p-3.5 flex items-center justify-between gap-3 shadow-2xs">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-8 h-8 rounded-lg bg-[#FFF4B8] border border-[#E3CD9E] flex items-center justify-center text-[#8b1e1e] shrink-0">
+                            <Store className="w-4 h-4 stroke-[2]" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="font-sans font-bold text-sm text-black truncate">
+                                Store Counter Takeaway
+                              </p>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF5ED] text-[#8b1e1e] border border-[#E8DCC8]">
+                                Self Pickup
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#555555] truncate mt-0.5">
+                              {selectedOutlet
+                                ? `${selectedOutlet.name}${selectedOutlet.address?.street ? ` • ${selectedOutlet.address.street}` : ""}`
+                                : "Select a store for counter pickup"}
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setIsOutletModalOpen(true)}
+                          className="text-xs font-semibold rounded-full h-7 px-3 bg-white border-[#E8DCC8] text-black hover:bg-black hover:text-white transition-colors cursor-pointer shrink-0"
+                        >
+                          Change Store
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-3 sm:p-3.5 flex items-center justify-between gap-3 shadow-2xs">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-800 shrink-0">
+                            <Truck className="w-4 h-4 stroke-[2]" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="font-sans font-bold text-sm text-black truncate">
+                                PAN Courier Delivery
+                              </p>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+                                Across India
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#555555] truncate mt-0.5">
+                              Dispatched from Central Warehouse directly to your doorstep.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ) : hasDairy ? (
                   /* Case 1: Dairy items present -> Strictly Store Takeaway */
@@ -886,45 +1018,45 @@ export default function CartPage() {
                 <div className="rounded-2xl border border-[#E8DCC8] bg-[#fefbf3] overflow-hidden shadow-2xs">
                   {isFulfillmentConflict ? (
                     <div>
-                      {/* Section 1: Store Takeaway Available Items */}
-                      {takeawayAvailableItems.length > 0 && (
-                        <div>
-                          <div className="bg-[#FAF5ED] px-4 py-2.5 border-b border-[#E8DCC8] flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Store className="w-4 h-4 text-[#8b1e1e]" />
-                              <span className="font-sans font-bold text-xs uppercase tracking-wider text-black">
-                                Store Counter Takeaway ({takeawayAvailableItems.length})
-                              </span>
-                            </div>
-                            <span className="text-[11px] font-semibold text-[#666666]">
-                              {selectedOutlet ? selectedOutlet.name : "Counter Pickup"}
-                            </span>
-                          </div>
-                          <div className="divide-y divide-[#E8DCC8]/60">
-                            {takeawayAvailableItems.map((item) => renderItemRow(item))}
-                          </div>
-                        </div>
-                      )}
+                      {/* Active Tab Items List */}
+                      <div className="divide-y divide-[#E8DCC8]/60">
+                        {activeOrderTab === "takeaway"
+                          ? takeawayAvailableItems.map((item) => renderItemRow(item))
+                          : homeDeliveryOnlyItems.map((item) => renderItemRow(item))}
+                      </div>
 
-                      {/* Section 2: PAN Delivery Only Items */}
-                      {homeDeliveryOnlyItems.length > 0 && (
-                        <div>
-                          <div className="bg-[#FAF5ED] px-4 py-2.5 border-b border-[#E8DCC8] border-t border-[#E8DCC8] flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Truck className="w-4 h-4 text-amber-800" />
-                              <span className="font-sans font-bold text-xs uppercase tracking-wider text-black">
-                                PAN Delivery Only ({homeDeliveryOnlyItems.length})
+                      {/* Cross-tab Switcher Banner at Bottom of list */}
+                      <div className="p-3 bg-[#FAF5ED] border-t border-[#E8DCC8] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <span className="text-[#555555] flex items-center gap-1.5">
+                          {activeOrderTab === "takeaway" ? (
+                            <>
+                              <Truck className="w-3.5 h-3.5 text-sky-700 shrink-0" />
+                              <span>
+                                You also have <strong>{homeDeliveryOnlyItems.length} PAN Delivery {homeDeliveryOnlyItems.length === 1 ? "item" : "items"}</strong> in your bag
                               </span>
-                            </div>
-                            <span className="text-[11px] font-semibold text-[#666666]">
-                              Dispatched from Central Warehouse
-                            </span>
-                          </div>
-                          <div className="divide-y divide-[#E8DCC8]/60">
-                            {homeDeliveryOnlyItems.map((item) => renderItemRow(item))}
-                          </div>
-                        </div>
-                      )}
+                            </>
+                          ) : (
+                            <>
+                              <Store className="w-3.5 h-3.5 text-[#8b1e1e] shrink-0" />
+                              <span>
+                                You also have <strong>{takeawayAvailableItems.length} Store Takeaway {takeawayAvailableItems.length === 1 ? "item" : "items"}</strong> in your bag
+                              </span>
+                            </>
+                          )}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setActiveOrderTab(activeOrderTab === "takeaway" ? "delivery" : "takeaway")}
+                          className="font-bold text-[#990000] hover:underline flex items-center gap-1 cursor-pointer self-start sm:self-auto shrink-0"
+                        >
+                          <span>
+                            {activeOrderTab === "takeaway"
+                              ? `Switch to PAN Delivery Order (${formatPrice(homeDeliverySubtotal)})`
+                              : `Switch to Takeaway Order (${formatPrice(takeawaySubtotal)})`}
+                          </span>
+                          <ArrowRight className="w-3 h-3" />
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     <div className="divide-y divide-[#E8DCC8]/60">
@@ -1042,29 +1174,41 @@ export default function CartPage() {
                       <>
                         <div className="flex justify-between text-[#1A1A1A]">
                           <span className="flex items-center gap-1.5">
-                            <Store className="w-3.5 h-3.5 text-[#8b1e1e]" />
-                            Store Takeaway ({takeawayAvailableItems.reduce((acc, i) => acc + i.quantity, 0)})
+                            {activeOrderTab === "takeaway" ? (
+                              <Store className="w-3.5 h-3.5 text-[#8b1e1e]" />
+                            ) : (
+                              <Truck className="w-3.5 h-3.5 text-sky-700" />
+                            )}
+                            <span>
+                              {activeOrderTab === "takeaway"
+                                ? `Takeaway Subtotal (${takeawayAvailableItems.reduce((acc, i) => acc + i.quantity, 0)} items)`
+                                : `Delivery Subtotal (${homeDeliveryOnlyItems.reduce((acc, i) => acc + i.quantity, 0)} items)`}
+                            </span>
                           </span>
                           <span className="font-sans font-bold text-xs sm:text-sm text-black">
-                            {formatPrice(takeawaySubtotal)}
+                            {formatPrice(activeConflictSubtotal)}
                           </span>
                         </div>
 
                         <div className="flex justify-between text-[#1A1A1A]">
-                          <span className="flex items-center gap-1.5">
-                            <Truck className="w-3.5 h-3.5 text-amber-800" />
-                            PAN Delivery ({homeDeliveryOnlyItems.reduce((acc, i) => acc + i.quantity, 0)})
-                          </span>
-                          <span className="font-sans font-bold text-xs sm:text-sm text-black">
-                            {formatPrice(homeDeliverySubtotal)}
-                          </span>
-                        </div>
-
-                        <div className="flex justify-between text-[#1A1A1A]">
-                          <span>Delivery &amp; Pickup Fee</span>
+                          <span>{activeOrderTab === "takeaway" ? "Store Pickup" : "Courier Delivery"}</span>
                           <span className="font-sans font-bold text-xs text-emerald-700 uppercase tracking-wider">
                             Free
                           </span>
+                        </div>
+
+                        {/* Note about other tab order */}
+                        <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-[11px] text-[#555555] flex items-center justify-between gap-2">
+                          <span className="truncate">
+                            Other order: <strong>{activeOrderTab === "takeaway" ? "PAN Delivery" : "Store Takeaway"}</strong> ({formatPrice(activeOrderTab === "takeaway" ? homeDeliverySubtotal : takeawaySubtotal)})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setActiveOrderTab(activeOrderTab === "takeaway" ? "delivery" : "takeaway")}
+                            className="font-bold text-[#990000] hover:underline shrink-0 cursor-pointer"
+                          >
+                            Switch Tab &rarr;
+                          </button>
                         </div>
                       </>
                     ) : (
@@ -1119,16 +1263,8 @@ export default function CartPage() {
                           </button>
                         </div>
                         <p className="text-[11px] text-[#443322] leading-relaxed">
-                          You will receive <strong>+{Math.floor(finalCartTotal)} Reward Points (100% Cashback worth {formatPrice(finalCartTotal)})</strong> 
+                          You will receive <strong>+{Math.floor(isFulfillmentConflict ? activeConflictTotal : finalCartTotal)} Reward Points (100% Cashback worth {formatPrice(isFulfillmentConflict ? activeConflictTotal : finalCartTotal)})</strong> 
                         </p>
-                        {/* <button
-                          type="button"
-                          onClick={() => setIsCashbackTermsOpen(true)}
-                          className="text-[11px] font-semibold text-[#990000] hover:text-[#800000] hover:underline inline-flex items-center gap-1 cursor-pointer pt-0.5"
-                        >
-                          <span>View Terms &amp; Conditions</span>
-                          <span aria-hidden="true">&rarr;</span>
-                        </button> */}
                       </div>
                     ) : finalCartTotal > 0 ? (
                       <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-[11px] text-[#555555] space-y-1">
@@ -1146,17 +1282,17 @@ export default function CartPage() {
                           </button>
                         </div>
                         <p className="leading-relaxed">
-                          Add <strong>{formatPrice(200 - finalCartTotal)}</strong> more to unlock <strong>100% Cashback in Points</strong>! On your next orders, redeem up to <strong>10% of the total amount</strong> (min order ₹200).
+                          Add <strong>{formatPrice(200 - (isFulfillmentConflict ? activeConflictTotal : finalCartTotal))}</strong> more to unlock <strong>100% Cashback in Points</strong>! On your next orders, redeem up to <strong>10% of the total amount</strong> (min order ₹200).
                         </p>
                       </div>
                     ) : null}
 
                     <div className="pt-2.5 border-t border-[#E8DCC8] flex justify-between items-baseline">
                       <span className="font-sans font-bold text-sm sm:text-base text-black">
-                        {isFulfillmentConflict ? "Total Bag Value" : "Total Due"}
+                        Total Due
                       </span>
                       <span className="font-sans font-extrabold text-xl sm:text-2xl text-black tracking-tight">
-                        {formatPrice(finalCartTotal)}
+                        {formatPrice(isFulfillmentConflict ? activeConflictTotal : finalCartTotal)}
                       </span>
                     </div>
                   </div>
@@ -1171,34 +1307,40 @@ export default function CartPage() {
                       onClick={() => setIsLoginModalOpen(true)}
                     >
                       <Lock className="w-4 h-4" />
-                      <span>Login to Checkout ({formatPrice(finalCartTotal)})</span>
+                      <span>
+                        Login to Checkout (
+                        {formatPrice(isFulfillmentConflict ? activeConflictTotal : finalCartTotal)}
+                        )
+                      </span>
                     </Button>
                   ) : isFulfillmentConflict ? (
                     <div className="space-y-2 pt-1">
-                      <Button
-                        variant="primary"
-                        size="lg"
-                        disabled={hasAnyOutOfStock}
-                        className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 bg-[#990000] hover:bg-[#800000] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                        onClick={handleCheckoutTakeaway}
-                      >
-                        <Store className="w-4 h-4" />
-                        <span>Checkout Takeaway ({formatPrice(takeawaySubtotal)})</span>
-                      </Button>
-
-                      <Button
-                        variant="outline"
-                        size="lg"
-                        disabled={hasAnyOutOfStock}
-                        className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3 border-[#990000] text-[#990000] hover:bg-[#990000]/10 shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                        onClick={handleCheckoutHomeDelivery}
-                      >
-                        <Truck className="w-4 h-4" />
-                        <span>Checkout PAN Delivery ({formatPrice(homeDeliverySubtotal)})</span>
-                      </Button>
+                      {activeOrderTab === "takeaway" ? (
+                        <Button
+                          variant="primary"
+                          size="lg"
+                          disabled={hasAnyOutOfStock}
+                          className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3.5 bg-[#990000] hover:bg-[#800000] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          onClick={handleCheckoutTakeaway}
+                        >
+                          <Store className="w-4 h-4" />
+                          <span>Checkout Store Takeaway ({formatPrice(takeawaySubtotal)})</span>
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="primary"
+                          size="lg"
+                          disabled={hasAnyOutOfStock}
+                          className="w-full font-bold gap-2 text-xs sm:text-sm rounded-lg py-3.5 bg-[#990000] hover:bg-[#800000] text-white shadow-xs tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          onClick={handleCheckoutHomeDelivery}
+                        >
+                          <Truck className="w-4 h-4" />
+                          <span>Checkout PAN Delivery ({formatPrice(homeDeliverySubtotal)})</span>
+                        </Button>
+                      )}
 
                       <p className="text-[11px] text-[#666666] text-center leading-tight pt-0.5">
-                        Checking out one group keeps the other saved in your bag for your next order.
+                        Placing this {activeOrderTab === "takeaway" ? "Takeaway" : "Delivery"} order keeps the other order items saved in your bag.
                       </p>
                     </div>
                   ) : fulfillmentType === "delivery" && hasDairy ? (
@@ -1246,10 +1388,12 @@ export default function CartPage() {
                         <div className="w-6 h-6 rounded-lg bg-[#FFF4B8] border border-[#E3CD9E] flex items-center justify-center text-[#8b1e1e] shrink-0 shadow-2xs">
                           <CheckCircle2 className="w-3.5 h-3.5 stroke-[2]" />
                         </div>
-                        <span>Split Checkout Protection</span>
+                        <span>Separate Order Handling</span>
                       </div>
                       <p className="text-[11px] leading-relaxed text-[#555555]">
-                        Your selected items are separated by fulfillment method so fresh dairy is picked up fresh while warehouse products are delivered to your door.
+                        {activeOrderTab === "takeaway"
+                          ? "This order will be prepared for store counter pickup at your selected store."
+                          : "This order will be dispatched from our central warehouse directly to your doorstep."}
                       </p>
                     </div>
                   ) : fulfillmentType === "delivery" ? (

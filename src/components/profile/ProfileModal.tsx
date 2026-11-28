@@ -159,14 +159,14 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                 Current Balance: {rewardSummary ? rewardSummary.balance : user.rewardPoints || 0} Points
               </p>
               <p className="text-[10px] text-[#666666] leading-relaxed">
-                Earn 2 points per ₹100 spent (min order ₹100). Redemption starts once you collect 100 points (₹100). Points keep growing with every purchase without any limit.
+                First order of ₹200+ earns 100% cashback as points! Redemption unlocks once you reach 100 points (₹100). After unlocking, use up to 10% points on every order.
               </p>
             </div>
           ) : (
             <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-2 font-medium">
               <Gift className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
               <span>
-                Redemption unlocked! You have ₹{rewardSummary ? rewardSummary.balance : user.rewardPoints || 0} worth of points. Redeem anytime or keep saving.
+                Redemption unlocked! You have ₹{rewardSummary ? rewardSummary.balance : user.rewardPoints || 0} worth of points. You can redeem up to 10% on every order.
               </span>
             </div>
           )}

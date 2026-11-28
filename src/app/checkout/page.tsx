@@ -40,6 +40,7 @@ import {
   Clock,
   ShieldCheck,
   CheckCircle2,
+  Check,
   Phone,
   User,
   Loader2,
@@ -202,6 +203,7 @@ export default function CheckoutPage() {
   const [rewardSummary, setRewardSummary] = useState<RewardSummary | null>(null);
   const [useRewardPoints, setUseRewardPoints] = useState(false);
   const [isRewardHistoryOpen, setIsRewardHistoryOpen] = useState(false);
+  const [isFirstOrder, setIsFirstOrder] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -215,6 +217,18 @@ export default function CheckoutPage() {
         })
         .catch((e) => console.warn("Failed to load rewards:", e));
 
+      // Check order history to determine first-time order on this phone number
+      orderApi
+        .getOrderHistory()
+        .then((res) => {
+          const orders = res?.data?.data || [];
+          const total = res?.data?.total ?? orders.length;
+          setIsFirstOrder(total === 0);
+        })
+        .catch(() => {
+          setIsFirstOrder((user?.rewardPoints ?? 0) === 0 && (rewardSummary?.recentTransactions?.length || 0) === 0);
+        });
+
       // Listen for instant real-time reward changes
       const handleRewardsUpdated = (e: any) => {
         const fresh = e?.detail?.balance;
@@ -227,8 +241,9 @@ export default function CheckoutPage() {
     } else {
       setRewardSummary(null);
       setUseRewardPoints(false);
+      setIsFirstOrder(true);
     }
-  }, [isAuthenticated, updateUser]);
+  }, [isAuthenticated, updateUser, user?.rewardPoints, rewardSummary]);
 
   // If a mixed cart with conflict reaches checkout, redirect to cart for clean 1-click split
   useEffect(() => {
@@ -324,18 +339,26 @@ export default function CheckoutPage() {
   const couponDiscount = mounted ? calculateCouponDiscount(appliedCoupon, cartSubtotal) : 0;
   const subtotalAfterCoupon = Math.max(0, cartSubtotal - couponDiscount);
 
-  // Reward points calculation (Min order ₹100 earns 2 pts per ₹100, Min 100 pts to redeem, 1 pt = ₹1)
+  // Reward points logic:
+  // 1. First order on this number gets 100% cashback as points if order amount >= ₹200
+  // 2. Redemption unlocks when user has >= 100 points (₹100)
+  // 3. Once unlocked, every order can redeem up to 10% of total amount using reward points
   const userRewardBalance = rewardSummary?.balance ?? user?.rewardPoints ?? 0;
   const canRedeemRewards = userRewardBalance >= 100;
   const maxRedeemablePoints = canRedeemRewards
-    ? Math.min(userRewardBalance, Math.floor(subtotalAfterCoupon))
+    ? Math.min(userRewardBalance, Math.floor(subtotalAfterCoupon * 0.10))
     : 0;
   const rewardDiscount =
     useRewardPoints && canRedeemRewards ? maxRedeemablePoints : 0;
   const payableSubtotal = Math.max(0, subtotalAfterCoupon - rewardDiscount);
   const totalAmount = Math.max(0, payableSubtotal + deliveryFee);
-  const potentialPointsEarned =
-    payableSubtotal >= 100 ? Math.floor(payableSubtotal / 100) * 2 : 0;
+
+  const isEligibleForFirstOrderCashback = isFirstOrder && payableSubtotal >= 200;
+  const potentialPointsEarned = isEligibleForFirstOrderCashback
+    ? Math.floor(payableSubtotal) // 100% cashback in points
+    : payableSubtotal >= 100
+    ? Math.floor(payableSubtotal / 100) * 2
+    : 0;
 
   if (!mounted) {
     return (
@@ -1409,41 +1432,77 @@ export default function CheckoutPage() {
                         Current Balance: {userRewardBalance} Points ({formatPrice(userRewardBalance)})
                       </p>
                       <p className="text-[10px] text-[#666666] leading-relaxed">
-                        Redemption unlocks when your wallet reaches 100 points (₹100). Points keep accumulating with every order without any upper limit.
+                        Redemption unlocks when your wallet reaches 100 points (₹100). First order of ₹200+ earns 100% cashback as points! Once unlocked, you can redeem up to 10% of your total amount on every order.
                       </p>
                     </div>
                   ) : (
-                    <div className="p-3.5 rounded-xl bg-[#FFF4B8]/50 border-2 border-amber-300/80 space-y-2">
-                      <div className="flex items-center justify-between text-xs pb-1 border-b border-amber-200/80">
-                        <span className="font-bold text-emerald-800 flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                    <div className="p-3.5 rounded-2xl bg-[#FFFDF9] border border-[#E8DCC8] space-y-2.5 shadow-2xs">
+                      <div className="flex items-center justify-between text-xs pb-2 border-b border-[#E8DCC8]">
+                        <span className="font-bold text-emerald-800 flex items-center gap-1.5">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                           <span>Redemption Unlocked</span>
                         </span>
-                        <span className="font-black text-black">
-                          {userRewardBalance} Points Available
+                        <span className="font-bold text-black text-xs">
+                          {userRewardBalance} Pts Available
                         </span>
                       </div>
-                      <label className="flex items-start gap-2.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={useRewardPoints}
-                          onChange={(e) => setUseRewardPoints(e.target.checked)}
-                          className="mt-0.5 rounded border-[#C5A88B] text-[#990000] focus:ring-[#990000] h-4 w-4 cursor-pointer"
-                        />
-                        <div className="text-xs">
-                          <span className="font-bold text-black block">
-                            Redeem {maxRedeemablePoints} Points (Save {formatPrice(maxRedeemablePoints)})
-                          </span>
-                          <span className="text-[11px] text-[#555555]">
-                            1 Point = ₹1. Uncheck if you prefer to save points for future orders.
-                          </span>
+
+                      <div
+                        onClick={() => setUseRewardPoints(!useRewardPoints)}
+                        className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 select-none ${
+                          useRewardPoints
+                            ? "bg-[#FFF4B8]/70 border-[#990000] shadow-xs"
+                            : "bg-[#FAF5ED] border-[#E8DCC8] hover:border-[#990000]/60"
+                        }`}
+                      >
+                        <div
+                          className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 transition-colors border ${
+                            useRewardPoints
+                              ? "bg-[#990000] border-[#990000] text-white"
+                              : "bg-white border-[#C5A88B]"
+                          }`}
+                        >
+                          {useRewardPoints && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                         </div>
-                      </label>
+                        <div className="grow text-xs space-y-0.5">
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold text-black text-xs sm:text-sm">
+                              Redeem {maxRedeemablePoints} Points
+                            </span>
+                            <span className="font-black text-[#990000] font-sans text-xs sm:text-sm">
+                              -{formatPrice(maxRedeemablePoints)}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#555555] leading-relaxed">
+                            10% of order total applied (1 Point = ₹1). Click to {useRewardPoints ? "uncheck and save points" : "apply discount"}.
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   )}
 
                   {/* Points Earning Notice */}
-                  {potentialPointsEarned > 0 ? (
+                  {isEligibleForFirstOrderCashback ? (
+                    <div className="p-3 rounded-2xl bg-gradient-to-r from-emerald-50 to-[#FFFDF9] border border-emerald-300 text-emerald-950 text-xs space-y-1 shadow-2xs">
+                      <div className="flex items-center gap-1.5 font-bold text-emerald-800">
+                        <Gift className="w-4 h-4 text-emerald-700 shrink-0" />
+                        <span>First Order 100% Cashback Offer</span>
+                      </div>
+                      <p className="text-[11px] text-[#333333] leading-relaxed">
+                        You will receive <strong>+{potentialPointsEarned} Points (100% Cashback worth {formatPrice(potentialPointsEarned)})</strong> credited to your wallet upon order delivery!
+                      </p>
+                    </div>
+                  ) : isFirstOrder && payableSubtotal > 0 && payableSubtotal < 200 ? (
+                    <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-50 to-[#FFFDF9] border border-amber-300 text-amber-950 text-xs space-y-1 shadow-2xs">
+                      <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                        <Gift className="w-4 h-4 text-amber-800 shrink-0" />
+                        <span>First Order 100% Cashback Offer</span>
+                      </div>
+                      <p className="text-[11px] text-[#555555] leading-relaxed">
+                        Add <strong>{formatPrice(200 - payableSubtotal)}</strong> more to your order to unlock <strong>100% Cashback in Points</strong>! (Valid on your first order of ₹200 or more)
+                      </p>
+                    </div>
+                  ) : potentialPointsEarned > 0 ? (
                     <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-2 font-medium">
                       <Gift className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                       <span>
@@ -1452,7 +1511,7 @@ export default function CheckoutPage() {
                     </div>
                   ) : (
                     <p className="text-[10px] text-[#777777] px-0.5">
-                      Earn 2 points for every ₹100 spent (min order ₹100). Points have no maximum cap.
+                      First order of ₹200+ earns 100% cashback in reward points! Once unlocked at 100 points, redeem up to 10% on every order.
                     </p>
                   )}
                 </div>

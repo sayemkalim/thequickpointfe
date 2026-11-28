@@ -292,7 +292,7 @@ function ProfileContent() {
                   </span>
                   <p className="text-[10px] text-[#666666] pt-1 border-t border-[#E8DCC8]/70">
                     {currentPoints >= 100
-                      ? "Redemption active! Redeem at checkout or save."
+                      ? "Redemption active! Use up to 10% points at checkout."
                       : "Starts redeeming once you reach 100 points."}
                   </p>
                 </div>
@@ -482,7 +482,7 @@ function ProfileContent() {
                       <div className="p-3 rounded-2xl bg-[#FAF5ED] border border-[#E8DCC8] space-y-1">
                         <span className="font-bold text-[#990000] block">Start at 100 Pts</span>
                         <p className="text-[11px] text-[#555555]">
-                          Once you reach 100 points, redeem at checkout anytime or keep saving.
+                          Once you reach 100 points, redeem up to 10% of your total order amount at checkout.
                         </p>
                       </div>
                     </div>
@@ -509,7 +509,7 @@ function ProfileContent() {
                         </div>
                         <p className="font-bold text-sm text-black">No points history yet</p>
                         <p className="text-xs text-[#666666] max-w-sm mx-auto">
-                          Place your first order of ₹100 or more to start earning 2 reward points per ₹100!
+                          Place your first order of ₹200 or more to get 100% cashback as reward points!
                         </p>
                         <div className="pt-2">
                           <Link href="/shop">

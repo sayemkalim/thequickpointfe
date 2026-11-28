@@ -1081,14 +1081,24 @@ export default function CartPage() {
                     </div>
 
                     {/* Instant Potential Reward Points Notice */}
-                    {finalCartTotal >= 100 && (
-                      <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-[11px] text-amber-900 flex items-center gap-2 font-medium">
-                        <Coins className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                        <span>
-                          You will earn <strong>+{Math.floor(finalCartTotal / 100) * 2} Reward Points</strong> on this order!
-                        </span>
+                    {finalCartTotal >= 200 ? (
+                      <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-50/80 via-[#FFF4B8]/40 to-amber-50/80 border border-amber-300 text-amber-950 text-xs space-y-1 shadow-2xs">
+                        <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                          <Coins className="w-4 h-4 text-amber-700 shrink-0" />
+                          <span>First Order Offer: 100% Cashback</span>
+                        </div>
+                        <p className="text-[11px] text-[#443322] leading-relaxed">
+                          You will receive <strong>+{Math.floor(finalCartTotal)} Reward Points (100% Cashback worth {formatPrice(finalCartTotal)})</strong> on your first order!
+                        </p>
                       </div>
-                    )}
+                    ) : finalCartTotal > 0 ? (
+                      <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-[11px] text-[#555555] flex items-start gap-2">
+                        <Coins className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+                        <p className="leading-relaxed">
+                          First Order Offer: Add <strong>{formatPrice(200 - finalCartTotal)}</strong> more to unlock <strong>100% Cashback in Points</strong>! (Min order ₹200)
+                        </p>
+                      </div>
+                    ) : null}
 
                     <div className="pt-2.5 border-t border-[#E8DCC8] flex justify-between items-baseline">
                       <span className="font-sans font-bold text-sm sm:text-base text-black">

@@ -96,7 +96,7 @@ export default function RewardHistoryModal({
                 Reward Wallet &amp; Points History
               </DialogTitle>
               <DialogDescription className="text-xs text-[#666666] truncate mt-0.5">
-                Earn 2 points per ₹100 spent (1 point = ₹1).
+                First order of ₹200+ earns 100% cashback as points! Once unlocked at 100 pts, use up to 10% points per order.
               </DialogDescription>
             </div>
           </div>
@@ -129,11 +129,11 @@ export default function RewardHistoryModal({
               {canRedeem ? (
                 <span className="inline-flex items-center gap-1 font-bold text-emerald-300">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Redemption Unlocked (Use at Checkout)</span>
+                  <span>Redemption Unlocked (Use up to 10% at Checkout)</span>
                 </span>
               ) : (
                 <span>
-                  Starting threshold: 100 Points (Need {100 - currentPoints} more pts to redeem)
+                  Starting threshold: 100 Points (Need {Math.max(0, 100 - currentPoints)} more pts to redeem)
                 </span>
               )}
               <span>•</span>
@@ -144,16 +144,16 @@ export default function RewardHistoryModal({
           {/* Rules Breakdown */}
           <div className="grid grid-cols-3 gap-2 text-center text-xs">
             <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] space-y-0.5">
-              <span className="font-bold text-[#990000] text-[11px] block">2 Pts / ₹100</span>
-              <p className="text-[10px] text-[#666666] leading-tight">Every ₹100 spent</p>
+              <span className="font-bold text-[#990000] text-[11px] block">100% Cashback</span>
+              <p className="text-[10px] text-[#666666] leading-tight">First order (Min ₹200)</p>
             </div>
             <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] space-y-0.5">
-              <span className="font-bold text-[#990000] text-[11px] block">Min ₹100 Order</span>
-              <p className="text-[10px] text-[#666666] leading-tight">Points start earning</p>
+              <span className="font-bold text-[#990000] text-[11px] block">Unlock at 100 Pts</span>
+              <p className="text-[10px] text-[#666666] leading-tight">Redemption activates</p>
             </div>
             <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] space-y-0.5">
-              <span className="font-bold text-[#990000] text-[11px] block">Start at 100 Pts</span>
-              <p className="text-[10px] text-[#666666] leading-tight">Unlock redemption</p>
+              <span className="font-bold text-[#990000] text-[11px] block">Up to 10% Off</span>
+              <p className="text-[10px] text-[#666666] leading-tight">Per order total</p>
             </div>
           </div>
 

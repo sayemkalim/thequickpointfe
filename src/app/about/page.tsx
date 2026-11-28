@@ -25,15 +25,15 @@ export default function AboutPage() {
       <main className="grow py-12 sm:py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Header */}
-          <div className="space-y-4">
-            <span className="text-[13px] font-bold text-[#990000] uppercase tracking-widest block text-center sm:text-left">
+          <div className="space-y-4 text-left">
+            <span className="text-[13px] font-bold text-[#990000] uppercase tracking-widest block text-left">
               About Us
             </span>
-            <div className="space-y-1.5 text-center sm:text-left">
-              <h1 className="font-sans font-bold text-3xl sm:text-5xl text-black tracking-tight leading-tight">
+            <div className="space-y-1.5 text-left">
+              <h1 className="font-sans font-bold text-3xl sm:text-5xl text-black tracking-tight leading-tight text-left">
                 विश्वास, पारदर्शिता और परंपरा
               </h1>
-              <p className="text-lg sm:text-2xl font-serif font-bold text-[#800000]">
+              <p className="text-lg sm:text-2xl font-serif font-bold text-[#800000] text-left">
                 यही है &apos;द क्विक पॉइंट&apos; की नींव
               </p>
             </div>
@@ -96,11 +96,11 @@ export default function AboutPage() {
 
           {/* 3 Core Highlights */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
-            <div className="rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] p-4 sm:p-5 space-y-2 shadow-xs hover:border-[#990000]/40 transition-colors">
-              <div className="w-10 h-10 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-[#990000] flex items-center justify-center mx-auto shadow-xs">
+            <div className="rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] p-4 sm:p-5 space-y-2 shadow-xs hover:border-[#990000]/40 transition-colors text-left">
+              <div className="w-10 h-10 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-[#990000] flex items-center justify-center shadow-xs">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h3 className="font-sans font-bold text-sm sm:text-base text-black text-center">
+              <h3 className="font-sans font-bold text-sm sm:text-base text-black text-left">
                 1. मिलावट-मुक्त ताज़गी
               </h3>
               <p className="text-xs sm:text-[13px] text-[#3E332A] leading-snug sm:leading-normal text-justify [text-align:justify] [text-justify:inter-word] [text-align-last:left]">
@@ -108,11 +108,11 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] p-4 sm:p-5 space-y-2 shadow-xs hover:border-[#990000]/40 transition-colors">
-              <div className="w-10 h-10 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-[#990000] flex items-center justify-center mx-auto shadow-xs">
+            <div className="rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] p-4 sm:p-5 space-y-2 shadow-xs hover:border-[#990000]/40 transition-colors text-left">
+              <div className="w-10 h-10 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-[#990000] flex items-center justify-center shadow-xs">
                 <PackageCheck className="w-5 h-5" />
               </div>
-              <h3 className="font-sans font-bold text-sm sm:text-base text-black text-center">
+              <h3 className="font-sans font-bold text-sm sm:text-base text-black text-left">
                 2. स्वच्छ और सुरक्षित पैकिंग
               </h3>
               <p className="text-xs sm:text-[13px] text-[#3E332A] leading-snug sm:leading-normal text-justify [text-align:justify] [text-justify:inter-word] [text-align-last:left]">
@@ -120,11 +120,11 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] p-4 sm:p-5 space-y-2 shadow-xs hover:border-[#990000]/40 transition-colors">
-              <div className="w-10 h-10 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-[#990000] flex items-center justify-center mx-auto shadow-xs">
+            <div className="rounded-2xl border border-[#E8DCC8] bg-[#FFFCF5] p-4 sm:p-5 space-y-2 shadow-xs hover:border-[#990000]/40 transition-colors text-left">
+              <div className="w-10 h-10 rounded-full bg-[#FFF4B8] border border-[#E8DCC8] text-[#990000] flex items-center justify-center shadow-xs">
                 <Snowflake className="w-5 h-5" />
               </div>
-              <h3 className="font-sans font-bold text-sm sm:text-base text-black text-center">
+              <h3 className="font-sans font-bold text-sm sm:text-base text-black text-left">
                 3. शीत सुरक्षित भंडारण
               </h3>
               <p className="text-xs sm:text-[13px] text-[#3E332A] leading-snug sm:leading-normal text-justify [text-align:justify] [text-justify:inter-word] [text-align-last:left]">

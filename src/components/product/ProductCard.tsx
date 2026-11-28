@@ -7,7 +7,7 @@ import { Product } from "@/types";
 import { useCartStore, resolveProductAvailability } from "@/store/useCartStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { formatPrice } from "@/lib/utils";
-import { Plus, Minus, ShoppingBasket, Check, Truck } from "lucide-react";
+import { Plus, Minus, ShoppingBasket, Check, Truck, Store } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
@@ -181,15 +181,29 @@ export default function ProductCard({
             </h3>
           </Link>
 
-          {/* Home Delivery Badge below Title */}
-          {availability.badgeColor === "blue" && (
+          {/* Fulfillment Badges */}
+          {availability.isDairy ? (
+            <div className="pt-0.5">
+              <span className="inline-flex items-center gap-1.5 text-[9px] sm:text-[10px] font-bold tracking-tight bg-amber-50 text-amber-900 px-2 py-0.5 rounded-md border border-amber-200 shadow-2xs">
+                <Store className="w-3 h-3 text-amber-700 shrink-0" />
+                <span>Store Takeaway Only</span>
+              </span>
+            </div>
+          ) : availability.badgeType === "nondairy_both" ? (
+            <div className="pt-0.5">
+              <span className="inline-flex items-center gap-1.5 text-[9px] sm:text-[10px] font-bold tracking-tight bg-emerald-50 text-emerald-900 px-2 py-0.5 rounded-md border border-emerald-200 shadow-2xs">
+                <Store className="w-3 h-3 text-emerald-700 shrink-0" />
+                <span>Takeaway & PAN Delivery</span>
+              </span>
+            </div>
+          ) : availability.badgeColor === "blue" ? (
             <div className="pt-0.5">
               <span className="inline-flex items-center gap-1.5 text-[9px] sm:text-[10px] font-bold tracking-tight bg-sky-50 text-sky-900 px-2 py-0.5 rounded-md border border-sky-200 shadow-2xs">
                 <Truck className="w-3 h-3 text-sky-700 shrink-0" />
-                <span>Home Delivery Only</span>
+                <span>PAN Delivery</span>
               </span>
             </div>
-          )}
+          ) : null}
         </div>
       </div>
 

@@ -467,14 +467,19 @@ export default function CartPage() {
               ) : !isDairyItem(item) && isItemUnavailableForTakeaway(item) ? (
                 <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
                   <Truck className="w-3 h-3 text-amber-800" />
-                  <span>Home Delivery Only</span>
+                  <span>PAN Delivery Only</span>
                 </span>
               ) : isDairyItem(item) ? (
                 <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
                   <Store className="w-3 h-3 text-emerald-700" />
                   <span>Store Takeaway</span>
                 </span>
-              ) : null}
+              ) : (
+                <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-800 border border-blue-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
+                  <Store className="w-3 h-3 text-blue-700" />
+                  <span>Takeaway & PAN Delivery</span>
+                </span>
+              )}
             </div>
 
             {/* Out of Stock Warning Banner inside card */}

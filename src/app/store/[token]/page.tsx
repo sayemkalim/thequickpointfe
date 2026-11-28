@@ -3,6 +3,7 @@
 import React, { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { useOutletStore } from "@/store/useOutletStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { outletApi } from "@/lib/api/endpoints";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
@@ -28,9 +29,20 @@ function QrStoreContent({
         const res = await outletApi.scanQrToken(token);
         if (res.success && res.data?.outlet) {
           if (isMounted) {
+            // Automatically connect store to customer session
             setQrLock(res.data.outlet, token);
-            // Zero confirmation screen - directly open /shop
-            router.replace("/shop");
+
+            // Check if user is logged in
+            const isAuthed = useAuthStore.getState().isAuthenticated;
+            if (!isAuthed) {
+              // Direct login open ho with store connected
+              router.replace(
+                `/login?storeToken=${encodeURIComponent(token)}&redirect=/shop`
+              );
+            } else {
+              // Already logged in - directly open shop
+              router.replace("/shop");
+            }
             return;
           }
         } else {
@@ -90,7 +102,7 @@ function QrStoreContent({
       <div className="flex flex-col items-center gap-3">
         <Loader2 className="w-8 h-8 text-[#990000] animate-spin" />
         <p className="text-xs font-semibold text-[#800000]">
-          Opening Shop...
+          Connecting Store...
         </p>
       </div>
     </div>

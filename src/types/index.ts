@@ -77,6 +77,10 @@ export interface Product {
   isDairy?: boolean;
   dairyCategory?: "milk" | "curd" | "ghee" | "paneer" | "butter" | "sweets" | "beverages" | "other" | null;
   unit?: string | null;
+  pan_delivery?: boolean;
+  is_pan_delivery?: boolean;
+  is_delivery_available?: boolean;
+  is_takeaway_available?: boolean;
   category?: string | { _id: string; name: string };
   variants?: ProductVariant[];
   price_tiers?: PriceTier[];

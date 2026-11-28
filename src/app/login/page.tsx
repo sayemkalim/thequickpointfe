@@ -115,7 +115,7 @@ function LoginContent() {
       const res = await authApi.verifyOtp(cleanPhone, cleanOtp);
       if (res.success && res.data) {
         login(res.data.accessToken, res.data.user);
-        router.push(redirect);
+        router.push(targetRedirect);
       } else {
         setErrorMessage(res.message || "Invalid OTP. Please try again.");
       }

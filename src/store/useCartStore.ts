@@ -26,8 +26,14 @@ export const isItemUnavailableForTakeaway = (item: {
   name?: string;
   isDairy?: boolean;
   availableStock?: number;
+  is_takeaway_available?: boolean;
 }): boolean => {
-  // Non-dairy items: if outlet stock <= 0, takeaway is unavailable (Central warehouse delivery only)
+  // If explicitly not allowed for takeaway
+  if (item.is_takeaway_available === false) {
+    return true;
+  }
+
+  // Non-dairy items: if outlet stock <= 0, takeaway is unavailable (PAN Delivery only)
   if (!isDairyItem(item)) {
     if (item.availableStock === undefined || item.availableStock <= 0) {
       return true;
@@ -422,25 +428,28 @@ export function resolveProductAvailability(
     }
   } else {
     // Non-dairy products: check selected outlet inventory, along with Central Inventory!
-    if (outletStock > 0) {
+    const isPanDelivery = (product as any).pan_delivery !== false && (product as any).is_delivery_available !== false;
+    const isTakeawayAllowed = (product as any).is_takeaway_available !== false;
+
+    if (outletStock > 0 && isTakeawayAllowed) {
       // In stock at selected outlet (Store Takeaway & Home Delivery available)
       return {
         isDairy: false,
         outletStock,
         centralStock,
         badgeType: "nondairy_both",
-        badgeText: null, // No store pickup badge
+        badgeText: isPanDelivery ? "Takeaway & PAN Delivery" : "Store Takeaway Only",
         badgeColor: null,
         isOrderable: true,
       };
-    } else if (centralStock > 0) {
-      // Not in selected outlet, BUT available in Central Inventory for Home Delivery!
+    } else if (centralStock > 0 && isPanDelivery) {
+      // Not in selected outlet, BUT available in Central Inventory for PAN Delivery!
       return {
         isDairy: false,
         outletStock: 0,
         centralStock,
         badgeType: "nondairy_delivery_only",
-        badgeText: "Home Delivery Only",
+        badgeText: "PAN Delivery",
         badgeColor: "blue",
         isOrderable: true,
       };

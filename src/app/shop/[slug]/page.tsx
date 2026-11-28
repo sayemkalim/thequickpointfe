@@ -578,12 +578,17 @@ function ProductDetailsContent({
               {!isDairyProduct ? (
                 /* NON-DAIRY: COMPACT PINCODE DELIVERY CHECKER */
                 <div className="space-y-1.5">
-                  {availability.badgeColor === "blue" && (
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#8b1e1e]">
-                      <Truck className="w-3.5 h-3.5 shrink-0" />
-                      <span>Home Delivery Only</span>
+                  {availability.badgeColor === "blue" ? (
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-sky-800 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-200">
+                      <Truck className="w-3.5 h-3.5 shrink-0 text-sky-700" />
+                      <span>PAN Delivery (Out of stock at selected store for takeaway)</span>
                     </div>
-                  )}
+                  ) : availability.badgeType === "nondairy_both" ? (
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                      <Store className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
+                      <span>Available for Store Takeaway & PAN Delivery</span>
+                    </div>
+                  ) : null}
 
                   <div className="relative flex items-center">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8b1e1e]">

@@ -1136,10 +1136,10 @@ export default function CheckoutPage() {
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 text-[#990000] hover:text-[#800000] font-bold text-xs hover:underline"
-                              title="Google Maps"
+                              title="Store Direction"
                             >
                               <MapPin className="w-3.5 h-3.5 shrink-0" />
-                              <span>Google Maps</span>
+                              <span>Direction</span>
                             </a>
                             <div className="hidden sm:flex items-center gap-1.5 text-emerald-800 text-[11px] font-bold">
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />

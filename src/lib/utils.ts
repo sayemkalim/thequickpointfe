@@ -99,7 +99,9 @@ export function findNearestOutlet(
 }
 
 export function getOutletGoogleMapsUrl(outlet: Outlet | null | undefined): string {
-  if (!outlet) return "https://www.google.com/maps";
+  if (!outlet) {
+    return "https://www.google.com/maps/search/?api=1&query=The+Quick+Point+Behind+HDFC+Bank+Barbigha+Sheikhpura+Bihar+811101";
+  }
 
   const coords = outlet.location?.coordinates;
   if (Array.isArray(coords) && coords.length >= 2) {

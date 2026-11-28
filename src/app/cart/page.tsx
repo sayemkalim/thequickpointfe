@@ -1099,16 +1099,16 @@ export default function CartPage() {
                           </button>
                         </div>
                         <p className="text-[11px] text-[#443322] leading-relaxed">
-                          You will receive <strong>+{Math.floor(finalCartTotal)} Reward Points (100% Cashback worth {formatPrice(finalCartTotal)})</strong> on your first order! On your next orders, you can redeem these points to pay up to <strong>10% of the total order value</strong> (1 Point = ₹1).
+                          You will receive <strong>+{Math.floor(finalCartTotal)} Reward Points (100% Cashback worth {formatPrice(finalCartTotal)})</strong> 
                         </p>
-                        <button
+                        {/* <button
                           type="button"
                           onClick={() => setIsCashbackTermsOpen(true)}
                           className="text-[11px] font-semibold text-[#990000] hover:text-[#800000] hover:underline inline-flex items-center gap-1 cursor-pointer pt-0.5"
                         >
                           <span>View Terms &amp; Conditions</span>
                           <span aria-hidden="true">&rarr;</span>
-                        </button>
+                        </button> */}
                       </div>
                     ) : finalCartTotal > 0 ? (
                       <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-[11px] text-[#555555] space-y-1">

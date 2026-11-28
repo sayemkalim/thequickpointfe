@@ -1500,7 +1500,7 @@ export default function CheckoutPage() {
                         </button>
                       </div>
                       <p className="text-[11px] text-[#333333] leading-relaxed">
-                        You will receive <strong>+{potentialPointsEarned} Points (100% Cashback worth {formatPrice(potentialPointsEarned)})</strong> credited to your wallet upon order delivery! On your next orders, you can redeem these points to pay up to <strong>10% of the total order value</strong> (1 Point = ₹1).
+                        You will receive <strong>+{potentialPointsEarned} Points (100% Cashback worth {formatPrice(potentialPointsEarned)})</strong> credited to your wallet upon order delivery!
                       </p>
                       <button
                         type="button"

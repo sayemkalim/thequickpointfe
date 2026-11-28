@@ -22,25 +22,72 @@ export const isDairyItem = (item: {
   return true;
 };
 
-export const isItemUnavailableForTakeaway = (item: {
-  name?: string;
-  isDairy?: boolean;
-  availableStock?: number;
-  is_takeaway_available?: boolean;
-}): boolean => {
+export const isItemUnavailableForTakeaway = (
+  item: {
+    productId?: string;
+    variantSku?: string | null;
+    name?: string;
+    isDairy?: boolean;
+    availableStock?: number;
+    outletStock?: number;
+    is_takeaway_available?: boolean;
+  },
+  customInventoryMap?: Record<string, number> | null,
+  isInventoryLoaded?: boolean,
+  hasSelectedOutlet?: boolean
+): boolean => {
   // If explicitly not allowed for takeaway
   if (item.is_takeaway_available === false) {
     return true;
   }
 
-  // Non-dairy items: if outlet stock <= 0, takeaway is unavailable (PAN Delivery only)
-  if (!isDairyItem(item)) {
-    if (item.availableStock === undefined || item.availableStock <= 0) {
-      return true;
-    }
+  // Dairy products are strictly takeaway (not home-delivery-only)
+  if (isDairyItem(item)) {
+    return false;
   }
 
-  // If local outlet stock is explicitly 0 or negative
+  // For non-dairy items: takeaway requires inventory at the selected outlet.
+  // "takeaway tab hoga jab selected outlet me available rehega inventory nahi toh wo product pan delivery hoga"
+  const map =
+    customInventoryMap !== undefined
+      ? customInventoryMap
+      : typeof window !== "undefined"
+      ? useOutletStore.getState()?.outletInventoryMap
+      : null;
+  const loaded =
+    isInventoryLoaded !== undefined
+      ? isInventoryLoaded
+      : typeof window !== "undefined"
+      ? useOutletStore.getState()?.isInventoryLoaded
+      : false;
+  const hasOutlet =
+    hasSelectedOutlet !== undefined
+      ? hasSelectedOutlet
+      : typeof window !== "undefined"
+      ? Boolean(useOutletStore.getState()?.selectedOutlet)
+      : false;
+
+  if (map && loaded && hasOutlet && typeof map === "object" && item.productId) {
+    const pId = String(item.productId);
+    const vKey = item.variantSku ? `${pId}_${item.variantSku}` : "";
+    let liveStock: number | null = null;
+    if (vKey && vKey in map) {
+      liveStock = map[vKey];
+    } else if (pId in map) {
+      liveStock = map[pId];
+    }
+
+    // If item is not in the outlet inventory record or liveStock <= 0, takeaway is UNAVAILABLE (PAN Delivery only)
+    if (liveStock === null || liveStock <= 0) {
+      return true;
+    }
+    return false;
+  }
+
+  // Fallback checks
+  if (item.outletStock !== undefined) {
+    return item.outletStock <= 0;
+  }
   if (item.availableStock !== undefined && item.availableStock <= 0) {
     return true;
   }
@@ -112,8 +159,8 @@ export const isCartItemOutOfStock = (
       if (resolvedStock !== null) {
         if (resolvedStock <= 0) return true;
         if (item.quantity && item.quantity > resolvedStock) return true;
-      } else if (isDairyItem(item)) {
-        // Dairy product not found in the selected outlet's physical shelf inventory
+      } else {
+        // Product not found in the selected outlet's physical shelf inventory
         return true;
       }
     }
@@ -127,7 +174,11 @@ export const isCartItemOutOfStock = (
     }
 
     // 3. For pickup mode non-dairy: check if takeaway is unavailable
-    if (!isDairyItem(item) && fulfillmentType === "pickup" && isItemUnavailableForTakeaway(item)) {
+    if (
+      !isDairyItem(item) &&
+      fulfillmentType === "pickup" &&
+      isItemUnavailableForTakeaway(item, map, loaded, hasOutlet)
+    ) {
       return true;
     }
   }
@@ -725,6 +776,9 @@ export const useCartStore = create<CartState>()(
             ...updated[existingIndex],
             quantity: newQty,
             availableStock,
+            outletStock: availability.outletStock,
+            pan_delivery: (product as any).pan_delivery !== false && (product as any).is_pan_delivery !== false,
+            is_takeaway_available: (product as any).is_takeaway_available !== false,
             unit: itemUnit,
             isDairy: isProductDairy,
           };
@@ -741,6 +795,9 @@ export const useCartStore = create<CartState>()(
             image,
             quantity: finalQty,
             availableStock,
+            outletStock: availability.outletStock,
+            pan_delivery: (product as any).pan_delivery !== false && (product as any).is_pan_delivery !== false,
+            is_takeaway_available: (product as any).is_takeaway_available !== false,
             isDairy: isProductDairy,
           };
           set({

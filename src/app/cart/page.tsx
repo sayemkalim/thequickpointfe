@@ -110,16 +110,26 @@ export default function CartPage() {
   const hasDairy = dairyItems.length > 0;
   const hasNonDairy = nonDairyItems.length > 0;
 
-  // Non-dairy items that have 0 outlet stock (warehouse delivery only)
+  // Helper to check if an item is unavailable for takeaway at the current outlet
+  const checkUnavailableForTakeaway = (item: CartItem) => {
+    return isItemUnavailableForTakeaway(
+      item,
+      outletInventoryMap,
+      isInventoryLoaded,
+      Boolean(selectedOutlet)
+    );
+  };
+
+  // Non-dairy items that have 0 outlet stock (warehouse PAN delivery only)
   const homeDeliveryOnlyItems = items.filter(
-    (item) => !isDairyItem(item) && isItemUnavailableForTakeaway(item)
+    (item) => !isDairyItem(item) && checkUnavailableForTakeaway(item)
   );
   // Items that can be taken away at this outlet (dairy in stock + non-dairy with outlet stock)
   const takeawayAvailableItems = items.filter(
-    (item) => !isItemUnavailableForTakeaway(item)
+    (item) => !checkUnavailableForTakeaway(item)
   );
 
-  const outOfStockPickupItems = items.filter(isItemUnavailableForTakeaway);
+  const outOfStockPickupItems = items.filter(checkUnavailableForTakeaway);
   const hasUnavailablePickupItems = outOfStockPickupItems.length > 0;
 
   // CONFLICT: Dairy items (strictly takeaway) AND Home Delivery Only items exist in the same cart
@@ -195,7 +205,7 @@ export default function CartPage() {
       return;
     }
     // Save home-delivery-only items for next order
-    saveItemsForLater((item) => !isDairyItem(item) && isItemUnavailableForTakeaway(item));
+    saveItemsForLater((item) => !isDairyItem(item) && checkUnavailableForTakeaway(item));
     setFulfillmentType("pickup");
     router.push("/checkout");
   };
@@ -464,7 +474,7 @@ export default function CartPage() {
                   <XCircle className="w-3 h-3 text-white" />
                   <span>Out of Stock</span>
                 </span>
-              ) : !isDairyItem(item) && isItemUnavailableForTakeaway(item) ? (
+              ) : !isDairyItem(item) && checkUnavailableForTakeaway(item) ? (
                 <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
                   <Truck className="w-3 h-3 text-amber-800" />
                   <span>PAN Delivery Only</span>
@@ -474,10 +484,15 @@ export default function CartPage() {
                   <Store className="w-3 h-3 text-emerald-700" />
                   <span>Store Takeaway</span>
                 </span>
+              ) : itemFulfillmentType === "pickup" ? (
+                <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
+                  <Store className="w-3 h-3 text-emerald-700" />
+                  <span>Store Takeaway</span>
+                </span>
               ) : (
                 <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-800 border border-blue-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
-                  <Store className="w-3 h-3 text-blue-700" />
-                  <span>Takeaway & PAN Delivery</span>
+                  <Truck className="w-3 h-3 text-blue-700" />
+                  <span>PAN Delivery</span>
                 </span>
               )}
             </div>
@@ -666,7 +681,7 @@ export default function CartPage() {
                             </span>
                           </div>
                           <p className="text-xs text-[#555555] mt-0.5">
-                            Fresh dairy is store takeaway only, and warehouse items are home delivery only.
+                            Fresh dairy is store takeaway only, and non-dairy items out of stock at this store are PAN Delivery.
                           </p>
                         </div>
                       </div>
@@ -697,8 +712,8 @@ export default function CartPage() {
                         <div className="flex items-center gap-2">
                           <Truck className="w-3.5 h-3.5 text-amber-800" />
                           <div>
-                            <p className="font-bold text-black">Home Delivery</p>
-                            <p className="text-[11px] text-[#666666]">Dispatched to Doorstep</p>
+                            <p className="font-bold text-black">PAN Delivery</p>
+                            <p className="text-[11px] text-[#666666]">Dispatched via Courier</p>
                           </div>
                         </div>
                         <span className="font-extrabold text-black font-sans">{formatPrice(homeDeliverySubtotal)}</span>
@@ -891,18 +906,18 @@ export default function CartPage() {
                         </div>
                       )}
 
-                      {/* Section 2: Home Delivery Only Items */}
+                      {/* Section 2: PAN Delivery Only Items */}
                       {homeDeliveryOnlyItems.length > 0 && (
                         <div>
                           <div className="bg-[#FAF5ED] px-4 py-2.5 border-b border-[#E8DCC8] border-t border-[#E8DCC8] flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <Truck className="w-4 h-4 text-amber-800" />
                               <span className="font-sans font-bold text-xs uppercase tracking-wider text-black">
-                                Home Delivery Only ({homeDeliveryOnlyItems.length})
+                                PAN Delivery Only ({homeDeliveryOnlyItems.length})
                               </span>
                             </div>
                             <span className="text-[11px] font-semibold text-[#666666]">
-                              Dispatched from Warehouse
+                              Dispatched from Central Warehouse
                             </span>
                           </div>
                           <div className="divide-y divide-[#E8DCC8]/60">
@@ -1038,7 +1053,7 @@ export default function CartPage() {
                         <div className="flex justify-between text-[#1A1A1A]">
                           <span className="flex items-center gap-1.5">
                             <Truck className="w-3.5 h-3.5 text-amber-800" />
-                            Home Delivery ({homeDeliveryOnlyItems.reduce((acc, i) => acc + i.quantity, 0)})
+                            PAN Delivery ({homeDeliveryOnlyItems.reduce((acc, i) => acc + i.quantity, 0)})
                           </span>
                           <span className="font-sans font-bold text-xs sm:text-sm text-black">
                             {formatPrice(homeDeliverySubtotal)}
@@ -1179,7 +1194,7 @@ export default function CartPage() {
                         onClick={handleCheckoutHomeDelivery}
                       >
                         <Truck className="w-4 h-4" />
-                        <span>Checkout Home Delivery ({formatPrice(homeDeliverySubtotal)})</span>
+                        <span>Checkout PAN Delivery ({formatPrice(homeDeliverySubtotal)})</span>
                       </Button>
 
                       <p className="text-[11px] text-[#666666] text-center leading-tight pt-0.5">

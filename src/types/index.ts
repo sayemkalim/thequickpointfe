@@ -193,6 +193,9 @@ export interface CartItem {
   image?: string | null;
   quantity: number;
   availableStock?: number;
+  outletStock?: number;
+  pan_delivery?: boolean;
+  is_takeaway_available?: boolean;
   isDairy?: boolean;
 }
 

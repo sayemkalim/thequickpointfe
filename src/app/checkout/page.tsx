@@ -9,6 +9,7 @@ import Footer from "@/components/common/Footer";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
 import LoginModal from "@/components/auth/LoginModal";
 import { useCartStore, isItemUnavailableForTakeaway, isDairyItem } from "@/store/useCartStore";
+import { CartItem } from "@/types";
 import { useOutletStore } from "@/store/useOutletStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import {
@@ -121,7 +122,7 @@ export default function CheckoutPage() {
     removeCoupon,
     markItemOutOfStock,
   } = useCartStore();
-  const { selectedOutlet, setOutlet } = useOutletStore();
+  const { selectedOutlet, setOutlet, outletInventoryMap, isInventoryLoaded } = useOutletStore();
   const { isAuthenticated, user, updateUser } = useAuthStore();
 
   // Smart Inventory Scanning:
@@ -132,10 +133,19 @@ export default function CheckoutPage() {
   const hasNonDairy = nonDairyItems.length > 0;
   const isMixedCart = hasDairy && hasNonDairy;
 
+  const checkUnavailableForTakeaway = (i: CartItem) => {
+    return isItemUnavailableForTakeaway(
+      i,
+      outletInventoryMap,
+      isInventoryLoaded,
+      Boolean(selectedOutlet)
+    );
+  };
+
   const homeDeliveryOnlyItems = items.filter(
-    (i) => !isDairyItem(i) && isItemUnavailableForTakeaway(i)
+    (i) => !isDairyItem(i) && checkUnavailableForTakeaway(i)
   );
-  const outOfStockForPickup = items.filter(isItemUnavailableForTakeaway);
+  const outOfStockForPickup = items.filter(checkUnavailableForTakeaway);
   const hasUnavailablePickupItems = outOfStockForPickup.length > 0;
   const isFulfillmentConflict = hasDairy && homeDeliveryOnlyItems.length > 0;
 
@@ -1301,7 +1311,7 @@ export default function CheckoutPage() {
                 {/* Items List preview */}
                 <div className="space-y-3 max-h-56 overflow-y-auto pr-1 divide-y divide-[#E8DCC8]/60">
                   {items.map((item) => {
-                    const isItemUnavailableAtOutlet = isItemUnavailableForTakeaway(item);
+                    const isItemUnavailableAtOutlet = checkUnavailableForTakeaway(item);
 
                     return (
                       <div key={`${item.productId}-${item.variantSku || ""}`} className="pt-3 first:pt-0 flex items-center gap-3">

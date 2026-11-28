@@ -699,50 +699,55 @@ export default function CartPage() {
                         type="button"
                         onClick={() => setActiveOrderTab("takeaway")}
                         className={cn(
-                          "flex items-center justify-between p-3 rounded-xl transition-all text-left cursor-pointer",
+                          "flex flex-col justify-between p-2.5 sm:p-3 rounded-xl transition-all text-left cursor-pointer min-h-[64px] sm:min-h-[70px]",
                           activeOrderTab === "takeaway"
                             ? "bg-[#990000] text-white shadow-xs"
-                            : "bg-white/80 hover:bg-white text-black border border-[#E8DCC8]/60"
+                            : "bg-white/90 hover:bg-white text-black border border-[#E8DCC8]"
                         )}
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div
-                            className={cn(
-                              "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
-                              activeOrderTab === "takeaway"
-                                ? "bg-white/20 text-white"
-                                : "bg-[#FAF5ED] text-[#990000] border border-[#E8DCC8]"
-                            )}
-                          >
-                            <Store className="w-4 h-4 stroke-[2.2]" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <p className="font-bold text-xs sm:text-sm truncate">Store Takeaway</p>
-                              <span
-                                className={cn(
-                                  "text-[10px] font-extrabold px-1.5 py-0.2 rounded-full",
-                                  activeOrderTab === "takeaway"
-                                    ? "bg-white text-[#990000]"
-                                    : "bg-[#FAF5ED] text-[#555555] border border-[#E8DCC8]"
-                                )}
-                              >
-                                {takeawayAvailableItems.length}
-                              </span>
-                            </div>
-                            <p
+                        {/* Top Row: Icon + Title + Count Badge */}
+                        <div className="flex items-center justify-between w-full gap-1">
+                          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                            <div
                               className={cn(
-                                "text-[11px] truncate",
-                                activeOrderTab === "takeaway" ? "text-white/85" : "text-[#666666]"
+                                "w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shrink-0",
+                                activeOrderTab === "takeaway"
+                                  ? "bg-white/20 text-white"
+                                  : "bg-[#FAF5ED] text-[#990000] border border-[#E8DCC8]"
                               )}
                             >
-                              {selectedOutlet?.name || "Counter Pickup"}
-                            </p>
+                              <Store className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
+                            </div>
+                            <span className="font-bold text-xs sm:text-sm whitespace-nowrap">
+                              Store Takeaway
+                            </span>
+                            <span
+                              className={cn(
+                                "text-[10px] font-extrabold px-1.5 py-0.2 rounded-full shrink-0",
+                                activeOrderTab === "takeaway"
+                                  ? "bg-white text-[#990000]"
+                                  : "bg-[#FAF5ED] text-[#555555] border border-[#E8DCC8]"
+                              )}
+                            >
+                              {takeawayAvailableItems.length}
+                            </span>
                           </div>
                         </div>
-                        <span className="font-extrabold text-xs sm:text-sm font-sans shrink-0 ml-2">
-                          {formatPrice(takeawaySubtotal)}
-                        </span>
+
+                        {/* Bottom Row: Subtitle + Price */}
+                        <div className="flex items-baseline justify-between w-full gap-1.5 mt-1 pt-0.5 border-t border-black/5 dark:border-white/10">
+                          <span
+                            className={cn(
+                              "text-[10px] sm:text-[11px] truncate leading-tight",
+                              activeOrderTab === "takeaway" ? "text-white/85" : "text-[#666666]"
+                            )}
+                          >
+                            {selectedOutlet?.name || "Counter Pickup"}
+                          </span>
+                          <span className="font-extrabold text-xs sm:text-sm font-sans shrink-0">
+                            {formatPrice(takeawaySubtotal)}
+                          </span>
+                        </div>
                       </button>
 
                       {/* Tab 2: PAN Delivery */}
@@ -750,70 +755,75 @@ export default function CartPage() {
                         type="button"
                         onClick={() => setActiveOrderTab("delivery")}
                         className={cn(
-                          "flex items-center justify-between p-3 rounded-xl transition-all text-left cursor-pointer",
+                          "flex flex-col justify-between p-2.5 sm:p-3 rounded-xl transition-all text-left cursor-pointer min-h-[64px] sm:min-h-[70px]",
                           activeOrderTab === "delivery"
                             ? "bg-[#990000] text-white shadow-xs"
-                            : "bg-white/80 hover:bg-white text-black border border-[#E8DCC8]/60"
+                            : "bg-white/90 hover:bg-white text-black border border-[#E8DCC8]"
                         )}
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div
-                            className={cn(
-                              "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
-                              activeOrderTab === "delivery"
-                                ? "bg-white/20 text-white"
-                                : "bg-[#FAF5ED] text-[#990000] border border-[#E8DCC8]"
-                            )}
-                          >
-                            <Truck className="w-4 h-4 stroke-[2.2]" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <p className="font-bold text-xs sm:text-sm truncate">PAN Delivery</p>
-                              <span
-                                className={cn(
-                                  "text-[10px] font-extrabold px-1.5 py-0.2 rounded-full",
-                                  activeOrderTab === "delivery"
-                                    ? "bg-white text-[#990000]"
-                                    : "bg-[#FAF5ED] text-[#555555] border border-[#E8DCC8]"
-                                )}
-                              >
-                                {homeDeliveryOnlyItems.length}
-                              </span>
-                            </div>
-                            <p
+                        {/* Top Row: Icon + Title + Count Badge */}
+                        <div className="flex items-center justify-between w-full gap-1">
+                          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                            <div
                               className={cn(
-                                "text-[11px] truncate",
-                                activeOrderTab === "delivery" ? "text-white/85" : "text-[#666666]"
+                                "w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shrink-0",
+                                activeOrderTab === "delivery"
+                                  ? "bg-white/20 text-white"
+                                  : "bg-[#FAF5ED] text-[#990000] border border-[#E8DCC8]"
                               )}
                             >
-                              Courier Doorstep
-                            </p>
+                              <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
+                            </div>
+                            <span className="font-bold text-xs sm:text-sm whitespace-nowrap">
+                              PAN Delivery
+                            </span>
+                            <span
+                              className={cn(
+                                "text-[10px] font-extrabold px-1.5 py-0.2 rounded-full shrink-0",
+                                activeOrderTab === "delivery"
+                                  ? "bg-white text-[#990000]"
+                                  : "bg-[#FAF5ED] text-[#555555] border border-[#E8DCC8]"
+                              )}
+                            >
+                              {homeDeliveryOnlyItems.length}
+                            </span>
                           </div>
                         </div>
-                        <span className="font-extrabold text-xs sm:text-sm font-sans shrink-0 ml-2">
-                          {formatPrice(homeDeliverySubtotal)}
-                        </span>
+
+                        {/* Bottom Row: Subtitle + Price */}
+                        <div className="flex items-baseline justify-between w-full gap-1.5 mt-1 pt-0.5 border-t border-black/5 dark:border-white/10">
+                          <span
+                            className={cn(
+                              "text-[10px] sm:text-[11px] truncate leading-tight",
+                              activeOrderTab === "delivery" ? "text-white/85" : "text-[#666666]"
+                            )}
+                          >
+                            Courier Doorstep
+                          </span>
+                          <span className="font-extrabold text-xs sm:text-sm font-sans shrink-0">
+                            {formatPrice(homeDeliverySubtotal)}
+                          </span>
+                        </div>
                       </button>
                     </div>
 
                     {/* Active Tab Context Header */}
                     {activeOrderTab === "takeaway" ? (
-                      <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-3 sm:p-3.5 flex items-center justify-between gap-3 shadow-2xs">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-[#FFF4B8] border border-[#E3CD9E] flex items-center justify-center text-[#8b1e1e] shrink-0">
+                      <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shadow-2xs">
+                        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+                          <div className="w-8 h-8 rounded-lg bg-[#FFF4B8] border border-[#E3CD9E] flex items-center justify-center text-[#8b1e1e] shrink-0 mt-0.5 sm:mt-0">
                             <Store className="w-4 h-4 stroke-[2]" />
                           </div>
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="font-sans font-bold text-sm text-black truncate">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <p className="font-sans font-bold text-xs sm:text-sm text-black">
                                 Store Counter Takeaway
                               </p>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF5ED] text-[#8b1e1e] border border-[#E8DCC8]">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF5ED] text-[#8b1e1e] border border-[#E8DCC8] shrink-0">
                                 Self Pickup
                               </span>
                             </div>
-                            <p className="text-xs text-[#555555] truncate mt-0.5">
+                            <p className="text-[11px] sm:text-xs text-[#555555] truncate mt-0.5">
                               {selectedOutlet
                                 ? `${selectedOutlet.name}${selectedOutlet.address?.street ? ` • ${selectedOutlet.address.street}` : ""}`
                                 : "Select a store for counter pickup"}
@@ -824,27 +834,27 @@ export default function CartPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => setIsOutletModalOpen(true)}
-                          className="text-xs font-semibold rounded-full h-7 px-3 bg-white border-[#E8DCC8] text-black hover:bg-black hover:text-white transition-colors cursor-pointer shrink-0"
+                          className="text-xs font-semibold rounded-full h-7 px-3 bg-white border-[#E8DCC8] text-black hover:bg-black hover:text-white transition-colors cursor-pointer self-start sm:self-auto shrink-0"
                         >
                           Change Store
                         </Button>
                       </div>
                     ) : (
-                      <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-3 sm:p-3.5 flex items-center justify-between gap-3 shadow-2xs">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-800 shrink-0">
+                      <div className="rounded-xl border border-[#E8DCC8] bg-[#fefbf3] p-3 sm:p-3.5 flex items-start sm:items-center justify-between gap-2.5 sm:gap-3 shadow-2xs">
+                        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+                          <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-800 shrink-0 mt-0.5 sm:mt-0">
                             <Truck className="w-4 h-4 stroke-[2]" />
                           </div>
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="font-sans font-bold text-sm text-black truncate">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <p className="font-sans font-bold text-xs sm:text-sm text-black">
                                 PAN Courier Delivery
                               </p>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 shrink-0">
                                 Across India
                               </span>
                             </div>
-                            <p className="text-xs text-[#555555] truncate mt-0.5">
+                            <p className="text-[11px] sm:text-xs text-[#555555] mt-0.5 leading-tight">
                               Dispatched from Central Warehouse directly to your doorstep.
                             </p>
                           </div>

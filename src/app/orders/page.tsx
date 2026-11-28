@@ -4,9 +4,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
-import { useOrderHistory } from "@/hooks/useDairyData";
+import { useOrderHistory, useOutlets } from "@/hooks/useDairyData";
 import { useAuthStore } from "@/store/useAuthStore";
-import { formatPrice, formatDateTime } from "@/lib/utils";
+import { useOutletStore } from "@/store/useOutletStore";
+import { formatPrice, formatDateTime, getOutletGoogleMapsUrl, resolveOrderOutlet } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import { Badge } from "@/ui/badge";
 import {
@@ -24,6 +25,8 @@ import { Order } from "@/types";
 export default function OrdersHistoryPage() {
   const { isAuthenticated } = useAuthStore();
   const { data, isLoading } = useOrderHistory();
+  const { data: outlets = [] } = useOutlets();
+  const { selectedOutlet } = useOutletStore();
   const [activeFilter, setActiveFilter] = useState<"all" | "pickup" | "delivery" | "completed">("all");
 
   if (!isAuthenticated) {
@@ -194,10 +197,15 @@ export default function OrdersHistoryPage() {
                 const isPickedUp = order.pickupStatus === "picked_up";
                 const isDelivered = order.status === "delivered";
 
+                const matchedOutlet = resolveOrderOutlet(order, outlets, selectedOutlet);
                 const outletName =
-                  typeof order.franchise === "object" && order.franchise?.name
-                    ? order.franchise.name
-                    : "QuickPoint Store";
+                  matchedOutlet?.name ||
+                  (typeof order.franchise === "object" && order.franchise?.name) ||
+                  (typeof order.franchise === "string" && order.franchise.trim() && !/^[0-9a-fA-F]{24}$/.test(order.franchise.trim())
+                    ? order.franchise
+                    : null) ||
+                  "The Quick Point Store";
+                const outletDirectionUrl = getOutletGoogleMapsUrl(matchedOutlet);
 
                 const deliveryCity =
                   order.deliveryAddress?.city ||
@@ -265,9 +273,23 @@ export default function OrdersHistoryPage() {
                         </div>
                         <span>•</span>
                         {isPickup ? (
-                          <div className="flex items-center gap-1.5">
-                            <Store className="w-3.5 h-3.5 text-[#1A1A1A]" />
-                            <span className="font-medium text-black">{outletName}</span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex items-center gap-1.5">
+                              <Store className="w-3.5 h-3.5 text-[#1A1A1A] shrink-0" />
+                              <span className="font-semibold text-black">{outletName}</span>
+                            </div>
+                            <span className="text-[#C8B89E]">•</span>
+                            <a
+                              href={outletDirectionUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[#990000] hover:text-[#800000] font-semibold text-xs hover:underline shrink-0"
+                              title="Store Direction"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <MapPin className="w-3.5 h-3.5 shrink-0" />
+                              <span>Direction</span>
+                            </a>
                             {order.pickupOtp && !isPickedUp && (
                               <span className="ml-1 px-2 py-0.5 rounded-md bg-[#FFF4B8] border border-[#E3CD9E] font-mono font-bold text-[#990000] text-[11px]">
                                 OTP: {order.pickupOtp}

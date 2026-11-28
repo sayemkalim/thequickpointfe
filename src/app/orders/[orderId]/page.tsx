@@ -5,9 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
-import { useOrder } from "@/hooks/useDairyData";
+import { useOrder, useOutlets } from "@/hooks/useDairyData";
+import { useOutletStore } from "@/store/useOutletStore";
 import { orderApi } from "@/lib/api/endpoints";
-import { formatPrice, formatDateTime, getOutletGoogleMapsUrl } from "@/lib/utils";
+import { formatPrice, formatDateTime, getOutletGoogleMapsUrl, resolveOrderOutlet } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import { Badge } from "@/ui/badge";
 import { Outlet, DeliveryAddress } from "@/types";
@@ -41,6 +42,8 @@ function OrderDetailsContent({
 }) {
   const { orderId } = use(params);
   const { data: order, isLoading, refetch } = useOrder(orderId);
+  const { data: outlets = [] } = useOutlets();
+  const { selectedOutlet } = useOutletStore();
 
   const [copiedOtp, setCopiedOtp] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -48,7 +51,7 @@ function OrderDetailsContent({
   const [isFetchingBill, setIsFetchingBill] = useState(false);
 
   const isPickup = (order?.fulfillmentType || "pickup") === "pickup";
-  const franchise = order?.franchise as Outlet | undefined;
+  const franchise = resolveOrderOutlet(order, outlets, selectedOutlet);
   const deliveryAddress = (order?.deliveryAddress || order?.address) as DeliveryAddress | undefined;
   const isPaid = order?.paymentStatus === "paid";
   const isPickedUp = order?.pickupStatus === "picked_up";
@@ -609,10 +612,10 @@ function OrderDetailsContent({
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#990000] hover:text-[#800000] hover:underline"
-                            title="Google Maps"
+                            title="Store Direction"
                           >
                             <MapPin className="w-3.5 h-3.5 shrink-0" />
-                            <span>Google Maps</span>
+                            <span>Direction</span>
                           </a>
                         </div>
                       </div>

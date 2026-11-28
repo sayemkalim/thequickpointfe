@@ -7,8 +7,10 @@ import Image from "next/image";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import LottieAnimation from "@/components/common/LottieAnimation";
+import { useOutlets } from "@/hooks/useDairyData";
+import { useOutletStore } from "@/store/useOutletStore";
 import { orderApi } from "@/lib/api/endpoints";
-import { formatPrice, formatDateTime, parseDecimal, getOutletGoogleMapsUrl } from "@/lib/utils";
+import { formatPrice, formatDateTime, parseDecimal, getOutletGoogleMapsUrl, resolveOrderOutlet } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import { Badge } from "@/ui/badge";
 import { Order, Outlet } from "@/types";
@@ -33,6 +35,8 @@ function OrderSuccessInner() {
 
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+  const { data: outlets = [] } = useOutlets();
+  const { selectedOutlet } = useOutletStore();
   const [error, setError] = useState<string | null>(null);
   const [copiedOtp, setCopiedOtp] = useState(false);
 
@@ -130,10 +134,8 @@ function OrderSuccessInner() {
   }
 
   const isPickup = order.fulfillmentType === "pickup";
-  const franchise = order.franchise as Outlet | undefined;
-  const outletName =
-    franchise?.name ||
-    (typeof order.franchise === "string" ? order.franchise : "QuickPoint Store");
+  const franchise = resolveOrderOutlet(order, outlets, selectedOutlet);
+  const outletName = franchise?.name || "The Quick Point Store";
 
   // Robust calculations that parse Decimal128 ({ $numberDecimal: "..." }), numbers, strings
   const rawSubtotal =
@@ -300,10 +302,10 @@ function OrderSuccessInner() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-[#8b1e1e] hover:text-[#700000] hover:underline font-bold text-xs shrink-0"
-                  title="Google Maps"
+                  title="Store Direction"
                 >
                   <MapPin className="w-3.5 h-3.5 shrink-0" />
-                  <span>Google Maps</span>
+                  <span>Direction</span>
                 </a>
               </div>
             </div>

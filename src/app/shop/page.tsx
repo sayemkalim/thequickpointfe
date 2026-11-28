@@ -210,10 +210,10 @@ function ShopContent() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[#990000] hover:text-[#800000] font-medium text-xs hover:underline"
-                  title="Google Maps"
+                  title="Store Direction"
                 >
                   <MapPin className="w-3.5 h-3.5 shrink-0" />
-                  <span>Google Maps</span>
+                  <span>Direction</span>
                 </a>
                 <span className="text-[#E8DCC8]">•</span>
                 <button

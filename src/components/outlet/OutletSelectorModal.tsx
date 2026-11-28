@@ -319,10 +319,10 @@ export default function OutletSelectorModal({
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
                       className="inline-flex items-center gap-1 text-[11px] font-bold text-[#990000] hover:text-[#800000] hover:underline shrink-0"
-                      title="Google Maps"
+                      title="Store Direction"
                     >
                       <MapPin className="w-3.5 h-3.5 shrink-0" />
-                      <span>Google Maps</span>
+                      <span>Direction</span>
                     </a>
                   </div>
                 </div>

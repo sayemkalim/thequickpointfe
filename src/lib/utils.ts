@@ -1,6 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { Outlet } from "@/types";
+import { Outlet, Order } from "@/types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -131,3 +131,52 @@ export function getOutletGoogleMapsUrl(outlet: Outlet | null | undefined): strin
     queryParts.join(", ")
   )}`;
 }
+
+/**
+ * Resolves the real Outlet object for an order from its franchise/franchiseId field
+ * or by matching against the list of available outlets or fallback selected outlet.
+ */
+export function resolveOrderOutlet(
+  order: Partial<Order> | null | undefined,
+  outlets?: Outlet[] | null,
+  fallbackOutlet?: Outlet | null
+): Outlet | null {
+  if (!order) return fallbackOutlet || null;
+
+  const raw =
+    (order as any).franchise ||
+    (order as any).franchiseId ||
+    (order as any).outlet ||
+    (order as any).outletId ||
+    (order as any).store ||
+    (order as any).storeId;
+
+  // 1. If raw is already an Outlet object with a name
+  if (raw && typeof raw === "object" && raw.name) {
+    return raw as Outlet;
+  }
+
+  // 2. If raw is an ID string, code, or name
+  if (typeof raw === "string" && raw.trim() && outlets && outlets.length > 0) {
+    const query = raw.trim().toLowerCase();
+    const found = outlets.find(
+      (o) =>
+        o._id?.toLowerCase() === query ||
+        (o as any).id?.toLowerCase() === query ||
+        o.code?.toLowerCase() === query ||
+        o.name?.toLowerCase() === query
+    );
+    if (found) return found;
+  }
+
+  // 3. Fallback outlet if passed (e.g. user's selectedOutlet)
+  if (fallbackOutlet) return fallbackOutlet;
+
+  // 4. Fallback to active outlet in the outlets list
+  if (outlets && outlets.length > 0) {
+    return outlets.find((o) => o.status !== "inactive") || outlets[0];
+  }
+
+  return null;
+}
+

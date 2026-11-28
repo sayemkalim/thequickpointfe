@@ -48,8 +48,6 @@ function LoginContent() {
 
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [name, setName] = useState("");
-  const [isNewUser, setIsNewUser] = useState(false);
   const [otp, setOtp] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -84,14 +82,6 @@ function LoginContent() {
     try {
       const res = await authApi.sendOtp(cleanPhone);
       if (res.success) {
-        const resData = (res.data || {}) as Record<string, any>;
-        const isBrandNew =
-          resData.isNewUser === true ||
-          resData.userExists === false ||
-          resData.isRegistered === false ||
-          resData.registered === false;
-
-        setIsNewUser(Boolean(isBrandNew));
         setStep("otp");
         setTimer(60);
         setCanResend(false);
@@ -122,7 +112,7 @@ function LoginContent() {
 
     setIsLoading(true);
     try {
-      const res = await authApi.verifyOtp(cleanPhone, cleanOtp, isNewUser && name.trim() ? name.trim() : undefined);
+      const res = await authApi.verifyOtp(cleanPhone, cleanOtp);
       if (res.success && res.data) {
         login(res.data.accessToken, res.data.user);
         router.push(redirect);
@@ -273,28 +263,6 @@ function LoginContent() {
                     autoFocus
                   />
                 </div>
-
-                {/* Only prompt name if user is genuinely a new user */}
-                {isNewUser && (
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold uppercase tracking-wider text-black block">
-                        Your Full Name
-                      </label>
-                      <span className="text-[11px] text-[#777777] font-normal lowercase">(optional)</span>
-                    </div>
-                    <Input
-                      type="text"
-                      placeholder="e.g. Rahul Kumar (optional)"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="h-11 text-sm bg-[#FFFCF5] border-[#E8DCC8] rounded-xl focus:border-[#990000]"
-                    />
-                    <p className="text-[11px] text-[#666666]">
-                      Optional — you can also add or edit your name & email anytime from your profile.
-                    </p>
-                  </div>
-                )}
 
                 <Button
                   type="submit"

@@ -290,9 +290,9 @@ export default function MandatoryLocationModal() {
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
                           className="text-[10px] font-bold text-[#990000] hover:underline shrink-0"
-                          title="Google Maps"
+                          title="Store Direction"
                         >
-                          Google Maps
+                          Direction
                         </a>
                       </div>
                     </div>

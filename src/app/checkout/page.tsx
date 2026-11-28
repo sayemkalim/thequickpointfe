@@ -42,7 +42,6 @@ import {
   CheckCircle2,
   Phone,
   User,
-  Mail,
   Loader2,
   ShoppingBag,
   Truck,
@@ -439,17 +438,6 @@ export default function CheckoutPage() {
       return;
     }
 
-    if (!customerName.trim()) {
-      setErrorMessage("Please enter your full name.");
-      return;
-    }
-
-    // Email is optional: validate format only if provided
-    if (customerEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail.trim())) {
-      setErrorMessage("Please enter a valid email address.");
-      return;
-    }
-
     // Validation by fulfillment type
     if (fulfillmentType === "delivery") {
       if (!houseNo.trim()) {
@@ -498,11 +486,14 @@ export default function CheckoutPage() {
       }));
 
       const clean10Phone = cleanPhone.slice(-10);
+      const resolvedCustomerName = user?.name?.trim() || customerName?.trim() || "Customer";
+      const resolvedCustomerEmail = user?.email?.trim() || customerEmail?.trim() || undefined;
+
       const guestInfoData = !isAuthenticated
         ? {
-            name: customerName.trim(),
+            name: resolvedCustomerName,
             mobile: clean10Phone,
-            email: customerEmail.trim() || undefined,
+            email: resolvedCustomerEmail,
           }
         : undefined;
 
@@ -511,7 +502,7 @@ export default function CheckoutPage() {
         if (shouldSaveNewAddress && isAuthenticated && user) {
           addressApi
             .createAddress({
-              name: customerName.trim(),
+              name: resolvedCustomerName,
               mobile: clean10Phone,
               pincode: pincode.trim(),
               address: `${houseNo.trim()}, ${street.trim()}`,
@@ -568,13 +559,13 @@ export default function CheckoutPage() {
           franchiseId: selectedOutlet?._id,
           paymentMethod: paymentMethod,
           paymentGateway: "cashfree",
-          customerName: customerName.trim(),
+          customerName: resolvedCustomerName,
           customerPhone: clean10Phone,
-          customerEmail: customerEmail.trim() || undefined,
+          customerEmail: resolvedCustomerEmail,
           guestInfo: guestInfoData,
           address: {
-            fullName: customerName.trim(),
-            name: customerName.trim(),
+            fullName: resolvedCustomerName,
+            name: resolvedCustomerName,
             mobile: clean10Phone,
             phone: clean10Phone,
             houseNo: houseNo.trim(),
@@ -637,9 +628,9 @@ export default function CheckoutPage() {
           franchiseId: selectedOutlet!._id,
           paymentMethod: paymentMethod,
           paymentGateway: "cashfree",
-          customerName: customerName.trim(),
+          customerName: resolvedCustomerName,
           customerPhone: clean10Phone,
-          customerEmail: customerEmail.trim() || undefined,
+          customerEmail: resolvedCustomerEmail,
           guestInfo: guestInfoData,
           ...couponFields,
           redeemRewardPoints: useRewardPoints && canRedeemRewards,
@@ -1206,26 +1197,6 @@ export default function CheckoutPage() {
                   )}
 
                   <div className="space-y-4 pt-1">
-                    {/* Full Name */}
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
-                        Full Name <span className="text-[#8b1e1e]">*</span>
-                      </label>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
-                          <User className="w-4 h-4" />
-                        </div>
-                        <Input
-                          type="text"
-                          required
-                          value={customerName}
-                          onChange={(e) => setCustomerName(e.target.value)}
-                          placeholder="Enter your full name"
-                          className="pl-10 h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
-                        />
-                      </div>
-                    </div>
-
                     {/* Mobile Phone */}
                     <div className="space-y-1.5">
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
@@ -1244,26 +1215,6 @@ export default function CheckoutPage() {
                           onChange={(e) => setCustomerPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                           placeholder="Enter 10-digit mobile number"
                           className="w-full h-11.5 px-3.5 bg-transparent text-[#111111] font-medium placeholder:text-neutral-400 text-sm focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Email */}
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333]">
-                        Email Address <span className="text-neutral-400 font-normal lowercase">(optional)</span>
-                      </label>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
-                          <Mail className="w-4 h-4" />
-                        </div>
-                        <Input
-                          type="email"
-                          required={false}
-                          value={customerEmail}
-                          onChange={(e) => setCustomerEmail(e.target.value)}
-                          placeholder="Enter email address (optional)"
-                          className="pl-10 h-11.5 rounded-xl bg-white border-[#D8CAB3] text-[#111111] font-medium placeholder:text-neutral-400 focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 shadow-xs"
                         />
                       </div>
                     </div>

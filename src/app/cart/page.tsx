@@ -203,6 +203,22 @@ export default function CartPage() {
   const activeConflictCouponDiscount = mounted ? calculateCouponDiscount(appliedCoupon, activeConflictSubtotal) : 0;
   const activeConflictTotal = Math.max(0, activeConflictSubtotal - activeConflictCouponDiscount);
 
+  // Active checkout metrics based on fulfillment conflict state
+  const currentCheckoutSubtotal = isFulfillmentConflict ? activeConflictSubtotal : cartSubtotal;
+  const currentCouponDiscount = isFulfillmentConflict ? activeConflictCouponDiscount : couponDiscount;
+  const currentFinalTotal = isFulfillmentConflict ? activeConflictTotal : finalCartTotal;
+
+  // Auto-remove applied coupon if checkout subtotal drops below coupon's minOrderValue
+  useEffect(() => {
+    if (
+      appliedCoupon?.minOrderValue &&
+      currentCheckoutSubtotal > 0 &&
+      currentCheckoutSubtotal < appliedCoupon.minOrderValue
+    ) {
+      removeCoupon();
+    }
+  }, [appliedCoupon, currentCheckoutSubtotal, removeCoupon]);
+
   const handleCheckoutTakeaway = () => {
     setStockValidationError(null);
     const hasTakeawayOos = takeawayAvailableItems.some((item) =>
@@ -1110,7 +1126,7 @@ export default function CartPage() {
 
                   {/* Coupon Section */}
                   <CouponSection
-                    subtotal={cartSubtotal}
+                    subtotal={currentCheckoutSubtotal}
                     appliedCoupon={appliedCoupon}
                     onApply={applyCoupon}
                     onRemove={removeCoupon}
@@ -1177,14 +1193,14 @@ export default function CartPage() {
                       </>
                     )}
 
-                    {couponDiscount > 0 && appliedCoupon && (
+                    {currentCouponDiscount > 0 && appliedCoupon && (
                       <div className="flex justify-between items-center text-[#1A1A1A]">
                         <span className="flex items-center gap-1.5 font-normal text-[#333333]">
                           <TicketPercent className="w-3.5 h-3.5 text-[#8b1e1e]" />
                           <span>Coupon Discount ({appliedCoupon.code})</span>
                         </span>
                         <span className="font-sans font-bold text-xs sm:text-sm text-[#8b1e1e]">
-                          -{formatPrice(couponDiscount)}
+                          -{formatPrice(currentCouponDiscount)}
                         </span>
                       </div>
                     )}
@@ -1195,7 +1211,7 @@ export default function CartPage() {
                     </div>
 
                     {/* Instant Potential Reward Points Notice */}
-                    {finalCartTotal >= 200 ? (
+                    {currentFinalTotal >= 200 ? (
                       <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-50/80 via-[#FFF4B8]/40 to-amber-50/80 border border-amber-300 text-amber-950 text-xs space-y-1.5 shadow-2xs">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 font-bold text-amber-900">
@@ -1211,10 +1227,10 @@ export default function CartPage() {
                           </button>
                         </div>
                         <p className="text-[11px] text-[#443322] leading-relaxed">
-                          You will receive <strong>+{Math.floor(isFulfillmentConflict ? activeConflictTotal : finalCartTotal)} Reward Points (100% Cashback worth {formatPrice(isFulfillmentConflict ? activeConflictTotal : finalCartTotal)})</strong> 
+                          You will receive <strong>+{Math.floor(currentFinalTotal)} Reward Points (100% Cashback worth {formatPrice(currentFinalTotal)})</strong> on your first order!
                         </p>
                       </div>
-                    ) : finalCartTotal > 0 ? (
+                    ) : currentFinalTotal > 0 ? (
                       <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-[11px] text-[#555555] space-y-1">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 font-medium text-amber-900">
@@ -1230,7 +1246,7 @@ export default function CartPage() {
                           </button>
                         </div>
                         <p className="leading-relaxed">
-                          Add <strong>{formatPrice(200 - (isFulfillmentConflict ? activeConflictTotal : finalCartTotal))}</strong> more to unlock <strong>100% Cashback in Points</strong>! On your next orders, redeem up to <strong>10% of the total amount</strong> (min order ₹200).
+                          Add <strong>{formatPrice(200 - currentFinalTotal)}</strong> more to unlock <strong>100% Cashback in Points</strong>! (Min order ₹200)
                         </p>
                       </div>
                     ) : null}
@@ -1240,7 +1256,7 @@ export default function CartPage() {
                         Total Due
                       </span>
                       <span className="font-sans font-extrabold text-xl sm:text-2xl text-black tracking-tight">
-                        {formatPrice(isFulfillmentConflict ? activeConflictTotal : finalCartTotal)}
+                        {formatPrice(currentFinalTotal)}
                       </span>
                     </div>
                   </div>

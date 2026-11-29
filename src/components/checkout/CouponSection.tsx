@@ -121,6 +121,18 @@ export default function CouponSection({
     };
   }, []);
 
+  // Automatically remove coupon if subtotal falls below minimum required order amount
+  useEffect(() => {
+    if (
+      appliedCoupon &&
+      appliedCoupon.minOrderValue &&
+      subtotal > 0 &&
+      subtotal < appliedCoupon.minOrderValue
+    ) {
+      onRemove();
+    }
+  }, [appliedCoupon, subtotal, onRemove]);
+
   const discountAmount = calculateCouponDiscount(appliedCoupon, subtotal);
 
   const handleApplyCode = async (codeToApply?: string) => {

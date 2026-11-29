@@ -641,10 +641,22 @@ export const useCartStore = create<CartState>()(
           }
         }
 
+        const newSubtotal = toKeep.reduce(
+          (sum, i) => sum + (i.price ?? 0) * i.quantity,
+          0
+        );
+        const validCoupon =
+          toKeep.length === 0 ||
+          (state.appliedCoupon?.minOrderValue &&
+            newSubtotal < state.appliedCoupon.minOrderValue)
+            ? null
+            : state.appliedCoupon;
+
         set({
           items: toKeep,
           savedItems: updatedSaved,
           outletId: toKeep.length === 0 ? null : state.outletId,
+          appliedCoupon: validCoupon,
         });
       },
 
@@ -850,7 +862,18 @@ export const useCartStore = create<CartState>()(
           return item;
         });
 
-        set({ items: updated });
+        // Auto-remove applied coupon if new subtotal falls below minimum order requirement
+        const newSubtotal = updated.reduce(
+          (sum, i) => sum + (i.price ?? 0) * i.quantity,
+          0
+        );
+        const validCoupon =
+          state.appliedCoupon?.minOrderValue &&
+          newSubtotal < state.appliedCoupon.minOrderValue
+            ? null
+            : state.appliedCoupon;
+
+        set({ items: updated, appliedCoupon: validCoupon });
       },
 
       removeItem: (productId, variantSku = null) => {
@@ -866,10 +889,24 @@ export const useCartStore = create<CartState>()(
         const updatedOutOfStock = (state.outOfStockItemIds || []).filter(
           (k) => k !== key && k !== productId
         );
+
+        // Auto-remove applied coupon if new subtotal falls below minimum order requirement
+        const newSubtotal = updated.reduce(
+          (sum, i) => sum + (i.price ?? 0) * i.quantity,
+          0
+        );
+        const validCoupon =
+          updated.length === 0 ||
+          (state.appliedCoupon?.minOrderValue &&
+            newSubtotal < state.appliedCoupon.minOrderValue)
+            ? null
+            : state.appliedCoupon;
+
         set({
           items: updated,
           outletId: updated.length === 0 ? null : state.outletId,
           outOfStockItemIds: updatedOutOfStock,
+          appliedCoupon: validCoupon,
         });
       },
 

@@ -351,6 +351,17 @@ export default function CheckoutPage() {
   const couponDiscount = mounted ? calculateCouponDiscount(appliedCoupon, cartSubtotal) : 0;
   const subtotalAfterCoupon = Math.max(0, cartSubtotal - couponDiscount);
 
+  // Auto-remove applied coupon if cart subtotal falls below minimum required order amount
+  useEffect(() => {
+    if (
+      appliedCoupon?.minOrderValue &&
+      cartSubtotal > 0 &&
+      cartSubtotal < appliedCoupon.minOrderValue
+    ) {
+      removeCoupon();
+    }
+  }, [appliedCoupon, cartSubtotal, removeCoupon]);
+
   // Reward points logic:
   // 1. First order on this number gets 100% cashback as points if order amount >= ₹200
   // 2. Redemption unlocks when user has >= 100 points (₹100)
@@ -1537,7 +1548,7 @@ export default function CheckoutPage() {
                         </button>
                       </div>
                       <p className="text-[11px] text-[#555555] leading-relaxed">
-                        Add <strong>{formatPrice(200 - payableSubtotal)}</strong> more to your order to unlock <strong>100% Cashback in Points</strong>! On your next orders, redeem up to <strong>10% of the total amount</strong> (min order ₹200).
+                        Add <strong>{formatPrice(200 - payableSubtotal)}</strong> more to your order to unlock <strong>100% Cashback in Points</strong>! (Min order ₹200)
                       </p>
                     </div>
                   ) : potentialPointsEarned > 0 ? (
@@ -1549,7 +1560,7 @@ export default function CheckoutPage() {
                     </div>
                   ) : (
                     <p className="text-[10px] text-[#777777] px-0.5">
-                      First order of ₹200+ earns 100% cashback in reward points! Once unlocked at 100 points, redeem up to 10% on every order.
+                      First order of ₹200+ earns 100% cashback in reward points! Redemption unlocks at 100 points.
                     </p>
                   )}
                 </div>

@@ -517,7 +517,7 @@ export default function CartPage() {
               ) : !isDairyItem(item) && checkUnavailableForTakeaway(item) ? (
                 <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
                   <Truck className="w-3 h-3 text-amber-800" />
-                  <span>PAN Delivery Only</span>
+                  <span>PAN India Delivery Only</span>
                 </span>
               ) : isDairyItem(item) ? (
                 <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
@@ -532,7 +532,7 @@ export default function CartPage() {
               ) : (
                 <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-800 border border-blue-300 rounded-md px-2 py-0.5 text-[11px] font-bold shadow-2xs">
                   <Truck className="w-3 h-3 text-blue-700" />
-                  <span>PAN Delivery</span>
+                  <span>PAN India Delivery</span>
                 </span>
               )}
             </div>
@@ -782,7 +782,7 @@ export default function CartPage() {
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-xs sm:text-sm whitespace-nowrap">
-                              PAN Delivery
+                              PAN India Delivery
                             </span>
                             <span
                               className={cn(
@@ -1164,7 +1164,7 @@ export default function CartPage() {
                         {/* Note about other tab order */}
                         <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-[11px] text-[#555555] flex items-center justify-between gap-2">
                           <span className="truncate">
-                            Other order: <strong>{activeOrderTab === "takeaway" ? "PAN Delivery" : "Store Takeaway"}</strong> ({formatPrice(activeOrderTab === "takeaway" ? homeDeliverySubtotal : takeawaySubtotal)})
+                            Other order: <strong>{activeOrderTab === "takeaway" ? "PAN India Delivery" : "Store Takeaway"}</strong> ({formatPrice(activeOrderTab === "takeaway" ? homeDeliverySubtotal : takeawaySubtotal)})
                           </span>
                           <button
                             type="button"
@@ -1299,7 +1299,7 @@ export default function CartPage() {
                           onClick={handleCheckoutHomeDelivery}
                         >
                           <Truck className="w-4 h-4" />
-                          <span>Checkout PAN Delivery ({formatPrice(homeDeliverySubtotal)})</span>
+                          <span>Checkout PAN India Delivery ({formatPrice(homeDeliverySubtotal)})</span>
                         </Button>
                       )}
 

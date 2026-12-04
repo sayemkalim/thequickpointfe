@@ -581,12 +581,12 @@ function ProductDetailsContent({
                   {availability.badgeColor === "blue" ? (
                     <div className="flex items-center gap-1.5 text-xs font-bold text-sky-800 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-200">
                       <Truck className="w-3.5 h-3.5 shrink-0 text-sky-700" />
-                      <span>PAN Delivery (Out of stock at selected store for takeaway)</span>
+                      <span>PAN India Delivery (Out of stock at selected store for takeaway)</span>
                     </div>
                   ) : availability.badgeType === "nondairy_both" ? (
                     <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                       <Store className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
-                      <span>Available for Store Takeaway & PAN Delivery</span>
+                      <span>Available for Store Takeaway & PAN India Delivery</span>
                     </div>
                   ) : null}
 

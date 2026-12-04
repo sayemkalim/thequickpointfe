@@ -493,7 +493,7 @@ export function resolveProductAvailability(
         outletStock,
         centralStock,
         badgeType: "nondairy_both",
-        badgeText: isPanDelivery ? "Takeaway & PAN Delivery" : "Store Takeaway Only",
+        badgeText: isPanDelivery ? "Takeaway & PAN India Delivery" : "Store Takeaway Only",
         badgeColor: null,
         isOrderable: true,
       };
@@ -504,7 +504,7 @@ export function resolveProductAvailability(
         outletStock: 0,
         centralStock,
         badgeType: "nondairy_delivery_only",
-        badgeText: "PAN Delivery",
+        badgeText: "PAN India Delivery",
         badgeColor: "blue",
         isOrderable: true,
       };

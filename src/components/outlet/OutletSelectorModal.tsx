@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -33,11 +33,13 @@ import {
 interface OutletSelectorModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialNearbyOutlets?: Outlet[] | null;
 }
 
 export default function OutletSelectorModal({
   isOpen,
   onClose,
+  initialNearbyOutlets = null,
 }: OutletSelectorModalProps) {
   const { selectedOutlet, setOutlet } = useOutletStore();
   const { data: allOutlets, isLoading: isLoadingAll } = useOutlets();
@@ -45,7 +47,13 @@ export default function OutletSelectorModal({
   const [searchQuery, setSearchQuery] = useState("");
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
-  const [nearbyOutlets, setNearbyOutlets] = useState<Outlet[] | null>(null);
+  const [nearbyOutlets, setNearbyOutlets] = useState<Outlet[] | null>(initialNearbyOutlets);
+
+  useEffect(() => {
+    if (isOpen && initialNearbyOutlets && initialNearbyOutlets.length > 0) {
+      setNearbyOutlets(initialNearbyOutlets);
+    }
+  }, [isOpen, initialNearbyOutlets]);
 
   const handleUseLocation = () => {
     if (!navigator.geolocation) {

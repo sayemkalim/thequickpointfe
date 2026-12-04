@@ -1,5 +1,8 @@
-import React from "react";
+"use client";
+
+import React, { useRef, useState } from "react";
 import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import SectionDivider from "@/components/common/SectionDivider";
 
 const PILLARS = [
@@ -36,10 +39,34 @@ const PILLARS = [
 ];
 
 export default function WhyChooseUs() {
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const handleScroll = () => {
+    const container = sliderRef.current;
+    if (!container) return;
+    const itemWidth = container.clientWidth;
+    if (itemWidth > 0) {
+      const idx = Math.round(container.scrollLeft / itemWidth);
+      setActiveIndex(Math.max(0, Math.min(idx, PILLARS.length - 1)));
+    }
+  };
+
+  const scrollToSlide = (idx: number) => {
+    const container = sliderRef.current;
+    if (!container) return;
+    const clamped = (idx + PILLARS.length) % PILLARS.length;
+    container.scrollTo({
+      left: clamped * container.clientWidth,
+      behavior: "smooth",
+    });
+    setActiveIndex(clamped);
+  };
+
   return (
     <section className="py-10 sm:py-16 bg-[#F6EBD9]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-14">
           <span className="text-[12px] font-bold uppercase tracking-[0.25em] text-[#990000] block mb-1.5">
             The Quick Point Standard
           </span>
@@ -49,17 +76,82 @@ export default function WhyChooseUs() {
           <SectionDivider className="mt-3" />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-7 lg:gap-5">
+        {/* Mobile / Tablet Slider */}
+        <div className="lg:hidden relative">
+          <div
+            ref={sliderRef}
+            onScroll={handleScroll}
+            className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar"
+          >
+            {PILLARS.map((pillar, idx) => (
+              <div
+                key={idx}
+                className="w-full shrink-0 snap-center flex flex-col items-center text-center px-6"
+              >
+                <div className="w-36 h-32 flex items-center justify-center mb-3">
+                  <Image
+                    src={pillar.image}
+                    alt={pillar.title}
+                    width={160}
+                    height={130}
+                    className="max-h-full w-auto object-contain mix-blend-multiply"
+                  />
+                </div>
+
+                <h3 className="font-serif font-bold text-lg text-[#800000] mb-2 leading-snug max-w-[260px]">
+                  {pillar.title}
+                </h3>
+                <p className="text-xs sm:text-[13px] text-[#443322] leading-relaxed max-w-[280px]">
+                  {pillar.description}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Left / Right Arrow Buttons */}
+          <button
+            type="button"
+            onClick={() => scrollToSlide(activeIndex - 1)}
+            aria-label="Previous pillar"
+            className="absolute left-0 top-14 w-8 h-8 rounded-full bg-[#FFFCF5]/90 border border-[#E8DCC8] text-[#990000] flex items-center justify-center shadow-xs hover:bg-[#FFF4B8] cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSlide(activeIndex + 1)}
+            aria-label="Next pillar"
+            className="absolute right-0 top-14 w-8 h-8 rounded-full bg-[#FFFCF5]/90 border border-[#E8DCC8] text-[#990000] flex items-center justify-center shadow-xs hover:bg-[#FFF4B8] cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+
+          {/* Dot Indicators */}
+          <div className="flex items-center justify-center gap-2 mt-5">
+            {PILLARS.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => scrollToSlide(idx)}
+                aria-label={`Go to slide ${idx + 1}`}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  activeIndex === idx
+                    ? "w-6 bg-[#990000]"
+                    : "w-2 bg-[#C5A88B]/60 hover:bg-[#990000]/50"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Desktop 5-Column Layout */}
+        <div className="hidden lg:grid lg:grid-cols-5 gap-5">
           {PILLARS.map((pillar, idx) => (
             <div
               key={idx}
-              className={`flex flex-col items-center text-center group ${
-                idx === PILLARS.length - 1
-                  ? "sm:col-span-2 lg:col-span-1 sm:max-w-xs sm:mx-auto lg:max-w-none"
-                  : ""
-              }`}
+              className="flex flex-col items-center text-center group"
             >
-              <div className="w-32 h-28 sm:w-36 sm:h-32 flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-105">
+              <div className="w-36 h-32 flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-105">
                 <Image
                   src={pillar.image}
                   alt={pillar.title}
@@ -69,10 +161,10 @@ export default function WhyChooseUs() {
                 />
               </div>
 
-              <h3 className="font-serif font-bold text-base sm:text-[17px] text-[#800000] mb-2 leading-snug max-w-[240px]">
+              <h3 className="font-serif font-bold text-[17px] text-[#800000] mb-2 leading-snug max-w-[240px]">
                 {pillar.title}
               </h3>
-              <p className="text-xs sm:text-[13px] text-[#443322] leading-relaxed max-w-[260px]">
+              <p className="text-[13px] text-[#443322] leading-relaxed max-w-[260px]">
                 {pillar.description}
               </p>
             </div>

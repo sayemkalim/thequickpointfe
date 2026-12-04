@@ -39,7 +39,7 @@ The Quick Point          </Link>
 
           {/* Form */}
           <form
-            action={`mailto:${SUPPORT_EMAIL}`}
+            // action={`mailto:${SUPPORT_EMAIL}`}
             method="GET"
             className="space-y-5"
           >

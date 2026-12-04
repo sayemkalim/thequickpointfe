@@ -2,13 +2,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Delete Account | The Quick Point",
-  description:
-    "Request deletion of your The Quick Point account using your registered mobile number.",
-};
+export const dynamic = "force-static";
 
-const SUPPORT_EMAIL = "YOUR_SUPPORT_EMAIL";
+const SUPPORT_EMAIL = "[EMAIL_ADDRESS]";
 
 export default function DeleteAccountPage() {
   return (
@@ -135,7 +131,7 @@ The Quick Point          </Link>
           </p>
 
           <p className="mt-4 text-xs text-gray-400">
-            © {new Date().getFullYear()} The Quick Point
+            © 2026 TheQuickPoint
           </p>
         </div>
       </div>

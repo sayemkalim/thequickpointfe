@@ -723,7 +723,7 @@ export default function MobileVanPage() {
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-950">
                             <MapPin className="w-4 h-4 text-emerald-700" />
-                            <span>Share Live Location (Like WhatsApp)</span>
+                            <span>Share Live Location</span>
                           </div>
                           {customerLocation.latitude && (
                             <span className="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">

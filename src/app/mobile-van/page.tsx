@@ -107,7 +107,7 @@ export default function MobileVanPage() {
   const handleProductQtyChange = (product: any, delta: number) => {
     const pId = String(product._id || product.slug || product.name);
     const price = toNum(
-      product.discounted_price || product.price || product.variants?.[0]?.price || 0
+      product.price || product.mrp || product.variants?.[0]?.price || 0
     );
     const variantLabel = product.unit || product.weight || product.variants?.[0]?.weight || "";
 
@@ -612,12 +612,11 @@ export default function MobileVanPage() {
                               );
                               const qty = existing?.quantity || 0;
                               const price = toNum(
-                                product.discounted_price ||
-                                  product.price ||
+                                product.price ||
+                                  product.mrp ||
                                   product.variants?.[0]?.price ||
                                   0
                               );
-                              const mrp = toNum(product.mrp || product.price || 0);
 
                               return (
                                 <div
@@ -636,11 +635,6 @@ export default function MobileVanPage() {
                                       {price > 0 ? (
                                         <span className="font-bold text-[#990000]">
                                           {formatPrice(price)}
-                                        </span>
-                                      ) : null}
-                                      {mrp > price && price > 0 ? (
-                                        <span className="line-through text-[#888888] text-[10px]">
-                                          {formatPrice(mrp)}
                                         </span>
                                       ) : null}
                                       {product.unit || product.weight ? (

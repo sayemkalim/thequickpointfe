@@ -322,12 +322,12 @@ export default function CouponSection({
                       <div className="absolute -top-6 right-8 w-16 h-16 rounded-full bg-white/15 blur-[1px]" />
                       <div className="absolute -bottom-5 right-2 w-14 h-14 rounded-full bg-[#6d1fa8]/30 blur-[1px]" />
                       {/* TOP & BOTTOM SEMICIRCLE NOTCHES AT THE DASHED DIVIDER */}
-                      <div className="absolute -top-2 left-[27%] -translate-x-1/2 w-4 h-4 rounded-full bg-[#fefbf3] z-10 shadow-inner" />
-                      <div className="absolute -bottom-2 left-[27%] -translate-x-1/2 w-4 h-4 rounded-full bg-[#fefbf3] z-10 shadow-inner" />
+                      <div className="absolute -top-2 left-[21%] -translate-x-1/2 w-4 h-4 rounded-full bg-[#fefbf3] z-10 shadow-inner" />
+                      <div className="absolute -bottom-2 left-[21%] -translate-x-1/2 w-4 h-4 rounded-full bg-[#fefbf3] z-10 shadow-inner" />
                     </div>
 
-                    {/* LEFT STUB: BARCODE + VERTICAL "COUPON" TEXT */}
-                    <div className="relative w-[27%] shrink-0 px-2 py-2.5 flex items-center justify-between gap-1 border-r-2 border-dashed border-white/60 select-none">
+                    {/* LEFT STUB: COMPACT BARCODE + VERTICAL "COUPON" TEXT */}
+                    <div className="relative w-[21%] shrink-0 px-1.5 py-2 flex items-center justify-between gap-1 border-r-2 border-dashed border-white/60 select-none">
                       {/* Full-Height Authentic Barcode Graphic */}
                       <div className="flex-1 h-full flex flex-col justify-between gap-[2px] py-0.5">
                         {[
@@ -363,7 +363,7 @@ export default function CouponSection({
                         ))}
                       </div>
 
-                      <span className="text-white/95 font-bold text-[14px] tracking-[0.2em] uppercase [writing-mode:vertical-rl] select-none shrink-0">
+                      <span className="text-white/95 font-bold text-[11px] tracking-[0.16em] uppercase [writing-mode:vertical-rl] select-none shrink-0">
                         COUPON
                       </span>
                     </div>
@@ -390,7 +390,7 @@ export default function CouponSection({
                         </div>
                       </div>
 
-                      <p className="text-[9.5px] text-white/90 leading-tight line-clamp-1">
+                      <p className="text-[9.5px] text-white/90 leading-snug line-clamp-2">
                         {coupon.description}
                       </p>
 

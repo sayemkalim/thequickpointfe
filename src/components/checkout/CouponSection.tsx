@@ -338,64 +338,71 @@ export default function CouponSection({
                     <div className="pointer-events-none absolute -bottom-5 right-2 w-14 h-14 rounded-full bg-[#6d1fa8]/30 blur-[1px]" />
 
                     {/* TOP & BOTTOM SEMICIRCLE NOTCHES AT THE DASHED DIVIDER */}
-                    <div className="absolute -top-2.5 left-[28%] -translate-x-1/2 w-5 h-5 rounded-full bg-[#fefbf3] pointer-events-none z-10 shadow-inner" />
-                    <div className="absolute -bottom-2.5 left-[28%] -translate-x-1/2 w-5 h-5 rounded-full bg-[#fefbf3] pointer-events-none z-10 shadow-inner" />
+                    <div className="absolute -top-2 left-[27%] -translate-x-1/2 w-4 h-4 rounded-full bg-[#fefbf3] pointer-events-none z-10 shadow-inner" />
+                    <div className="absolute -bottom-2 left-[27%] -translate-x-1/2 w-4 h-4 rounded-full bg-[#fefbf3] pointer-events-none z-10 shadow-inner" />
 
                     {/* LEFT STUB: BARCODE + VERTICAL "COUPON" TEXT */}
-                    <div className="relative w-[28%] shrink-0 px-2.5 py-3 flex items-center justify-between gap-1.5 border-r-2 border-dashed border-white/60 select-none">
-                      {/* Barcode Graphic */}
-                      <div className="flex-1 flex flex-col gap-[2px] opacity-90">
+                    <div className="relative w-[27%] shrink-0 px-2 py-2.5 flex items-center justify-between gap-1 border-r-2 border-dashed border-white/60 select-none">
+                      {/* Full-Height Barcode Graphic */}
+                      <div className="flex-1 h-full flex flex-col justify-between gap-[2px] py-0.5 opacity-95">
                         {[
-                          "h-[2px]",
-                          "h-[1px]",
                           "h-[3px]",
                           "h-[1.5px]",
+                          "h-[4px]",
+                          "h-[2px]",
+                          "h-[3px]",
+                          "h-[1px]",
                           "h-[2.5px]",
-                          "h-[1px]",
-                          "h-[2px]",
-                          "h-[3px]",
-                          "h-[1px]",
-                          "h-[2px]",
+                          "h-[4px]",
                           "h-[1.5px]",
                           "h-[3px]",
-                          "h-[1px]",
                           "h-[2px]",
+                          "h-[4px]",
+                          "h-[1px]",
+                          "h-[2.5px]",
+                          "h-[3.5px]",
+                          "h-[1.5px]",
+                          "h-[3px]",
+                          "h-[2px]",
+                          "h-[4px]",
+                          "h-[1.5px]",
+                          "h-[3px]",
                         ].map((barClass, bIdx) => (
                           <span
                             key={bIdx}
-                            className={`w-full bg-white/95 rounded-[0.5px] ${barClass}`}
+                            className={`w-full bg-white rounded-[0.5px] ${barClass}`}
                           />
                         ))}
                       </div>
 
-                      <span className="text-white/95 font-bold text-[8.5px] tracking-[0.22em] uppercase [writing-mode:vertical-rl] select-none shrink-0">
+                      <span className="text-white/95 font-bold text-[8px] tracking-[0.2em] uppercase [writing-mode:vertical-rl] select-none shrink-0">
                         COUPON
                       </span>
                     </div>
 
                     {/* RIGHT TICKET BODY */}
-                    <div className="relative flex-1 p-3 pl-3.5 flex flex-col justify-between gap-1.5 min-w-0 z-10">
+                    <div className="relative flex-1 p-2.5 pl-3 flex flex-col justify-between gap-1 min-w-0 z-10">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h4 className="font-sans font-black text-sm sm:text-base text-white tracking-wide leading-tight uppercase truncate">
+                          <h4 className="font-sans font-black text-xs sm:text-sm text-white tracking-wide leading-tight uppercase truncate">
                             {coupon.code}
                           </h4>
-                          <p className="text-[10px] font-semibold text-white/90 uppercase tracking-wider leading-tight truncate">
+                          <p className="text-[9.5px] font-semibold text-white/90 uppercase tracking-wider leading-tight truncate">
                             {coupon.title}
                           </p>
                         </div>
 
                         <div className="shrink-0 text-right leading-none">
-                          <span className="font-sans font-black text-2xl sm:text-[26px] text-[#fff8e7] drop-shadow-[2px_2px_0px_rgba(122,22,168,0.45)] tracking-tight">
+                          <span className="font-sans font-black text-xl sm:text-2xl text-[#fff8e7] drop-shadow-[2px_2px_0px_rgba(122,22,168,0.45)] tracking-tight">
                             {discountHero}
                           </span>
-                          <span className="block text-[8px] font-bold uppercase tracking-widest text-white/90 mt-0.5">
+                          <span className="block text-[7.5px] font-bold uppercase tracking-widest text-white/90 mt-0.5">
                             OFF
                           </span>
                         </div>
                       </div>
 
-                      <p className="text-[10px] text-white/90 leading-tight line-clamp-1">
+                      <p className="text-[9.5px] text-white/90 leading-tight line-clamp-1">
                         {coupon.description}
                       </p>
 
@@ -425,7 +432,7 @@ export default function CouponSection({
                           <button
                             type="button"
                             onClick={onRemove}
-                            className="w-full h-7 rounded-full bg-[#fffbbe] hover:bg-[#fff69e] text-black font-sans font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1 shadow-xs transition-all cursor-pointer"
+                            className="w-full h-6 rounded-full bg-[#fffbbe] hover:bg-[#fff69e] text-black font-sans font-bold text-[9.5px] uppercase tracking-wider flex items-center justify-center gap-1 shadow-xs transition-all cursor-pointer"
                           >
                             <span>Remove</span>
                           </button>
@@ -433,7 +440,7 @@ export default function CouponSection({
                           <button
                             type="button"
                             disabled
-                            className="w-full h-7 rounded-full bg-white/20 text-white/90 font-sans font-semibold text-[9.5px] cursor-not-allowed select-none flex items-center justify-center backdrop-blur-xs"
+                            className="w-full h-6 rounded-full bg-white/20 text-white/90 font-sans font-semibold text-[9px] cursor-not-allowed select-none flex items-center justify-center backdrop-blur-xs"
                           >
                             Add {formatPrice(diff)} more to apply
                           </button>
@@ -441,7 +448,7 @@ export default function CouponSection({
                           <button
                             type="button"
                             onClick={() => handleApplyCode(coupon.code)}
-                            className="w-full h-7 rounded-full bg-white hover:bg-[#fffbbe] text-[#990000] font-sans font-extrabold text-[10px] uppercase tracking-wider transition-all duration-200 shadow-xs cursor-pointer flex items-center justify-center active:scale-[0.99]"
+                            className="w-full h-6 rounded-full bg-white hover:bg-[#fffbbe] text-[#990000] font-sans font-extrabold text-[9.5px] uppercase tracking-wider transition-all duration-200 shadow-xs cursor-pointer flex items-center justify-center active:scale-[0.99]"
                           >
                             Apply Code
                           </button>

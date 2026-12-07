@@ -37,6 +37,15 @@ interface OrderCartItem {
   quantity: number;
 }
 
+const toNum = (val: any): number => {
+  if (val === null || val === undefined) return 0;
+  if (typeof val === "number") return isNaN(val) ? 0 : val;
+  if (typeof val === "object" && val.$numberDecimal !== undefined) {
+    return parseFloat(val.$numberDecimal) || 0;
+  }
+  return parseFloat(String(val)) || 0;
+};
+
 export default function MobileVanPage() {
   const [route, setRoute] = useState<MobileVanRoute | null>(null);
   const [products, setProducts] = useState<any[]>([]);
@@ -99,10 +108,10 @@ export default function MobileVanPage() {
 
   const handleProductQtyChange = (product: any, delta: number) => {
     const pId = String(product._id || product.slug || product.name);
-    const price = Number(
+    const price = toNum(
       product.discounted_price || product.price || product.variants?.[0]?.price || 0
     );
-    const variantLabel = product.unit || product.variants?.[0]?.weight || "";
+    const variantLabel = product.unit || product.weight || product.variants?.[0]?.weight || "";
 
     setSelectedItems((prev) => {
       const existingIdx = prev.findIndex((i) => i.productId === pId);
@@ -570,9 +579,10 @@ export default function MobileVanPage() {
                       {route.stops && route.stops.length > 0 && (
                         <div className="space-y-1">
                           <label className="text-xs font-bold text-black">
-                            Nearest Route Stop (Optional)
+                            Nearest Route Stop *
                           </label>
                           <select
+                              required
                             value={stopName}
                             onChange={(e) => setStopName(e.target.value)}
                             className="w-full h-10 rounded-xl border border-[#E8DCC8] bg-white px-3 text-xs text-black focus:outline-none focus:border-[#990000]"
@@ -603,12 +613,13 @@ export default function MobileVanPage() {
                                 (i) => i.productId === pId
                               );
                               const qty = existing?.quantity || 0;
-                              const price = Number(
+                              const price = toNum(
                                 product.discounted_price ||
                                   product.price ||
                                   product.variants?.[0]?.price ||
                                   0
                               );
+                              const mrp = toNum(product.mrp || product.price || 0);
 
                               return (
                                 <div
@@ -623,10 +634,28 @@ export default function MobileVanPage() {
                                     <p className="text-xs font-bold text-black truncate">
                                       {product.name}
                                     </p>
-                                    <p className="text-[11px] text-[#666666]">
-                                      {price > 0 ? formatPrice(price) : ""}
-                                      {product.unit ? ` • ${product.unit}` : ""}
-                                    </p>
+                                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                      {price > 0 ? (
+                                        <span className="font-bold text-[#990000]">
+                                          {formatPrice(price)}
+                                        </span>
+                                      ) : null}
+                                      {mrp > price && price > 0 ? (
+                                        <span className="line-through text-[#888888] text-[10px]">
+                                          {formatPrice(mrp)}
+                                        </span>
+                                      ) : null}
+                                      {product.unit || product.weight ? (
+                                        <span className="text-[#666666]">
+                                          • {product.unit || product.weight}
+                                        </span>
+                                      ) : null}
+                                      {qty > 0 && price > 0 ? (
+                                        <span className="font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded">
+                                          = {formatPrice(price * qty)}
+                                        </span>
+                                      ) : null}
+                                    </div>
                                   </div>
 
                                   <div className="flex items-center gap-1.5 shrink-0">
@@ -708,9 +737,13 @@ export default function MobileVanPage() {
                               </div>
                             ))}
                             {totalOrderAmount > 0 && (
-                              <div className="border-t border-[#E8DCC8] pt-1 mt-1 flex justify-between font-bold text-black">
-                                <span>Estimated Total</span>
-                                <span>{formatPrice(totalOrderAmount)}</span>
+                              <div className="border-t border-[#E8DCC8] pt-1.5 mt-1.5 flex justify-between font-bold text-black text-xs">
+                                <span>
+                                  Total ({selectedItems.reduce((s, i) => s + i.quantity, 0)} pcs)
+                                </span>
+                                <span className="text-[#990000] text-sm">
+                                  {formatPrice(totalOrderAmount)}
+                                </span>
                               </div>
                             )}
                           </div>
@@ -815,7 +848,10 @@ export default function MobileVanPage() {
                         ) : (
                           <>
                             <Send className="w-4 h-4" />
-                            <span>Submit Order to Mobile Van</span>
+                            <span>
+                              Submit Order to Mobile Van
+                              {totalOrderAmount > 0 ? ` • ${formatPrice(totalOrderAmount)}` : ""}
+                            </span>
                           </>
                         )}
                       </Button>

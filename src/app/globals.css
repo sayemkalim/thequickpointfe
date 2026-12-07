@@ -104,7 +104,7 @@ body {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 55s linear infinite;
+  animation: marquee 90s linear infinite;
   will-change: transform;
 }
 
@@ -140,6 +140,6 @@ body {
     rgba(255, 255, 255, 0.2) 80%,
     rgba(255, 255, 255, 0) 100%
   );
-  animation: skeleton-wave 1.6s infinite ease-in-out;
+  animation: skeleton-wave 4.6s infinite ease-in-out;
   pointer-events: none;
 }

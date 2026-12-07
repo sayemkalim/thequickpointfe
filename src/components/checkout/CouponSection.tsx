@@ -315,50 +315,87 @@ export default function CouponSection({
           </div>
 
           {isOffersOpen && (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {coupons.map((coupon) => {
                 const isCurrent = appliedCoupon?.code === coupon.code;
                 const isEligible = !coupon.minOrderValue || subtotal >= coupon.minOrderValue;
                 const diff = coupon.minOrderValue ? coupon.minOrderValue - subtotal : 0;
                 const isTermsVisible = activeTermsCode === coupon.code;
+                const discountHero =
+                  coupon.discountType === "percentage"
+                    ? `${coupon.discountValue}%`
+                    : `₹${coupon.discountValue}`;
 
                 return (
                   <div
                     key={coupon.code}
-                    className={`group relative overflow-hidden rounded-xl border transition-all duration-200 flex items-stretch shadow-2xs ${
-                      isCurrent
-                        ? "border-[#E5D8A0] bg-[#fffbbe]"
-                        : "border-[#E8DCC8] bg-white hover:border-[#8b1e1e]/60"
+                    className={`group relative overflow-hidden rounded-2xl transition-all duration-200 flex items-stretch shadow-sm bg-gradient-to-r from-[#d433d1] via-[#eb4e86] to-[#f88c43] text-white ${
+                      isCurrent ? "ring-2 ring-[#990000] ring-offset-1" : ""
                     }`}
                   >
-                    {/* LEFT PROMINENT SEMICIRCLE NOTCH (AUTHENTIC TICKET PUNCH ON LEFT) */}
-                    <div className="absolute -left-3 sm:-left-3.5 top-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#fefbf3] border border-[#E8DCC8] shadow-inner pointer-events-none z-10" />
+                    {/* Subtle decorative background blobs matching reference */}
+                    <div className="pointer-events-none absolute -top-6 right-8 w-16 h-16 rounded-full bg-white/15 blur-[1px]" />
+                    <div className="pointer-events-none absolute -bottom-5 right-2 w-14 h-14 rounded-full bg-[#6d1fa8]/30 blur-[1px]" />
 
-                    {/* RIGHT PROMINENT SEMICIRCLE NOTCH (DONO TARAF AISA HOGA - RIGHT CUTOUT) */}
-                    <div className="absolute -right-3 sm:-right-3.5 top-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#fefbf3] border border-[#E8DCC8] shadow-inner pointer-events-none z-10" />
+                    {/* TOP & BOTTOM SEMICIRCLE NOTCHES AT THE DASHED DIVIDER */}
+                    <div className="absolute -top-2.5 left-[28%] -translate-x-1/2 w-5 h-5 rounded-full bg-[#fefbf3] pointer-events-none z-10 shadow-inner" />
+                    <div className="absolute -bottom-2.5 left-[28%] -translate-x-1/2 w-5 h-5 rounded-full bg-[#fefbf3] pointer-events-none z-10 shadow-inner" />
 
-                    {/* LEFT BRAND CRIMSON STRIP WITH VERTICAL "DISCOUNT" TEXT (WIDER STRIP SO TEXT NEVER GETS CUT BY NOTCH) */}
-                    <div className="relative w-11 sm:w-12 shrink-0 bg-[#8b1e1e] flex items-center justify-end pr-2 sm:pr-2.5 select-none overflow-hidden border-r border-dashed border-white/25">
-                      <span className="text-white font-black text-[7.5px] tracking-[0.2em] uppercase [writing-mode:vertical-rl] rotate-180 select-none">
-                        DISCOUNT
+                    {/* LEFT STUB: BARCODE + VERTICAL "COUPON" TEXT */}
+                    <div className="relative w-[28%] shrink-0 px-2.5 py-3 flex items-center justify-between gap-1.5 border-r-2 border-dashed border-white/60 select-none">
+                      {/* Barcode Graphic */}
+                      <div className="flex-1 flex flex-col gap-[2px] opacity-90">
+                        {[
+                          "h-[2px]",
+                          "h-[1px]",
+                          "h-[3px]",
+                          "h-[1.5px]",
+                          "h-[2.5px]",
+                          "h-[1px]",
+                          "h-[2px]",
+                          "h-[3px]",
+                          "h-[1px]",
+                          "h-[2px]",
+                          "h-[1.5px]",
+                          "h-[3px]",
+                          "h-[1px]",
+                          "h-[2px]",
+                        ].map((barClass, bIdx) => (
+                          <span
+                            key={bIdx}
+                            className={`w-full bg-white/95 rounded-[0.5px] ${barClass}`}
+                          />
+                        ))}
+                      </div>
+
+                      <span className="text-white/95 font-bold text-[8.5px] tracking-[0.22em] uppercase [writing-mode:vertical-rl] select-none shrink-0">
+                        COUPON
                       </span>
                     </div>
 
-                    {/* RIGHT COMPACT TICKET BODY (GOL WALA BADGE COMPLETELY REMOVED) */}
-                    <div className="flex-1 p-2 sm:p-2.5 pl-3 sm:pl-3.5 pr-4.5 sm:pr-5 flex flex-col justify-between gap-1 min-w-0">
-                      {/* Top Row: Subtitle & Code (CLEAN MINIMAL TYPOGRAPHY WITHOUT CIRCLE BADGE) */}
-                      <div className="min-w-0">
-                        <p className="text-[9.5px] font-semibold text-[#555555] truncate leading-tight">
-                          {coupon.title}
-                        </p>
-                        {/* Compact bold Coupon Code */}
-                        <h4 className="font-sans font-black text-xs sm:text-sm text-[#111111] tracking-wide leading-tight">
-                          {coupon.code}
-                        </h4>
+                    {/* RIGHT TICKET BODY */}
+                    <div className="relative flex-1 p-3 pl-3.5 flex flex-col justify-between gap-1.5 min-w-0 z-10">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h4 className="font-sans font-black text-sm sm:text-base text-white tracking-wide leading-tight uppercase truncate">
+                            {coupon.code}
+                          </h4>
+                          <p className="text-[10px] font-semibold text-white/90 uppercase tracking-wider leading-tight truncate">
+                            {coupon.title}
+                          </p>
+                        </div>
+
+                        <div className="shrink-0 text-right leading-none">
+                          <span className="font-sans font-black text-2xl sm:text-[26px] text-[#fff8e7] drop-shadow-[2px_2px_0px_rgba(122,22,168,0.45)] tracking-tight">
+                            {discountHero}
+                          </span>
+                          <span className="block text-[8px] font-bold uppercase tracking-widest text-white/90 mt-0.5">
+                            OFF
+                          </span>
+                        </div>
                       </div>
 
-                      {/* Middle Row: Description */}
-                      <p className="text-[10px] text-[#666666] leading-tight line-clamp-1">
+                      <p className="text-[10px] text-white/90 leading-tight line-clamp-1">
                         {coupon.description}
                       </p>
 
@@ -369,26 +406,26 @@ export default function CouponSection({
                           onClick={() =>
                             setActiveTermsCode(isTermsVisible ? null : coupon.code)
                           }
-                          className="text-[9px] font-semibold text-[#8b1e1e] hover:underline cursor-pointer flex items-center gap-0.5 select-none"
+                          className="text-[9px] font-semibold text-white/95 hover:underline cursor-pointer flex items-center gap-0.5 select-none"
                         >
                           <span>*Terms &amp; conditions</span>
-                          <Info className="w-2 h-2 text-[#8b1e1e]/80" />
+                          <Info className="w-2.5 h-2.5 text-white/90" />
                         </button>
 
                         {isTermsVisible && (
-                          <div className="mt-1 p-1 rounded-md bg-[#FAF5ED] border border-[#E8DCC8] text-[9px] text-[#444444] leading-relaxed animate-in fade-in">
+                          <div className="mt-1 p-1.5 rounded-md bg-black/25 text-[9px] text-white leading-relaxed animate-in fade-in">
                             {coupon.terms}
                           </div>
                         )}
                       </div>
 
-                      {/* Bottom Row: Ultra-Compact Pill Button ("Tap to Remove" when applied) */}
+                      {/* Action Button */}
                       <div className="pt-0.5">
                         {isCurrent ? (
                           <button
                             type="button"
                             onClick={onRemove}
-                            className="w-full h-6.5 rounded-full bg-[#fffbbe] hover:bg-[#fff69e] text-black font-sans font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1 border border-black/25 shadow-2xs transition-all cursor-pointer"
+                            className="w-full h-7 rounded-full bg-[#fffbbe] hover:bg-[#fff69e] text-black font-sans font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1 shadow-xs transition-all cursor-pointer"
                           >
                             <span>Remove</span>
                           </button>
@@ -396,7 +433,7 @@ export default function CouponSection({
                           <button
                             type="button"
                             disabled
-                            className="w-full h-6.5 rounded-full border border-[#E8DCC8] bg-[#FAF5ED] text-[#888888] font-sans font-medium text-[9.5px] cursor-not-allowed select-none flex items-center justify-center"
+                            className="w-full h-7 rounded-full bg-white/20 text-white/90 font-sans font-semibold text-[9.5px] cursor-not-allowed select-none flex items-center justify-center backdrop-blur-xs"
                           >
                             Add {formatPrice(diff)} more to apply
                           </button>
@@ -404,7 +441,7 @@ export default function CouponSection({
                           <button
                             type="button"
                             onClick={() => handleApplyCode(coupon.code)}
-                            className="w-full h-6.5 rounded-full border border-[#8b1e1e] hover:bg-[#8b1e1e] hover:text-white bg-white text-[#8b1e1e] font-sans font-bold text-[10px] uppercase tracking-wider transition-all duration-200 shadow-2xs cursor-pointer flex items-center justify-center active:scale-[0.99]"
+                            className="w-full h-7 rounded-full bg-white hover:bg-[#fffbbe] text-[#990000] font-sans font-extrabold text-[10px] uppercase tracking-wider transition-all duration-200 shadow-xs cursor-pointer flex items-center justify-center active:scale-[0.99]"
                           >
                             Apply Code
                           </button>

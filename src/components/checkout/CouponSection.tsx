@@ -313,17 +313,18 @@ export default function CouponSection({
                 return (
                   <div
                     key={coupon.code}
-                    className={`group relative overflow-hidden rounded-2xl transition-all duration-200 flex items-stretch shadow-sm bg-gradient-to-r from-[#d433d1] via-[#eb4e86] to-[#f88c43] text-white ${
+                    className={`group relative rounded-2xl transition-all duration-200 flex items-stretch shadow-sm bg-gradient-to-r from-[#d433d1] via-[#eb4e86] to-[#f88c43] text-white ${
                       isCurrent ? "ring-2 ring-[#990000] ring-offset-1" : ""
                     }`}
                   >
-                    {/* Subtle decorative background blobs matching reference */}
-                    <div className="pointer-events-none absolute -top-6 right-8 w-16 h-16 rounded-full bg-white/15 blur-[1px]" />
-                    <div className="pointer-events-none absolute -bottom-5 right-2 w-14 h-14 rounded-full bg-[#6d1fa8]/30 blur-[1px]" />
-
-                    {/* TOP & BOTTOM SEMICIRCLE NOTCHES AT THE DASHED DIVIDER */}
-                    <div className="absolute -top-2 left-[27%] -translate-x-1/2 w-4 h-4 rounded-full bg-[#fefbf3] pointer-events-none z-10 shadow-inner" />
-                    <div className="absolute -bottom-2 left-[27%] -translate-x-1/2 w-4 h-4 rounded-full bg-[#fefbf3] pointer-events-none z-10 shadow-inner" />
+                    {/* Clipped Background Layer for Blobs & Notches */}
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+                      <div className="absolute -top-6 right-8 w-16 h-16 rounded-full bg-white/15 blur-[1px]" />
+                      <div className="absolute -bottom-5 right-2 w-14 h-14 rounded-full bg-[#6d1fa8]/30 blur-[1px]" />
+                      {/* TOP & BOTTOM SEMICIRCLE NOTCHES AT THE DASHED DIVIDER */}
+                      <div className="absolute -top-2 left-[27%] -translate-x-1/2 w-4 h-4 rounded-full bg-[#fefbf3] z-10 shadow-inner" />
+                      <div className="absolute -bottom-2 left-[27%] -translate-x-1/2 w-4 h-4 rounded-full bg-[#fefbf3] z-10 shadow-inner" />
+                    </div>
 
                     {/* LEFT STUB: BARCODE + VERTICAL "COUPON" TEXT */}
                     <div className="relative w-[27%] shrink-0 px-2 py-2.5 flex items-center justify-between gap-1 border-r-2 border-dashed border-white/60 select-none">
@@ -393,8 +394,16 @@ export default function CouponSection({
                         {coupon.description}
                       </p>
 
-                      {/* Terms & Conditions link */}
-                      <div>
+                      {/* Terms & Conditions Tooltip */}
+                      <div
+                        className="relative inline-block"
+                        onMouseEnter={() => setActiveTermsCode(coupon.code)}
+                        onMouseLeave={() =>
+                          setActiveTermsCode((prev) =>
+                            prev === coupon.code ? null : prev
+                          )
+                        }
+                      >
                         <button
                           type="button"
                           onClick={() =>
@@ -407,8 +416,25 @@ export default function CouponSection({
                         </button>
 
                         {isTermsVisible && (
-                          <div className="mt-1 p-1.5 rounded-md bg-black/25 text-[9px] text-white leading-relaxed animate-in fade-in">
-                            {coupon.terms}
+                          <div className="absolute left-0 bottom-full mb-2 z-50 w-60 sm:w-64 p-2.5 rounded-xl bg-[#1A1A1A] text-white text-[10px] leading-relaxed shadow-xl border border-white/15 animate-in fade-in zoom-in-95 duration-150">
+                            <div className="flex items-start justify-between gap-2 mb-0.5">
+                              <span className="font-bold text-[#FFF4B8] uppercase tracking-wider text-[9px]">
+                                Terms &amp; Conditions
+                              </span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActiveTermsCode(null);
+                                }}
+                                className="text-white/70 hover:text-white cursor-pointer shrink-0"
+                                aria-label="Close terms"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                            <p className="text-white/90">{coupon.terms}</p>
+                            <div className="absolute left-4 -bottom-1.5 w-3 h-3 bg-[#1A1A1A] rotate-45 border-r border-b border-white/15" />
                           </div>
                         )}
                       </div>

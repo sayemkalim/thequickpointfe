@@ -317,19 +317,37 @@ export default function CouponSection({
                       isCurrent ? "ring-2 ring-[#990000] ring-offset-1" : ""
                     }`}
                   >
-                    {/* Clipped Background Layer for Blobs & Notches */}
+                    {/* Clipped Background Layer for Blobs, Diamond Stars & Notches */}
                     <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
-                      <div className="absolute -top-6 right-8 w-16 h-16 rounded-full bg-white/15 blur-[1px]" />
-                      <div className="absolute -bottom-5 right-2 w-14 h-14 rounded-full bg-[#6d1fa8]/30 blur-[1px]" />
+                      {/* Top-left purple curve right after notch */}
+                      <div className="absolute -top-8 left-[24%] w-24 h-24 rounded-full bg-[#a822b5]/40" />
+                      {/* Right decorative soft glows */}
+                      <div className="absolute -top-6 right-8 w-20 h-20 rounded-full bg-white/15 blur-[1px]" />
+                      <div className="absolute -bottom-6 right-2 w-16 h-16 rounded-full bg-[#6d1fa8]/35 blur-[1px]" />
+
+                      {/* Tiny 4-point diamond stars matching reference */}
+                      <svg
+                        viewBox="0 0 16 16"
+                        className="absolute bottom-3 left-[31%] w-2.5 h-2.5 text-white/90 fill-current"
+                      >
+                        <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" />
+                      </svg>
+                      <svg
+                        viewBox="0 0 16 16"
+                        className="absolute top-2.5 right-4 w-2 h-2 text-white/85 fill-current"
+                      >
+                        <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" />
+                      </svg>
+
                       {/* TOP & BOTTOM SEMICIRCLE NOTCHES AT THE DASHED DIVIDER */}
-                      <div className="absolute -top-2 left-[21%] -translate-x-1/2 w-4 h-4 rounded-full bg-[#fefbf3] z-10 shadow-inner" />
-                      <div className="absolute -bottom-2 left-[21%] -translate-x-1/2 w-4 h-4 rounded-full bg-[#fefbf3] z-10 shadow-inner" />
+                      <div className="absolute -top-2.5 left-[25%] -translate-x-1/2 w-5 h-5 rounded-full bg-[#fefbf3] z-10 shadow-inner" />
+                      <div className="absolute -bottom-2.5 left-[25%] -translate-x-1/2 w-5 h-5 rounded-full bg-[#fefbf3] z-10 shadow-inner" />
                     </div>
 
-                    {/* LEFT STUB: COMPACT BARCODE + VERTICAL "COUPON" TEXT */}
-                    <div className="relative w-[21%] shrink-0 px-1.5 py-2 flex items-center justify-between gap-1 border-r-2 border-dashed border-white/60 select-none">
+                    {/* LEFT STUB: AUTHENTIC BARCODE + VERTICAL "COUPON" TEXT */}
+                    <div className="relative w-[25%] shrink-0 px-2.5 py-3 flex items-center justify-between gap-1.5 border-r-2 border-dashed border-white/75 select-none">
                       {/* Full-Height Authentic Barcode Graphic */}
-                      <div className="flex-1 h-full flex flex-col justify-between gap-[2px] py-0.5">
+                      <div className="flex-1 h-full flex flex-col justify-between gap-[1.5px] py-0.5">
                         {[
                           "h-[3.5px] bg-white/95",
                           "h-[1.5px] bg-white/55",
@@ -363,7 +381,7 @@ export default function CouponSection({
                         ))}
                       </div>
 
-                      <span className="text-white/95 font-bold text-[11px] tracking-[0.16em] uppercase [writing-mode:vertical-rl] select-none shrink-0">
+                      <span className="text-white/95 font-medium text-[11px] sm:text-[12px] tracking-[0.2em] uppercase [writing-mode:vertical-rl] select-none shrink-0">
                         COUPON
                       </span>
                     </div>

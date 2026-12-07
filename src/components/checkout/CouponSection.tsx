@@ -362,7 +362,7 @@ export default function CouponSection({
                         ))}
                       </div>
 
-                      <span className="text-white/95 font-bold text-[8px] tracking-[0.2em] uppercase [writing-mode:vertical-rl] select-none shrink-0">
+                      <span className="text-white/95 font-bold text-[14px] tracking-[0.2em] uppercase [writing-mode:vertical-rl] select-none shrink-0">
                         COUPON
                       </span>
                     </div>

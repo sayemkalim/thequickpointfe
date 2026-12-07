@@ -86,9 +86,7 @@ export default function MobileVanPage() {
       const res = await mobileVanApi.getActiveRoute();
       if (res?.success && res?.data) {
         setRoute(res.data.route);
-        if (res.data.products && res.data.products.length > 0) {
-          setProducts(res.data.products);
-        }
+        setProducts(Array.isArray(res.data.products) ? res.data.products : []);
         setLastSyncedAt(new Date());
       }
     } catch {
@@ -603,7 +601,7 @@ export default function MobileVanPage() {
                           Select Products &amp; Quantity *
                         </label>
 
-                        {products.length > 0 && (
+                        {products.length > 0 ? (
                           <div className="max-h-56 overflow-y-auto space-y-2 pr-1">
                             {products.map((product) => {
                               const pId = String(
@@ -685,35 +683,11 @@ export default function MobileVanPage() {
                               );
                             })}
                           </div>
+                        ) : (
+                          <div className="p-3 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-xs text-[#666666]">
+                            Products for this van trip will be updated shortly.
+                          </div>
                         )}
-
-                        {/* Custom item quick-add */}
-                        <div className="flex gap-2 pt-1">
-                          <Input
-                            value={customProductName}
-                            onChange={(e) => setCustomProductName(e.target.value)}
-                            placeholder="Or type product name (e.g. Matka Dahi)"
-                            className="text-xs h-9"
-                          />
-                          <Input
-                            type="number"
-                            min={1}
-                            value={customProductQty}
-                            onChange={(e) =>
-                              setCustomProductQty(Number(e.target.value) || 1)
-                            }
-                            className="w-16 text-xs h-9 text-center"
-                          />
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={handleAddCustomProduct}
-                            className="h-9 shrink-0"
-                          >
-                            Add
-                          </Button>
-                        </div>
 
                         {selectedItems.length > 0 && (
                           <div className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] text-xs space-y-1">

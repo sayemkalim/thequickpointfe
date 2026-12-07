@@ -688,3 +688,74 @@ export const rewardApi = {
     return response.data;
   },
 };
+
+// ==========================================
+// Mobile Store Van & Live Route APIs
+// ==========================================
+export interface MobileVanStop {
+  _id?: string;
+  name: string;
+  estimatedTime?: string;
+  actualArrivalTime?: string | null;
+  status: "upcoming" | "arrived" | "departed";
+  notes?: string;
+}
+
+export interface MobileVanRoute {
+  _id: string;
+  title: string;
+  vanNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  startOutletName: string;
+  destinationName: string;
+  tripDate?: string;
+  departureTime?: string;
+  status: "scheduled" | "active" | "completed" | "cancelled";
+  stops: MobileVanStop[];
+  liveLocation?: {
+    latitude?: number | null;
+    longitude?: number | null;
+    label?: string;
+    isSharing?: boolean;
+    updatedAt?: string | null;
+  };
+}
+
+export const mobileVanApi = {
+  getActiveRoute: async (): Promise<
+    ApiResponse<{ route: MobileVanRoute | null; products: any[] }>
+  > => {
+    const response = await apiClient.get<
+      ApiResponse<{ route: MobileVanRoute | null; products: any[] }>
+    >("/api/mobile-van/active");
+    return response.data;
+  },
+
+  createOrder: async (payload: {
+    vanRouteId: string;
+    customerName: string;
+    customerPhone: string;
+    stopName?: string;
+    items: Array<{
+      productId?: string;
+      productName: string;
+      variantLabel?: string;
+      price?: number;
+      quantity: number;
+    }>;
+    location?: {
+      latitude?: number | null;
+      longitude?: number | null;
+      address?: string;
+      isLiveLocation?: boolean;
+    };
+    notes?: string;
+  }): Promise<ApiResponse<any>> => {
+    const response = await apiClient.post<ApiResponse<any>>(
+      "/api/mobile-van/orders",
+      payload
+    );
+    return response.data;
+  },
+};

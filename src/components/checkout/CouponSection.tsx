@@ -29,25 +29,10 @@ interface CouponSectionProps {
   variant?: "cart" | "checkout";
 }
 
-const DEFAULT_COUPONS: Coupon[] = [
-  {
-    code: "WELCOMETEN",
-    title: "Flat 10% off*",
-    description: "Save 10% on orders above ₹300 (up to ₹100).",
-    discountType: "percentage",
-    discountValue: 10,
-    minOrderValue: 300,
-    maxDiscount: 100,
-    badge: "10% OFF",
-    terms: "*Terms & conditions",
-    isPopular: true,
-  },
-];
-
 let cachedCouponsList: Coupon[] | null = null;
 
 function getInitialCoupons(): Coupon[] {
-  if (cachedCouponsList && cachedCouponsList.length > 0) {
+  if (cachedCouponsList) {
     return cachedCouponsList;
   }
   if (typeof window !== "undefined") {
@@ -55,15 +40,14 @@ function getInitialCoupons(): Coupon[] {
       const stored = sessionStorage.getItem("qp_active_coupons");
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           cachedCouponsList = parsed;
           return parsed;
         }
       }
     } catch {}
   }
-  cachedCouponsList = DEFAULT_COUPONS;
-  return DEFAULT_COUPONS;
+  return [];
 }
 
 export default function CouponSection({
@@ -95,7 +79,7 @@ export default function CouponSection({
           ? (res as any).coupons
           : [];
 
-        if (!isCancelled && rawList.length > 0) {
+        if (!isCancelled) {
           const mapped: Coupon[] = rawList.map(normalizeApiCoupon);
           cachedCouponsList = mapped;
           if (typeof window !== "undefined") {

@@ -19,7 +19,6 @@ import {
   Phone,
   Coins,
   Lock,
-  Truck,
 } from "lucide-react";
 import { Button } from "@/ui/button";
 import { Badge } from "@/ui/badge";
@@ -35,7 +34,6 @@ import RewardHistoryModal from "@/components/reward/RewardHistoryModal";
 const NAV_LINKS = [
   { label: "Home", href: "/", icon: Home },
   { label: "Shop", href: "/shop", icon: ShoppingBag },
-  { label: "Mobile Van", href: "/mobile-van", icon: Truck },
   { label: "About", href: "/about", icon: Info },
   { label: "Contact Us", href: "/contact", icon: Phone },
 ];

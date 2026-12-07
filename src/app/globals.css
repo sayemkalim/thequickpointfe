@@ -104,7 +104,7 @@ body {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 30s linear infinite;
+  animation: marquee 55s linear infinite;
   will-change: transform;
 }
 

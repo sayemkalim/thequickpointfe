@@ -327,34 +327,37 @@ export default function CouponSection({
 
                     {/* LEFT STUB: BARCODE + VERTICAL "COUPON" TEXT */}
                     <div className="relative w-[27%] shrink-0 px-2 py-2.5 flex items-center justify-between gap-1 border-r-2 border-dashed border-white/60 select-none">
-                      {/* Full-Height Barcode Graphic */}
-                      <div className="flex-1 h-full flex flex-col justify-between gap-[2px] py-0.5 opacity-95">
+                      {/* Full-Height Authentic Barcode Graphic */}
+                      <div className="flex-1 h-full flex flex-col justify-between gap-[2px] py-0.5">
                         {[
-                          "h-[3px]",
-                          "h-[1.5px]",
-                          "h-[4px]",
-                          "h-[2px]",
-                          "h-[3px]",
-                          "h-[1px]",
-                          "h-[2.5px]",
-                          "h-[4px]",
-                          "h-[1.5px]",
-                          "h-[3px]",
-                          "h-[2px]",
-                          "h-[4px]",
-                          "h-[1px]",
-                          "h-[2.5px]",
-                          "h-[3.5px]",
-                          "h-[1.5px]",
-                          "h-[3px]",
-                          "h-[2px]",
-                          "h-[4px]",
-                          "h-[1.5px]",
-                          "h-[3px]",
+                          "h-[3.5px] bg-white/95",
+                          "h-[1.5px] bg-white/55",
+                          "h-[1px] bg-white/40",
+                          "h-[3px] bg-white/90",
+                          "h-[1px] bg-white/45",
+                          "h-[2px] bg-white/75",
+                          "h-[4px] bg-white",
+                          "h-[1px] bg-white/40",
+                          "h-[1.5px] bg-white/60",
+                          "h-[3px] bg-white/90",
+                          "h-[1px] bg-white/35",
+                          "h-[2.5px] bg-white/80",
+                          "h-[1px] bg-white/45",
+                          "h-[3.5px] bg-white/95",
+                          "h-[1.5px] bg-white/55",
+                          "h-[1px] bg-white/40",
+                          "h-[3px] bg-white/90",
+                          "h-[2px] bg-white/70",
+                          "h-[1px] bg-white/40",
+                          "h-[4px] bg-white",
+                          "h-[1.5px] bg-white/55",
+                          "h-[2.5px] bg-white/85",
+                          "h-[1px] bg-white/40",
+                          "h-[3px] bg-white/90",
                         ].map((barClass, bIdx) => (
                           <span
                             key={bIdx}
-                            className={`w-full bg-white rounded-[0.5px] ${barClass}`}
+                            className={`w-full rounded-[0.5px] ${barClass}`}
                           />
                         ))}
                       </div>

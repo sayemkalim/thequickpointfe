@@ -467,6 +467,12 @@ export default function MobileVanPage() {
                                     : "Upcoming"}
                                 </span>
                               </div>
+                              {stop.haltPoint && (
+                                <p className="text-[11px] font-semibold text-[#990000] flex items-center gap-1 mt-0.5">
+                                  <MapPin className="w-3 h-3 shrink-0" />
+                                  <span>Van Halt: {stop.haltPoint}</span>
+                                </p>
+                              )}
                               <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#555555] mt-1">
                                 <span className="flex items-center gap-1">
                                   <Clock className="w-3 h-3 text-[#990000]" />
@@ -588,7 +594,9 @@ export default function MobileVanPage() {
                             <option value="">Select nearest stop on route...</option>
                             {route.stops.map((s, idx) => (
                               <option key={s._id || idx} value={s.name}>
-                                {s.name} ({s.estimatedTime || "Scheduled"})
+                                {s.name}
+                                {s.haltPoint ? ` — ${s.haltPoint}` : ""} (
+                                {s.estimatedTime || "Scheduled"})
                               </option>
                             ))}
                           </select>

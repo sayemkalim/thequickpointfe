@@ -695,6 +695,7 @@ export const rewardApi = {
 export interface MobileVanStop {
   _id?: string;
   name: string;
+  haltPoint?: string;
   estimatedTime?: string;
   actualArrivalTime?: string | null;
   status: "upcoming" | "arrived" | "departed";

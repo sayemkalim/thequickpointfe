@@ -100,7 +100,7 @@ export default function MobileVanPage() {
     fetchActiveRoute(false);
     const interval = setInterval(() => {
       fetchActiveRoute(true);
-    }, 15000);
+    }, 3000);
     return () => clearInterval(interval);
   }, [fetchActiveRoute]);
 
@@ -405,7 +405,7 @@ export default function MobileVanPage() {
                       </h3>
                       {lastSyncedAt && (
                         <span className="text-[10px] text-[#777777]">
-                          Auto-updates every 15s
+                          Live auto-sync (3s)
                         </span>
                       )}
                     </div>

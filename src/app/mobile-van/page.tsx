@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import dynamic from "next/dynamic";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { Button } from "@/ui/button";
@@ -28,6 +29,18 @@ import {
   Loader2,
   AlertCircle,
 } from "lucide-react";
+
+const VanLiveMap = dynamic(
+  () => import("@/components/mobile-van/VanLiveMap"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-full flex items-center justify-center bg-slate-50 text-xs text-[#666666]">
+        Loading live van map...
+      </div>
+    ),
+  }
+);
 
 interface OrderCartItem {
   productId: string;
@@ -375,14 +388,12 @@ export default function MobileVanPage() {
                         </a>
                       </div>
 
-                      <div className="h-48 w-full border-t border-emerald-200 bg-white">
-                        <iframe
-                          title="Mobile Store Van Live Location"
-                          width="100%"
-                          height="100%"
-                          style={{ border: 0 }}
-                          loading="lazy"
-                          src={`https://maps.google.com/maps?q=${route.liveLocation.latitude},${route.liveLocation.longitude}&z=15&output=embed`}
+                      <div className="h-56 w-full border-t border-emerald-200 bg-white relative">
+                        <VanLiveMap
+                          latitude={route.liveLocation.latitude}
+                          longitude={route.liveLocation.longitude}
+                          label={route.vanNumber || "QuickPoint Van"}
+                          isSharing={Boolean(route.liveLocation.isSharing)}
                         />
                       </div>
                     </div>

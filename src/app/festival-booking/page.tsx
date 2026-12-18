@@ -143,12 +143,14 @@ export default function FestivalBookingPage() {
 
   const outlets = useMemo(() => {
     const primary = Array.isArray(payload?.outlets) ? payload.outlets : [];
-    if (primary.length > 0) return primary;
+    const hasRestrictedOutlets =
+      Array.isArray(campaign?.allowedOutlets) && campaign.allowedOutlets.length > 0;
+    if (hasRestrictedOutlets || primary.length > 0) return primary;
     const fallback = Array.isArray(fallbackOutletsRes?.data)
       ? fallbackOutletsRes.data
       : [];
     return fallback;
-  }, [payload?.outlets, fallbackOutletsRes?.data]);
+  }, [payload?.outlets, campaign?.allowedOutlets, fallbackOutletsRes?.data]);
 
   const minPickupDate = campaign?.pickupFrom
     ? String(campaign.pickupFrom).slice(0, 10)
@@ -291,9 +293,18 @@ export default function FestivalBookingPage() {
       .filter((p: any) => (quantities[p._id] || 0) > 0)
       .map((p: any) => {
         const qty = quantities[p._id];
-        const orig = Number(p.price || 0);
+        const orig = Number(p.originalPrice ?? p.price ?? 0);
         const disc = p.discounted_price ? Number(p.discounted_price) : null;
-        const unitPrice = disc !== null && disc > 0 && disc < orig ? disc : orig;
+        const fest =
+          p.festivalPrice !== undefined && p.festivalPrice !== null
+            ? Number(p.festivalPrice)
+            : null;
+        const unitPrice =
+          fest !== null && !Number.isNaN(fest)
+            ? fest
+            : disc !== null && disc > 0 && disc < orig
+            ? disc
+            : orig;
         return {
           product: p,
           quantity: qty,
@@ -498,12 +509,20 @@ export default function FestivalBookingPage() {
                       const img =
                         prod.banner_image ||
                         (Array.isArray(prod.images) ? prod.images[0] : null);
-                      const orig = Number(prod.price || 0);
+                      const orig = Number(prod.originalPrice ?? prod.price ?? 0);
                       const disc = prod.discounted_price
                         ? Number(prod.discounted_price)
                         : null;
+                      const fest =
+                        prod.festivalPrice !== undefined && prod.festivalPrice !== null
+                          ? Number(prod.festivalPrice)
+                          : null;
                       const unitPrice =
-                        disc !== null && disc > 0 && disc < orig ? disc : orig;
+                        fest !== null && !Number.isNaN(fest)
+                          ? fest
+                          : disc !== null && disc > 0 && disc < orig
+                          ? disc
+                          : orig;
                       const qty = quantities[prod._id] || 0;
 
                       return (
@@ -529,7 +548,7 @@ export default function FestivalBookingPage() {
                                 <span className="font-bold text-[#960303]">
                                   ₹{unitPrice.toFixed(2)}
                                 </span>
-                                {disc !== null && disc > 0 && disc < orig && (
+                                {unitPrice < orig && (
                                   <span className="line-through text-[#8C7F70]">
                                     ₹{orig.toFixed(2)}
                                   </span>

@@ -24,6 +24,7 @@ import {
   Crosshair,
   MapPin,
   Phone,
+  Lock,
 } from "lucide-react";
 
 const getOutletLatLng = (o: any): { lat: number; lng: number } | null => {
@@ -124,7 +125,7 @@ const loadCashfreeSdk = (): Promise<any> => {
 
 export default function FestivalBookingPage() {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
 
   const { data, isLoading } = useQuery({
     queryKey: ["festival-booking-active"],
@@ -322,6 +323,11 @@ export default function FestivalBookingPage() {
   const handleBookNow = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
+
+    if (!isAuthenticated) {
+      router.push("/login?redirect=/festival-booking");
+      return;
+    }
 
     if (selectedItems.length === 0) {
       setErrorMsg("Please add at least one product to your booking.");
@@ -855,23 +861,33 @@ export default function FestivalBookingPage() {
                   </div>
                 )}
 
-                <button
-                  type="submit"
-                  disabled={submitting || selectedItems.length === 0}
-                  className="w-full rounded-xl bg-[#960303] hover:bg-[#7a0202] disabled:opacity-50 text-white py-3.5 font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Processing Payment...</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShieldCheck className="w-4 h-4" />
-                      <span>Pay ₹{totalAmount.toFixed(2)} &amp; Book Pickup</span>
-                    </>
-                  )}
-                </button>
+                {!isAuthenticated ? (
+                  <Link
+                    href="/login?redirect=/festival-booking"
+                    className="w-full rounded-xl bg-[#960303] hover:bg-[#7a0202] text-white py-3.5 font-bold text-sm flex items-center justify-center gap-2 transition-all"
+                  >
+                    <Lock className="w-4 h-4" />
+                    <span>Login to Book Festival Order</span>
+                  </Link>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={submitting || selectedItems.length === 0}
+                    className="w-full rounded-xl bg-[#960303] hover:bg-[#7a0202] disabled:opacity-50 text-white py-3.5 font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Processing Payment...</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShieldCheck className="w-4 h-4" />
+                        <span>Pay ₹{totalAmount.toFixed(2)} &amp; Book Pickup</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </form>
           </div>

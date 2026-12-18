@@ -30,6 +30,7 @@ import {
   Check,
   Navigation,
   Camera,
+  Trash2,
 } from "lucide-react";
 
 const formatIndianDate = (val?: string) => {
@@ -549,88 +550,131 @@ export default function FestivalBookingPage() {
                     No products available in this campaign yet.
                   </p>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-3.5">
                     {products.map((prod) => {
                       const qty = qtyMap[prod._id] || 0;
+                      const unitPrice = Number(prod.price || 0);
+                      const mrp = Number(prod.mrp || 0);
+                      const displayTotal = qty > 0 ? unitPrice * qty : unitPrice;
+
                       return (
                         <div
                           key={prod._id}
-                          className={`bg-[#FFFCF5] rounded-2xl border overflow-hidden flex flex-col transition-all shadow-xs ${
+                          className={`rounded-2xl border bg-[#FFFCF5] p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4 transition-all shadow-2xs ${
                             qty > 0
-                              ? "border-[#960303]/60 ring-1 ring-[#960303]/20"
+                              ? "border-[#960303]/60 ring-1 ring-[#960303]/15"
                               : "border-[#E8DCC8] hover:border-[#960303]/30"
                           }`}
                         >
-                          {prod.image && (
-                            <div className="relative bg-[#F6EBD9]/50">
+                          {/* Left Square Product Image */}
+                          <div className="w-22 h-22 sm:w-28 sm:h-28 rounded-xl border border-[#E8DCC8]/80 bg-white overflow-hidden shrink-0 flex items-center justify-center p-1.5">
+                            {prod.image ? (
                               <img
                                 src={prod.image}
                                 alt={prod.name}
-                                className="w-full h-52 object-cover"
+                                className="w-full h-full object-contain rounded-lg"
                               />
-                              {prod.unit && (
-                                <span className="absolute top-3 left-3 rounded-full bg-black/65 backdrop-blur-xs text-white text-[11px] font-semibold px-2.5 py-0.5">
-                                  {prod.unit}
-                                </span>
-                              )}
-                            </div>
-                          )}
-                          <div className="p-4 flex-1 flex flex-col justify-between gap-4">
-                            <div>
-                              <h3 className="font-bold text-base text-[#29231F]">
+                            ) : (
+                              <Store className="w-7 h-7 text-[#C5A88B]" />
+                            )}
+                          </div>
+
+                          {/* Right Product Details */}
+                          <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                            {/* Top Row: Name + Trash/Remove Icon */}
+                            <div className="flex items-start justify-between gap-2">
+                              <h3 className="font-sans font-bold text-sm sm:text-base text-black uppercase tracking-wide truncate">
                                 {prod.name}
                               </h3>
-                              {!prod.image && prod.unit && (
-                                <p className="text-xs text-[#6B5D4D] mt-0.5">{prod.unit}</p>
-                              )}
-                              {prod.description && (
-                                <p className="text-xs text-[#6B5D4D] mt-1 line-clamp-2 leading-relaxed">
-                                  {prod.description}
-                                </p>
-                              )}
-                              <div className="mt-2.5 flex items-baseline gap-2">
-                                <span className="text-xl font-bold text-[#960303]">
-                                  ₹{Number(prod.price).toFixed(2)}
-                                </span>
-                                {prod.mrp && Number(prod.mrp) > Number(prod.price) && (
-                                  <span className="text-xs line-through text-[#8A7B6A]">
-                                    ₹{Number(prod.mrp).toFixed(2)}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-
-                            {qty === 0 ? (
-                              <Button
-                                size="sm"
-                                className="bg-[#960303] hover:bg-[#7a0202] text-white w-full h-10 rounded-xl font-semibold"
-                                onClick={() => setQtyMap((p) => ({ ...p, [prod._id]: 1 }))}
-                              >
-                                <Plus className="w-4 h-4 mr-1.5" /> Add to Booking
-                              </Button>
-                            ) : (
-                              <div className="flex items-center justify-between border border-[#960303]/30 rounded-xl p-1 bg-[#960303]/5 h-10">
+                              {qty > 0 && (
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    setQtyMap((p) => ({ ...p, [prod._id]: Math.max(0, qty - 1) }))
+                                    setQtyMap((p) => ({ ...p, [prod._id]: 0 }))
                                   }
-                                  className="w-8 h-8 rounded-lg bg-white border border-[#E8DCC8] flex items-center justify-center text-[#960303] hover:bg-[#FFF5F5] cursor-pointer"
+                                  className="text-[#666666] hover:text-[#960303] transition-colors cursor-pointer shrink-0 p-0.5"
+                                  title="Remove item"
+                                  aria-label="Remove item"
                                 >
-                                  <Minus className="w-4 h-4" />
+                                  <Trash2 className="w-4 h-4" />
                                 </button>
-                                <span className="font-bold text-sm text-[#960303]">
-                                  {qty} selected
+                              )}
+                            </div>
+
+                            {/* Middle Row: Add button (when qty=0) OR Stepper + Weight + Store Takeaway (when qty>0) */}
+                            <div className="flex flex-wrap items-center gap-2">
+                              {qty === 0 ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setQtyMap((p) => ({ ...p, [prod._id]: 1 }))
+                                    }
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-[#960303] hover:bg-[#7a0202] text-white px-4 py-1.5 text-xs font-bold shadow-2xs cursor-pointer transition-colors"
+                                  >
+                                    <Plus className="w-3.5 h-3.5" />
+                                    <span>Add</span>
+                                  </button>
+                                  {prod.unit && (
+                                    <span className="rounded-lg border border-[#E8DCC8] bg-[#FAF5ED]/70 px-2.5 py-1 text-[11px] font-medium text-[#333333]">
+                                      Weight: {prod.unit}
+                                    </span>
+                                  )}
+                                </>
+                              ) : (
+                                <>
+                                  <div className="inline-flex items-center gap-2 rounded-full border border-[#E8DCC8] bg-white p-0.5 shadow-2xs">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setQtyMap((p) => ({
+                                          ...p,
+                                          [prod._id]: Math.max(0, qty - 1),
+                                        }))
+                                      }
+                                      className="w-7 h-7 rounded-full border border-[#E8DCC8] bg-white flex items-center justify-center text-black hover:border-[#960303] cursor-pointer transition-colors"
+                                      aria-label="Decrease quantity"
+                                    >
+                                      <Minus className="w-3.5 h-3.5" />
+                                    </button>
+                                    <span className="w-5 text-center font-bold text-xs sm:text-sm text-black">
+                                      {qty}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setQtyMap((p) => ({
+                                          ...p,
+                                          [prod._id]: qty + 1,
+                                        }))
+                                      }
+                                      className="w-7 h-7 rounded-full bg-[#960303] text-white flex items-center justify-center hover:bg-[#7a0202] cursor-pointer transition-colors"
+                                      aria-label="Increase quantity"
+                                    >
+                                      <Plus className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+
+                                  {prod.unit && (
+                                    <span className="rounded-lg border border-[#E8DCC8] bg-[#FAF5ED]/70 px-2.5 py-1 text-[11px] font-medium text-[#333333]">
+                                      Weight: {prod.unit}
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                            </div>
+
+                            {/* Bottom Row: Price */}
+                            <div className="flex items-baseline gap-2 pt-0.5">
+                              <span className="font-sans font-extrabold text-base sm:text-lg text-black">
+                                ₹{Number.isInteger(displayTotal) ? displayTotal : displayTotal.toFixed(2)}
+                              </span>
+                              {mrp > unitPrice && (
+                                <span className="text-xs line-through text-[#8A7B6A]">
+                                  ₹{Number.isInteger(mrp) ? mrp : mrp.toFixed(2)}
                                 </span>
-                                <button
-                                  type="button"
-                                  onClick={() => setQtyMap((p) => ({ ...p, [prod._id]: qty + 1 }))}
-                                  className="w-8 h-8 rounded-lg bg-[#960303] flex items-center justify-center text-white hover:bg-[#7a0202] cursor-pointer"
-                                >
-                                  <Plus className="w-4 h-4" />
-                                </button>
-                              </div>
-                            )}
+                              )}
+                            </div>
                           </div>
                         </div>
                       );

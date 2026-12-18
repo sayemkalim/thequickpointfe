@@ -22,6 +22,9 @@ import {
   Store,
   ShoppingBag,
   CalendarClock,
+  Copy,
+  Check,
+  Navigation,
 } from "lucide-react";
 import { Order } from "@/types";
 
@@ -31,6 +34,38 @@ export default function OrdersHistoryPage() {
   const { data: outlets = [] } = useOutlets();
   const { selectedOutlet } = useOutletStore();
   const [activeFilter, setActiveFilter] = useState<"all" | "pickup" | "delivery" | "festival" | "completed">("all");
+  const [copiedFestivalOtpId, setCopiedFestivalOtpId] = useState<string | null>(null);
+
+  const formatIndianDate = (val?: string) => {
+    if (!val) return "";
+    const iso = String(val).slice(0, 10);
+    const [y, m, d] = iso.split("-").map(Number);
+    if (!y || !m || !d) return iso;
+    return new Date(y, m - 1, d).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const getFestivalDirectionsUrl = (fo: any) => {
+    const coords = fo?.franchise?.location?.coordinates;
+    if (Array.isArray(coords) && coords.length === 2) {
+      return `https://www.google.com/maps/dir/?api=1&destination=${coords[1]},${coords[0]}`;
+    }
+    const addr = fo?.franchise?.address
+      ? [
+          fo.franchise.address.street,
+          fo.franchise.address.city,
+          fo.franchise.address.state,
+          fo.franchise.address.pincode,
+        ]
+          .filter(Boolean)
+          .join(", ")
+      : fo?.outletAddress || "";
+    const query = [fo?.franchise?.name || fo?.outletName, addr].filter(Boolean).join(", ");
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  };
   const { data: festivalRes, isLoading: festivalLoading } = useQuery({
     queryKey: ["my-festival-orders"],
     queryFn: () => festivalBookingApi.getMyOrders(),
@@ -209,19 +244,19 @@ export default function OrdersHistoryPage() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-bold text-black">{fo.bookingNumber}</span>
                           <Badge className="bg-[#990000]/10 text-[#990000] border border-[#990000]/20">
                             {fo.campaignName}
                           </Badge>
                         </div>
-                        <p className="text-xs text-[#6B5D4D] mt-0.5">
-                          Pickup: {fo.pickupDate} • {fo.pickupSlot}
+                        <p className="text-xs text-[#6B5D4D] mt-1 font-medium">
+                          Pickup: {formatIndianDate(fo.pickupDate)} • {fo.pickupSlot}
                         </p>
                       </div>
-                      <Badge className={fo.pickupStatus === "picked_up" ? "bg-emerald-600 text-white" : "bg-amber-100 text-amber-800"}>
-                        {fo.pickupStatus === "picked_up" ? "Handed Over" : "Ready for Pickup"}
-                      </Badge>
+                      {fo.pickupStatus === "picked_up" && (
+                        <Badge className="bg-emerald-600 text-white">Handed Over</Badge>
+                      )}
                     </div>
                     <div className="text-sm text-black space-y-1">
                       {(fo.items || []).map((it: any, i: number) => (
@@ -231,12 +266,38 @@ export default function OrdersHistoryPage() {
                         </div>
                       ))}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E8DCC8] text-xs">
-                      <div className="text-[#6B5D4D]">
-                        <strong>Outlet:</strong> {fo.franchise?.name || fo.outletName}
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E8DCC8] text-xs">
+                      <div className="flex flex-wrap items-center gap-2.5 text-[#6B5D4D]">
+                        <span>
+                          <strong>Outlet:</strong> {fo.franchise?.name || fo.outletName}
+                        </span>
                         {fo.pickupOtp && fo.pickupStatus !== "picked_up" && (
-                          <span className="ml-3 text-[#990000] font-bold">OTP: {fo.pickupOtp}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(String(fo.pickupOtp));
+                              setCopiedFestivalOtpId(fo._id);
+                              setTimeout(() => setCopiedFestivalOtpId(null), 2000);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#990000]/10 text-[#990000] px-2.5 py-1 font-bold hover:bg-[#990000]/15 transition cursor-pointer"
+                          >
+                            <span>OTP: {fo.pickupOtp}</span>
+                            {copiedFestivalOtpId === fo._id ? (
+                              <Check className="w-3 h-3" />
+                            ) : (
+                              <Copy className="w-3 h-3" />
+                            )}
+                          </button>
                         )}
+                        <a
+                          href={getFestivalDirectionsUrl(fo)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#990000]/40 text-[#990000] bg-white hover:bg-[#FFF5F5] px-2.5 py-1 font-semibold transition"
+                        >
+                          <Navigation className="w-3 h-3" />
+                          <span>Directions</span>
+                        </a>
                       </div>
                       <div className="text-base font-bold text-[#990000]">
                         Total: ₹{Number(fo.totalAmount || 0).toFixed(2)}

@@ -26,6 +26,10 @@ import {
   Loader2,
   Package,
   ShieldCheck,
+  Copy,
+  Check,
+  Navigation,
+  Camera,
 } from "lucide-react";
 
 const formatIndianDate = (val?: string) => {
@@ -103,6 +107,29 @@ export default function FestivalBookingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [confirmedOrder, setConfirmedOrder] = useState<any>(null);
+  const [copiedOtp, setCopiedOtp] = useState(false);
+  const [copiedBooking, setCopiedBooking] = useState(false);
+
+  const handleCopyText = (text: string, type: "otp" | "booking") => {
+    if (!text) return;
+    navigator.clipboard?.writeText(String(text));
+    if (type === "otp") {
+      setCopiedOtp(true);
+      setTimeout(() => setCopiedOtp(false), 2000);
+    } else {
+      setCopiedBooking(true);
+      setTimeout(() => setCopiedBooking(false), 2000);
+    }
+  };
+
+  const getDirectionsUrl = (order: any, outlet: any) => {
+    const coords = outlet?.location?.coordinates;
+    if (Array.isArray(coords) && coords.length === 2) {
+      return `https://www.google.com/maps/dir/?api=1&destination=${coords[1]},${coords[0]}`;
+    }
+    const query = [order?.outletName, order?.outletAddress].filter(Boolean).join(", ");
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  };
 
   const minPickupDate = campaign ? String(campaign.pickupFrom).slice(0, 10) : "";
   const maxPickupDate = campaign ? String(campaign.pickupTo).slice(0, 10) : "";
@@ -298,31 +325,128 @@ export default function FestivalBookingPage() {
   };
 
   if (confirmedOrder) {
+    const directionsUrl = getDirectionsUrl(confirmedOrder, selectedOutlet);
     return (
       <div className="min-h-screen bg-[#F6EBD9] flex flex-col">
         <Header />
-        <main className="grow max-w-xl mx-auto w-full px-4 py-12">
-          <div className="bg-[#FFFCF5] rounded-2xl border border-[#E8DCC8] p-8 text-center space-y-4 shadow-sm">
-            <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto" />
-            <h1 className="text-2xl font-bold text-[#29231F]">Booking Confirmed!</h1>
-            <p className="text-sm text-[#6B5D4D]">
-              Booking #{confirmedOrder.bookingNumber} • {confirmedOrder.campaignName}
-            </p>
-            <div className="bg-[#F6EBD9]/70 rounded-xl p-4 text-sm space-y-1.5 text-left">
-              <div><strong>Pickup Outlet:</strong> {confirmedOrder.outletName}</div>
-              <div><strong>Pickup Date:</strong> {formatIndianDate(confirmedOrder.pickupDate)}</div>
-              <div><strong>Time Slot:</strong> {confirmedOrder.pickupSlot}</div>
-              <div>
-                <strong>Pickup OTP:</strong>{" "}
-                <span className="text-lg font-bold text-[#960303] tracking-widest">
+        <main className="grow max-w-2xl mx-auto w-full px-4 py-10">
+          <div className="bg-[#FFFCF5] rounded-3xl border border-[#E8DCC8] p-6 sm:p-8 shadow-md space-y-6">
+            {/* Success Header */}
+            <div className="text-center space-y-2">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-10 h-10 text-emerald-600" />
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-[#29231F]">
+                Booking Confirmed!
+              </h1>
+              <p className="text-sm text-[#6B5D4D]">{confirmedOrder.campaignName}</p>
+              <button
+                type="button"
+                onClick={() => handleCopyText(confirmedOrder.bookingNumber, "booking")}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#960303]/10 text-[#960303] px-3.5 py-1 text-xs font-bold hover:bg-[#960303]/15 transition cursor-pointer"
+              >
+                <span>Booking ID: {confirmedOrder.bookingNumber}</span>
+                {copiedBooking ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+
+            {/* Pickup OTP Highlight Card */}
+            <div className="rounded-2xl bg-gradient-to-br from-[#960303] to-[#6d0202] text-white p-5 text-center space-y-3 shadow-sm">
+              <p className="text-xs uppercase tracking-widest text-[#FFF4B8] font-semibold">
+                Your Pickup OTP
+              </p>
+              <div className="flex items-center justify-center gap-3">
+                <span className="text-3xl sm:text-4xl font-extrabold tracking-[0.25em] font-mono">
                   {confirmedOrder.pickupOtp}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyText(confirmedOrder.pickupOtp, "otp")}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2 text-xs font-bold text-white transition cursor-pointer"
+                >
+                  {copiedOtp ? (
+                    <>
+                      <Check className="w-4 h-4 text-[#FFF4B8]" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" /> Copy OTP
+                    </>
+                  )}
+                </button>
               </div>
-              <div><strong>Paid Amount:</strong> ₹{Number(confirmedOrder.totalAmount || 0).toFixed(2)}</div>
+              <div className="inline-flex items-center gap-2 rounded-xl bg-black/20 px-3.5 py-2 text-xs text-[#FFF4B8]">
+                <Camera className="w-4 h-4 shrink-0" />
+                <span>Please take a screenshot of this OTP and show it at the pickup outlet.</span>
+              </div>
             </div>
+
+            {/* Schedule & Outlet Details */}
+            <div className="rounded-2xl bg-[#F6EBD9]/60 border border-[#E8DCC8] p-4 sm:p-5 space-y-3 text-sm">
+              <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#E8DCC8]">
+                <div className="flex items-center gap-2 text-[#6B5D4D]">
+                  <CalendarClock className="w-4 h-4 text-[#960303] shrink-0" />
+                  <span>Pickup Schedule</span>
+                </div>
+                <div className="text-right font-bold text-[#29231F]">
+                  {formatIndianDate(confirmedOrder.pickupDate)} • {confirmedOrder.pickupSlot}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2 font-bold text-[#29231F]">
+                  <Store className="w-4 h-4 text-[#960303] shrink-0" />
+                  <span>{confirmedOrder.outletName}</span>
+                </div>
+                {confirmedOrder.outletAddress && (
+                  <div className="flex items-start gap-2 text-xs text-[#5C5042] pl-6">
+                    <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#960303]" />
+                    <span>{confirmedOrder.outletAddress}</span>
+                  </div>
+                )}
+                {confirmedOrder.outletPhone && (
+                  <div className="flex items-center gap-2 text-xs text-[#5C5042] pl-6 font-medium">
+                    <Phone className="w-3.5 h-3.5 shrink-0 text-[#960303]" />
+                    <span>{confirmedOrder.outletPhone}</span>
+                  </div>
+                )}
+              </div>
+
+              <a
+                href={directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#960303] bg-white text-[#960303] hover:bg-[#FFF5F5] py-2.5 text-sm font-bold transition"
+              >
+                <Navigation className="w-4 h-4" />
+                Get Directions to Pickup Outlet
+              </a>
+            </div>
+
+            {/* Ordered Items */}
+            {Array.isArray(confirmedOrder.items) && confirmedOrder.items.length > 0 && (
+              <div className="rounded-2xl border border-[#E8DCC8] bg-white p-4 space-y-2 text-sm">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#6B5D4D]">
+                  Items Booked
+                </p>
+                {confirmedOrder.items.map((it: any, idx: number) => (
+                  <div key={idx} className="flex justify-between">
+                    <span className="text-[#29231F]">
+                      {it.name} {it.unit ? `(${it.unit})` : ""} × {it.quantity}
+                    </span>
+                    <span className="font-semibold">₹{Number(it.lineTotal || 0).toFixed(2)}</span>
+                  </div>
+                ))}
+                <div className="flex justify-between pt-2 border-t border-[#E8DCC8] font-bold text-[#960303] text-base">
+                  <span>Paid Amount</span>
+                  <span>₹{Number(confirmedOrder.totalAmount || 0).toFixed(2)}</span>
+                </div>
+              </div>
+            )}
+
             <Button
               onClick={() => router.push("/orders")}
-              className="bg-[#960303] hover:bg-[#7a0202] text-white w-full py-5 font-bold"
+              className="bg-[#960303] hover:bg-[#7a0202] text-white w-full h-12 rounded-xl font-bold"
             >
               View in My Festival Bookings
             </Button>

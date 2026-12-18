@@ -15,6 +15,8 @@ import {
   Store,
   Clock,
   Search,
+  ChevronDown,
+  LocateFixed,
   Minus,
   Plus,
   MapPin,
@@ -23,6 +25,7 @@ import {
   CheckCircle2,
   Loader2,
   Package,
+  ShieldCheck,
 } from "lucide-react";
 
 const formatIndianDate = (val?: string) => {
@@ -35,6 +38,25 @@ const formatIndianDate = (val?: string) => {
     month: "short",
     year: "numeric",
   });
+};
+
+const formatIndianDateRange = (from?: string, to?: string) => {
+  const f = formatIndianDate(from);
+  const t = formatIndianDate(to);
+  if (!f) return t;
+  if (!t || f === t) return f;
+  return `${f} – ${t}`;
+};
+
+const haversineKm = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
 const loadCashfreeSdk = (): Promise<any> => {
@@ -71,6 +93,7 @@ export default function FestivalBookingPage() {
   const [selectedOutletId, setSelectedOutletId] = useState("");
   const [outletSearch, setOutletSearch] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [pickupDate, setPickupDate] = useState("");
   const [pickupSlot, setPickupSlot] = useState("");
   const [qtyMap, setQtyMap] = useState<Record<string, number>>({});
@@ -123,12 +146,46 @@ export default function FestivalBookingPage() {
     });
   }, [outlets, outletSearch]);
 
+  const handleUseCurrentLocation = () => {
+    if (!navigator.geolocation || outlets.length === 0) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        let nearest: any = null;
+        let bestDist = Infinity;
+        for (const o of outlets) {
+          const coords = o.location?.coordinates;
+          if (Array.isArray(coords) && coords.length === 2) {
+            const dist = haversineKm(latitude, longitude, coords[1], coords[0]);
+            if (dist < bestDist) {
+              bestDist = dist;
+              nearest = o;
+            }
+          }
+        }
+        if (nearest) {
+          setSelectedOutletId(nearest._id);
+          setDropdownOpen(false);
+        }
+        setLocating(false);
+      },
+      () => setLocating(false),
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
   const selectedItems = useMemo(
     () =>
       products
         .filter((p) => (qtyMap[p._id] || 0) > 0)
         .map((p) => ({ product: p, quantity: qtyMap[p._id] || 0 })),
     [products, qtyMap]
+  );
+
+  const totalItems = useMemo(
+    () => selectedItems.reduce((sum, it) => sum + it.quantity, 0),
+    [selectedItems]
   );
 
   const totalAmount = useMemo(
@@ -157,7 +214,7 @@ export default function FestivalBookingPage() {
     }
     if (!pickupDate || pickupDate < minPickupDate || pickupDate > maxPickupDate) {
       setErrorMsg(
-        `Please select a pickup date between ${formatIndianDate(minPickupDate)} and ${formatIndianDate(maxPickupDate)}.`
+        `Please select a pickup date between ${formatIndianDateRange(minPickupDate, maxPickupDate)}.`
       );
       return;
     }
@@ -255,10 +312,18 @@ export default function FestivalBookingPage() {
               <div><strong>Pickup Outlet:</strong> {confirmedOrder.outletName}</div>
               <div><strong>Pickup Date:</strong> {formatIndianDate(confirmedOrder.pickupDate)}</div>
               <div><strong>Time Slot:</strong> {confirmedOrder.pickupSlot}</div>
-              <div><strong>Pickup OTP:</strong> <span className="text-lg font-bold text-[#960303] tracking-widest">{confirmedOrder.pickupOtp}</span></div>
+              <div>
+                <strong>Pickup OTP:</strong>{" "}
+                <span className="text-lg font-bold text-[#960303] tracking-widest">
+                  {confirmedOrder.pickupOtp}
+                </span>
+              </div>
               <div><strong>Paid Amount:</strong> ₹{Number(confirmedOrder.totalAmount || 0).toFixed(2)}</div>
             </div>
-            <Button onClick={() => router.push("/orders")} className="bg-[#960303] hover:bg-[#7a0202] text-white w-full">
+            <Button
+              onClick={() => router.push("/orders")}
+              className="bg-[#960303] hover:bg-[#7a0202] text-white w-full py-5 font-bold"
+            >
               View in My Festival Bookings
             </Button>
           </div>
@@ -271,56 +336,92 @@ export default function FestivalBookingPage() {
   return (
     <div className="min-h-screen bg-[#F6EBD9] flex flex-col">
       <Header />
-      <main className="grow max-w-5xl mx-auto w-full px-4 py-8 space-y-6">
+      <main className="grow max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
         {isLoading ? (
-          <div className="py-16 flex items-center justify-center gap-2 text-[#6B5D4D]">
+          <div className="py-20 flex items-center justify-center gap-2 text-[#6B5D4D]">
             <Loader2 className="w-5 h-5 animate-spin" /> Loading festival booking...
           </div>
         ) : !payload?.available || !campaign ? (
-          <div className="bg-[#FFFCF5] rounded-2xl border border-[#E8DCC8] p-12 text-center space-y-3">
+          <div className="bg-[#FFFCF5] rounded-2xl border border-[#E8DCC8] p-12 text-center space-y-3 shadow-xs">
             <CalendarClock className="w-10 h-10 mx-auto text-[#960303]" />
             <h1 className="text-xl font-bold text-[#29231F]">No Active Festival Booking</h1>
-            <p className="text-sm text-[#6B5D4D]">Check back soon for upcoming festival advance bookings.</p>
+            <p className="text-sm text-[#6B5D4D]">
+              Check back soon for upcoming festival advance bookings.
+            </p>
           </div>
         ) : (
           <>
-            {/* Banner */}
-            <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#960303] via-[#7a0202] to-[#29231F] text-white shadow-md">
+            {/* Hero Banner */}
+            <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#960303] via-[#7a0202] to-[#29231F] text-white shadow-lg border border-[#FFF4B8]/25">
               {campaign.bannerImage && (
-                <img src={campaign.bannerImage} alt={campaign.name} className="w-full h-auto block" />
+                <img
+                  src={campaign.bannerImage}
+                  alt={campaign.name}
+                  className="w-full h-auto block"
+                />
               )}
-              <div className="p-5 space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF4B8] text-[#960303] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-                  <CalendarClock className="w-3 h-3" /> Festival Advance Booking
-                </span>
-                <h1 className="text-2xl font-bold">{campaign.name}</h1>
-                {campaign.description && <p className="text-sm text-[#F6EBD9]/90">{campaign.description}</p>}
-                <div className="text-xs text-[#FFF4B8] pt-1">
-                  Booking Open: {formatIndianDate(campaign.bookingFrom)} – {formatIndianDate(campaign.bookingTo)} • Pickup: {formatIndianDate(campaign.pickupFrom)} – {formatIndianDate(campaign.pickupTo)}
+              <div className="px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF4B8] text-[#960303] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                      <CalendarClock className="w-3 h-3" /> Festival Advance Booking
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-xs text-[#F6EBD9]/90">
+                      <Store className="w-3.5 h-3.5" /> Outlet Takeaway with Time Slot
+                    </span>
+                  </div>
+                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+                    {campaign.name}
+                  </h1>
+                  {campaign.description && (
+                    <p className="text-sm text-[#F6EBD9]/85 max-w-3xl">
+                      {campaign.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap lg:flex-col items-start lg:items-end gap-2 text-xs shrink-0">
+                  <div className="rounded-lg bg-white/10 px-3 py-1.5 text-[#FFF4B8] font-medium">
+                    Booking: {formatIndianDateRange(campaign.bookingFrom, campaign.bookingTo)}
+                  </div>
+                  <div className="rounded-lg bg-[#FFF4B8] text-[#960303] px-3 py-1.5 font-bold">
+                    Pickup: {formatIndianDateRange(campaign.pickupFrom, campaign.pickupTo)}
+                  </div>
                 </div>
               </div>
             </div>
 
             {!isAuthenticated && (
-              <div className="bg-[#FFF8E1] border border-[#F2DFB3] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="flex items-center gap-2 text-sm text-[#5C4400]">
-                  <Lock className="w-4 h-4 shrink-0" />
-                  <span>Login is required to book a festival advance order.</span>
+              <div className="bg-[#FFF8E1] border border-[#F2DFB3] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
+                <div className="flex items-center gap-2.5 text-sm text-[#5C4400] font-medium">
+                  <Lock className="w-4 h-4 shrink-0 text-[#960303]" />
+                  <span>Please login to place a festival advance booking order.</span>
                 </div>
-                <Button onClick={() => setShowLoginModal(true)} className="bg-[#960303] hover:bg-[#7a0202] text-white shrink-0">
+                <Button
+                  onClick={() => setShowLoginModal(true)}
+                  className="bg-[#960303] hover:bg-[#7a0202] text-white shrink-0 font-semibold"
+                >
                   Login to Continue
                 </Button>
               </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Main 2-Column Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Left: Products */}
-              <div className="lg:col-span-2 space-y-4">
-                <h2 className="text-lg font-bold text-[#29231F] flex items-center gap-2">
-                  <Package className="w-5 h-5 text-[#960303]" /> Select Festival Products
-                </h2>
+              <div className="lg:col-span-7 xl:col-span-8 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg sm:text-xl font-bold text-[#29231F] flex items-center gap-2">
+                    <Package className="w-5 h-5 text-[#960303]" />
+                    Select Festival Products
+                  </h2>
+                  <span className="text-xs font-medium text-[#6B5D4D] bg-[#FFFCF5] px-2.5 py-1 rounded-full border border-[#E8DCC8]">
+                    {products.length} {products.length === 1 ? "item" : "items"}
+                  </span>
+                </div>
+
                 {products.length === 0 ? (
-                  <p className="text-sm text-[#6B5D4D] bg-[#FFFCF5] p-6 rounded-xl border border-[#E8DCC8]">
+                  <p className="text-sm text-[#6B5D4D] bg-[#FFFCF5] p-8 rounded-2xl border border-[#E8DCC8] text-center">
                     No products available in this campaign yet.
                   </p>
                 ) : (
@@ -328,42 +429,79 @@ export default function FestivalBookingPage() {
                     {products.map((prod) => {
                       const qty = qtyMap[prod._id] || 0;
                       return (
-                        <div key={prod._id} className="bg-[#FFFCF5] rounded-2xl border border-[#E8DCC8] overflow-hidden flex flex-col">
+                        <div
+                          key={prod._id}
+                          className={`bg-[#FFFCF5] rounded-2xl border overflow-hidden flex flex-col transition-all shadow-xs ${
+                            qty > 0
+                              ? "border-[#960303]/60 ring-1 ring-[#960303]/20"
+                              : "border-[#E8DCC8] hover:border-[#960303]/30"
+                          }`}
+                        >
                           {prod.image && (
-                            <img src={prod.image} alt={prod.name} className="w-full h-40 object-cover" />
+                            <div className="relative bg-[#F6EBD9]/50">
+                              <img
+                                src={prod.image}
+                                alt={prod.name}
+                                className="w-full h-52 object-cover"
+                              />
+                              {prod.unit && (
+                                <span className="absolute top-3 left-3 rounded-full bg-black/65 backdrop-blur-xs text-white text-[11px] font-semibold px-2.5 py-0.5">
+                                  {prod.unit}
+                                </span>
+                              )}
+                            </div>
                           )}
-                          <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                          <div className="p-4 flex-1 flex flex-col justify-between gap-4">
                             <div>
-                              <h3 className="font-bold text-[#29231F]">{prod.name}</h3>
-                              {prod.unit && <p className="text-xs text-[#6B5D4D]">{prod.unit}</p>}
-                              {prod.description && <p className="text-xs text-[#6B5D4D] mt-1 line-clamp-2">{prod.description}</p>}
-                              <div className="mt-2 flex items-baseline gap-2">
-                                <span className="text-lg font-bold text-[#960303]">₹{Number(prod.price).toFixed(2)}</span>
+                              <h3 className="font-bold text-base text-[#29231F]">
+                                {prod.name}
+                              </h3>
+                              {!prod.image && prod.unit && (
+                                <p className="text-xs text-[#6B5D4D] mt-0.5">{prod.unit}</p>
+                              )}
+                              {prod.description && (
+                                <p className="text-xs text-[#6B5D4D] mt-1 line-clamp-2 leading-relaxed">
+                                  {prod.description}
+                                </p>
+                              )}
+                              <div className="mt-2.5 flex items-baseline gap-2">
+                                <span className="text-xl font-bold text-[#960303]">
+                                  ₹{Number(prod.price).toFixed(2)}
+                                </span>
                                 {prod.mrp && Number(prod.mrp) > Number(prod.price) && (
-                                  <span className="text-xs line-through text-[#6B5D4D]">₹{Number(prod.mrp).toFixed(2)}</span>
+                                  <span className="text-xs line-through text-[#8A7B6A]">
+                                    ₹{Number(prod.mrp).toFixed(2)}
+                                  </span>
                                 )}
                               </div>
                             </div>
+
                             {qty === 0 ? (
                               <Button
                                 size="sm"
-                                className="bg-[#960303] hover:bg-[#7a0202] text-white w-full"
+                                className="bg-[#960303] hover:bg-[#7a0202] text-white w-full h-10 rounded-xl font-semibold"
                                 onClick={() => setQtyMap((p) => ({ ...p, [prod._id]: 1 }))}
                               >
-                                <Plus className="w-4 h-4 mr-1" /> Add
+                                <Plus className="w-4 h-4 mr-1.5" /> Add to Booking
                               </Button>
                             ) : (
-                              <div className="flex items-center justify-between border border-[#960303]/30 rounded-lg p-1 bg-[#960303]/5">
+                              <div className="flex items-center justify-between border border-[#960303]/30 rounded-xl p-1 bg-[#960303]/5 h-10">
                                 <button
-                                  onClick={() => setQtyMap((p) => ({ ...p, [prod._id]: Math.max(0, qty - 1) }))}
-                                  className="w-8 h-8 rounded bg-white border flex items-center justify-center text-[#960303]"
+                                  type="button"
+                                  onClick={() =>
+                                    setQtyMap((p) => ({ ...p, [prod._id]: Math.max(0, qty - 1) }))
+                                  }
+                                  className="w-8 h-8 rounded-lg bg-white border border-[#E8DCC8] flex items-center justify-center text-[#960303] hover:bg-[#FFF5F5] cursor-pointer"
                                 >
                                   <Minus className="w-4 h-4" />
                                 </button>
-                                <span className="font-bold text-[#960303]">{qty}</span>
+                                <span className="font-bold text-sm text-[#960303]">
+                                  {qty} selected
+                                </span>
                                 <button
+                                  type="button"
                                   onClick={() => setQtyMap((p) => ({ ...p, [prod._id]: qty + 1 }))}
-                                  className="w-8 h-8 rounded bg-[#960303] flex items-center justify-center text-white"
+                                  className="w-8 h-8 rounded-lg bg-[#960303] flex items-center justify-center text-white hover:bg-[#7a0202] cursor-pointer"
                                 >
                                   <Plus className="w-4 h-4" />
                                 </button>
@@ -377,63 +515,108 @@ export default function FestivalBookingPage() {
                 )}
               </div>
 
-              {/* Right: Pickup & Checkout */}
-              <div className="space-y-4">
-                <div className="bg-[#FFFCF5] rounded-2xl border border-[#E8DCC8] p-5 space-y-4">
-                  <h2 className="font-bold text-[#29231F] flex items-center gap-2">
-                    <Store className="w-4 h-4 text-[#960303]" /> Pickup Details
-                  </h2>
+              {/* Right: Pickup Details & Summary */}
+              <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24">
+                <div className="bg-[#FFFCF5] rounded-2xl border border-[#E8DCC8] p-5 shadow-sm space-y-5">
+                  <div className="flex items-center justify-between border-b border-[#E8DCC8] pb-3">
+                    <h2 className="font-bold text-base text-[#29231F] flex items-center gap-2">
+                      <Store className="w-4 h-4 text-[#960303]" /> Pickup Details
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={handleUseCurrentLocation}
+                      disabled={locating}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#960303] hover:underline cursor-pointer disabled:opacity-60"
+                    >
+                      {locating ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <LocateFixed className="w-3 h-3" />
+                      )}
+                      Use My Location
+                    </button>
+                  </div>
 
                   {/* Searchable Outlet Dropdown */}
-                  <div className="relative space-y-1.5">
-                    <label className="text-xs font-semibold text-[#5C5042]">Select Pickup Outlet *</label>
+                  <div className="relative space-y-2">
+                    <label className="text-xs font-semibold text-[#5C5042]">
+                      Select Pickup Outlet *
+                    </label>
                     <button
                       type="button"
                       onClick={() => setDropdownOpen((o) => !o)}
-                      className="w-full text-left border border-[#E8DCC8] rounded-xl px-3 py-2.5 bg-white flex items-center justify-between gap-2 text-sm"
+                      className="w-full text-left border border-[#E8DCC8] hover:border-[#960303]/40 rounded-xl px-3.5 py-2.5 bg-white flex items-center justify-between gap-2 text-sm transition cursor-pointer"
                     >
-                      <span className="truncate font-medium">
+                      <span className="truncate font-semibold text-[#29231F]">
                         {selectedOutlet ? selectedOutlet.name : "Choose outlet"}
                       </span>
-                      <Search className="w-4 h-4 text-[#6B5D4D] shrink-0" />
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#6B5D4D] shrink-0 transition-transform ${
+                          dropdownOpen ? "rotate-180" : ""
+                        }`}
+                      />
                     </button>
+
                     {dropdownOpen && (
-                      <div className="absolute z-20 left-0 right-0 mt-1 bg-white border border-[#E8DCC8] rounded-xl shadow-lg p-2 space-y-2 max-h-64 overflow-y-auto">
-                        <Input
-                          placeholder="Search outlet name, city, pincode..."
-                          value={outletSearch}
-                          onChange={(e) => setOutletSearch(e.target.value)}
-                          className="h-9 text-sm"
-                        />
-                        {filteredOutlets.map((o: any) => (
-                          <button
-                            key={o._id}
-                            type="button"
-                            onClick={() => {
-                              setSelectedOutletId(o._id);
-                              setDropdownOpen(false);
-                              setOutletSearch("");
-                            }}
-                            className={`w-full text-left p-2 rounded-lg text-xs hover:bg-[#F6EBD9]/60 ${
-                              selectedOutletId === o._id ? "bg-[#960303]/10 text-[#960303]" : ""
-                            }`}
-                          >
-                            <div className="font-semibold">{o.name}</div>
-                            <div className="text-[#6B5D4D]">
-                              {[o.address?.street, o.address?.city, o.address?.pincode].filter(Boolean).join(", ")}
-                            </div>
-                          </button>
-                        ))}
+                      <div className="absolute z-30 left-0 right-0 mt-1 bg-white border border-[#E8DCC8] rounded-xl shadow-xl p-2 space-y-2 max-h-64 overflow-y-auto">
+                        <div className="relative">
+                          <Search className="w-3.5 h-3.5 text-[#6B5D4D] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                          <Input
+                            placeholder="Search outlet, city, pincode..."
+                            value={outletSearch}
+                            onChange={(e) => setOutletSearch(e.target.value)}
+                            className="h-9 pl-8 text-sm bg-[#FFFCF5]"
+                          />
+                        </div>
+                        {filteredOutlets.length === 0 ? (
+                          <p className="text-xs text-[#6B5D4D] text-center py-3">
+                            No matching outlets found.
+                          </p>
+                        ) : (
+                          filteredOutlets.map((o: any) => (
+                            <button
+                              key={o._id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedOutletId(o._id);
+                                setDropdownOpen(false);
+                                setOutletSearch("");
+                              }}
+                              className={`w-full text-left p-2.5 rounded-lg text-xs hover:bg-[#F6EBD9]/60 transition cursor-pointer ${
+                                selectedOutletId === o._id
+                                  ? "bg-[#960303]/10 text-[#960303] border border-[#960303]/20"
+                                  : ""
+                              }`}
+                            >
+                              <div className="font-semibold">{o.name}</div>
+                              <div className="text-[#6B5D4D] mt-0.5">
+                                {[o.address?.street, o.address?.city, o.address?.pincode]
+                                  .filter(Boolean)
+                                  .join(", ")}
+                              </div>
+                            </button>
+                          ))
+                        )}
                       </div>
                     )}
+
                     {selectedOutlet && (
-                      <div className="text-xs text-[#6B5D4D] space-y-0.5 pt-1">
-                        <div className="flex items-start gap-1">
+                      <div className="rounded-xl bg-[#F6EBD9]/60 border border-[#E8DCC8] p-3 text-xs text-[#4A3F33] space-y-1">
+                        <div className="flex items-start gap-1.5">
                           <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#960303]" />
-                          <span>{[selectedOutlet.address?.street, selectedOutlet.address?.city, selectedOutlet.address?.state, selectedOutlet.address?.pincode].filter(Boolean).join(", ")}</span>
+                          <span className="leading-relaxed">
+                            {[
+                              selectedOutlet.address?.street,
+                              selectedOutlet.address?.city,
+                              selectedOutlet.address?.state,
+                              selectedOutlet.address?.pincode,
+                            ]
+                              .filter(Boolean)
+                              .join(", ")}
+                          </span>
                         </div>
                         {selectedOutlet.phone && (
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1.5 font-medium">
                             <Phone className="w-3.5 h-3.5 shrink-0 text-[#960303]" />
                             <span>{selectedOutlet.phone}</span>
                           </div>
@@ -444,65 +627,110 @@ export default function FestivalBookingPage() {
 
                   {/* Date */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#5C5042]">Pickup Date *</label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-semibold text-[#5C5042]">
+                        Pickup Date *
+                      </label>
+                      {pickupDate && (
+                        <span className="text-[11px] font-semibold text-[#960303]">
+                          {formatIndianDate(pickupDate)}
+                        </span>
+                      )}
+                    </div>
                     <Input
                       type="date"
                       min={minPickupDate}
                       max={maxPickupDate}
                       value={pickupDate}
                       onChange={(e) => setPickupDate(e.target.value)}
-                      className="bg-white"
+                      className="bg-white border-[#E8DCC8] rounded-xl"
                     />
                   </div>
 
-                  {/* Time Slot */}
-                  <div className="space-y-1.5">
+                  {/* Time Slots as pills */}
+                  <div className="space-y-2">
                     <label className="text-xs font-semibold text-[#5C5042] flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" /> Time Slot *
+                      <Clock className="w-3.5 h-3.5 text-[#960303]" /> Pickup Time Slot *
                     </label>
-                    <select
-                      value={pickupSlot}
-                      onChange={(e) => setPickupSlot(e.target.value)}
-                      className="w-full h-10 rounded-md border border-[#E8DCC8] bg-white px-3 text-sm"
-                    >
-                      {(campaign.timeSlots || []).map((slot) => (
-                        <option key={slot} value={slot}>{slot}</option>
-                      ))}
-                    </select>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(campaign.timeSlots || []).map((slot) => {
+                        const active = pickupSlot === slot;
+                        return (
+                          <button
+                            key={slot}
+                            type="button"
+                            onClick={() => setPickupSlot(slot)}
+                            className={`rounded-xl border px-2.5 py-2 text-[11px] font-semibold transition cursor-pointer ${
+                              active
+                                ? "bg-[#960303] text-white border-[#960303] shadow-xs"
+                                : "bg-white text-[#29231F] border-[#E8DCC8] hover:border-[#960303]/40"
+                            }`}
+                          >
+                            {slot}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   {/* Customer Info */}
-                  <div className="space-y-2 pt-2 border-t border-[#E8DCC8]">
-                    <Input placeholder="Full Name *" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="bg-white" />
-                    <Input placeholder="10-digit Mobile *" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} className="bg-white" />
-                    <Input placeholder="Email (optional)" value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} className="bg-white" />
+                  <div className="space-y-2.5 pt-3 border-t border-[#E8DCC8]">
+                    <label className="text-xs font-semibold text-[#5C5042] block">
+                      Contact Details
+                    </label>
+                    <Input
+                      placeholder="Full Name *"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      className="bg-white border-[#E8DCC8] rounded-xl"
+                    />
+                    <Input
+                      placeholder="10-digit Mobile *"
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      className="bg-white border-[#E8DCC8] rounded-xl"
+                    />
+                    <Input
+                      placeholder="Email (optional)"
+                      value={customerEmail}
+                      onChange={(e) => setCustomerEmail(e.target.value)}
+                      className="bg-white border-[#E8DCC8] rounded-xl"
+                    />
                   </div>
 
                   {/* Summary */}
-                  <div className="pt-3 border-t border-[#E8DCC8] space-y-1.5 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-[#6B5D4D]">Selected Items</span>
-                      <span className="font-semibold">{selectedItems.reduce((s, i) => s + i.quantity, 0)}</span>
+                  <div className="pt-3 border-t border-[#E8DCC8] space-y-2 text-sm">
+                    <div className="flex justify-between text-[#6B5D4D]">
+                      <span>Selected Items</span>
+                      <span className="font-semibold text-[#29231F]">{totalItems}</span>
                     </div>
                     <div className="flex justify-between text-base font-bold text-[#29231F]">
-                      <span>Total Payable (Prepaid)</span>
-                      <span className="text-[#960303]">₹{totalAmount.toFixed(2)}</span>
+                      <span>Total Payable</span>
+                      <span className="text-[#960303] text-lg">₹{totalAmount.toFixed(2)}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#6B5D4D]">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span>100% Prepaid • Pickup OTP generated after payment</span>
                     </div>
                   </div>
 
                   {errorMsg && (
-                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5">{errorMsg}</p>
+                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5">
+                      {errorMsg}
+                    </p>
                   )}
 
                   <Button
                     disabled={submitting}
                     onClick={handleCheckout}
-                    className="w-full bg-[#960303] hover:bg-[#7a0202] text-white font-bold py-5"
+                    className="w-full bg-[#960303] hover:bg-[#7a0202] text-white font-bold h-12 rounded-xl shadow-sm"
                   >
                     {submitting ? (
-                      <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Processing...</>
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" /> Processing...
+                      </>
                     ) : !isAuthenticated ? (
-                      "Login to Book"
+                      "Login to Book Advance Pickup"
                     ) : (
                       `Pay ₹${totalAmount.toFixed(2)} & Book Pickup`
                     )}

@@ -760,3 +760,73 @@ export const mobileVanApi = {
     return response.data;
   },
 };
+
+
+export const festivalBookingApi = {
+  getActive: async (): Promise<
+    ApiResponse<{
+      available: boolean;
+      campaign: {
+        _id: string;
+        name: string;
+        description?: string;
+        bannerImage?: string | null;
+        bookingFrom: string;
+        bookingTo: string;
+        pickupFrom: string;
+        pickupTo: string;
+        timeSlots: string[];
+      } | null;
+      products: Array<{
+        _id: string;
+        name: string;
+        description?: string;
+        unit?: string;
+        price: number;
+        mrp?: number | null;
+        image?: string | null;
+      }>;
+      outlets: any[];
+    }>
+  > => {
+    const response = await apiClient.get<ApiResponse<any>>(
+      "/api/festival-booking/active"
+    );
+    return response.data;
+  },
+
+  checkout: async (payload: {
+    campaignId: string;
+    franchiseId: string;
+    pickupDate: string;
+    pickupSlot: string;
+    items: Array<{ festivalProductId: string; quantity: number }>;
+    customerName: string;
+    customerPhone: string;
+    customerEmail?: string;
+  }): Promise<ApiResponse<{ order: any; gatewayDetails: any }>> => {
+    const response = await apiClient.post<ApiResponse<any>>(
+      "/api/festival-booking/checkout",
+      payload
+    );
+    return response.data;
+  },
+
+  verifyPayment: async (payload: {
+    orderId: string;
+    cashfree_payment_id: string;
+  }): Promise<ApiResponse<any>> => {
+    const response = await apiClient.post<ApiResponse<any>>(
+      "/api/festival-booking/verify-payment",
+      payload
+    );
+    return response.data;
+  },
+
+  getMyOrders: async (): Promise<ApiResponse<any[]>> => {
+    const response = await apiClient.get<ApiResponse<any[]>>(
+      "/api/festival-booking/my-orders"
+    );
+    return response.data;
+  },
+};

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import HeroBanner from "@/components/home/HeroBanner";
+import FestivalBookingBanner from "@/components/home/FestivalBookingBanner";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import BilonaProcessBanner from "@/components/home/BilonaProcessBanner";
@@ -21,6 +22,7 @@ export default function HomePage() {
       <Header />
       <main className="grow">
         <HeroBanner onOpenOutletModal={() => setIsOutletModalOpen(true)} />
+        <FestivalBookingBanner />
         {/* <CategoryGrid /> */}
         <FeaturedProducts onOpenOutletModal={() => setIsOutletModalOpen(true)} />
         <BilonaProcessBanner />

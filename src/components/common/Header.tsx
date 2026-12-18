@@ -26,6 +26,9 @@ import { useOutletStore } from "@/store/useOutletStore";
 import { useCartStore } from "@/store/useCartStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useActiveMarquees } from "@/hooks/useDairyData";
+import { useQuery } from "@tanstack/react-query";
+import { festivalBookingApi } from "@/lib/api/endpoints";
+import { CalendarClock } from "lucide-react";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
 import LoginModal from "@/components/auth/LoginModal";
 import ProfileModal from "@/components/profile/ProfileModal";
@@ -83,7 +86,22 @@ function HeaderContent() {
   };
 
   const { data: marqueeData } = useActiveMarquees();
-  const navLinks = NAV_LINKS;
+  const { data: festivalRes } = useQuery({
+    queryKey: ["festival-booking-active"],
+    queryFn: () => festivalBookingApi.getActive(),
+    staleTime: 60 * 1000,
+  });
+  const isFestivalAvailable = Boolean(festivalRes?.data?.available);
+  const navLinks = React.useMemo(
+    () =>
+      isFestivalAvailable
+        ? [
+            ...NAV_LINKS,
+            { label: "Festival Booking", href: "/festival-booking", icon: CalendarClock },
+          ]
+        : NAV_LINKS,
+    [isFestivalAvailable]
+  );
 
   const marqueeItems = React.useMemo(() => {
     if (marqueeData && Array.isArray(marqueeData) && marqueeData.length > 0) {

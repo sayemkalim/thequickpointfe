@@ -5,6 +5,8 @@ import Link from "next/link";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { useOrderHistory, useOutlets } from "@/hooks/useDairyData";
+import { useQuery } from "@tanstack/react-query";
+import { festivalBookingApi } from "@/lib/api/endpoints";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useOutletStore } from "@/store/useOutletStore";
 import { formatPrice, formatDateTime, getOutletGoogleMapsUrl, resolveOrderOutlet } from "@/lib/utils";
@@ -19,6 +21,7 @@ import {
   Truck,
   Store,
   ShoppingBag,
+  CalendarClock,
 } from "lucide-react";
 import { Order } from "@/types";
 
@@ -27,7 +30,13 @@ export default function OrdersHistoryPage() {
   const { data, isLoading } = useOrderHistory();
   const { data: outlets = [] } = useOutlets();
   const { selectedOutlet } = useOutletStore();
-  const [activeFilter, setActiveFilter] = useState<"all" | "pickup" | "delivery" | "completed">("all");
+  const [activeFilter, setActiveFilter] = useState<"all" | "pickup" | "delivery" | "festival" | "completed">("all");
+  const { data: festivalRes, isLoading: festivalLoading } = useQuery({
+    queryKey: ["my-festival-orders"],
+    queryFn: () => festivalBookingApi.getMyOrders(),
+    enabled: isAuthenticated,
+  });
+  const festivalOrders: any[] = Array.isArray(festivalRes?.data) ? festivalRes.data : [];
 
   if (!isAuthenticated) {
     return (
@@ -148,6 +157,17 @@ export default function OrdersHistoryPage() {
               <span>Home Delivery ({deliveryOrders.length})</span>
             </button>
             <button
+              onClick={() => setActiveFilter("festival")}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-full border transition-all cursor-pointer ${
+                activeFilter === "festival"
+                  ? "bg-[#990000] text-white border-[#990000] shadow-xs"
+                  : "bg-[#FFFCF5] text-black border-[#E8DCC8] hover:border-[#990000]/50"
+              }`}
+            >
+              <CalendarClock className="w-3.5 h-3.5" />
+              <span>Festival Booking ({festivalOrders.length})</span>
+            </button>
+            <button
               onClick={() => setActiveFilter("completed")}
               className={`px-4 py-2 rounded-full border transition-all cursor-pointer ${
                 activeFilter === "completed"
@@ -160,7 +180,73 @@ export default function OrdersHistoryPage() {
           </div>
 
           {/* Orders Listing */}
-          {isLoading ? (
+          {activeFilter === "festival" ? (
+            festivalLoading ? (
+              <div className="space-y-4">
+                {[1, 2].map((n) => (
+                  <div
+                    key={n}
+                    className="h-28 rounded-3xl bg-[#FFFCF5] border border-[#E8DCC8] animate-pulse p-6"
+                  />
+                ))}
+              </div>
+            ) : festivalOrders.length === 0 ? (
+              <div className="bg-[#FFFCF5] rounded-3xl border border-[#E8DCC8] p-12 text-center space-y-3">
+                <CalendarClock className="w-10 h-10 mx-auto text-[#990000]" />
+                <p className="font-semibold text-black">No festival advance bookings yet</p>
+                <Link href="/festival-booking">
+                  <Button className="bg-[#990000] hover:bg-[#7a0202] text-white mt-2">
+                    Explore Festival Booking
+                  </Button>
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {festivalOrders.map((fo: any) => (
+                  <div
+                    key={fo._id}
+                    className="bg-[#FFFCF5] rounded-3xl border border-[#E8DCC8] p-5 sm:p-6 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-black">{fo.bookingNumber}</span>
+                          <Badge className="bg-[#990000]/10 text-[#990000] border border-[#990000]/20">
+                            {fo.campaignName}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-[#6B5D4D] mt-0.5">
+                          Pickup: {fo.pickupDate} • {fo.pickupSlot}
+                        </p>
+                      </div>
+                      <Badge className={fo.pickupStatus === "picked_up" ? "bg-emerald-600 text-white" : "bg-amber-100 text-amber-800"}>
+                        {fo.pickupStatus === "picked_up" ? "Handed Over" : "Ready for Pickup"}
+                      </Badge>
+                    </div>
+                    <div className="text-sm text-black space-y-1">
+                      {(fo.items || []).map((it: any, i: number) => (
+                        <div key={i} className="flex justify-between">
+                          <span>{it.name} {it.unit ? `(${it.unit})` : ""} × {it.quantity}</span>
+                          <span className="font-semibold">₹{Number(it.lineTotal || 0).toFixed(2)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E8DCC8] text-xs">
+                      <div className="text-[#6B5D4D]">
+                        <strong>Outlet:</strong> {fo.franchise?.name || fo.outletName}
+                        {fo.pickupOtp && fo.pickupStatus !== "picked_up" && (
+                          <span className="ml-3 text-[#990000] font-bold">OTP: {fo.pickupOtp}</span>
+                        )}
+                      </div>
+                      <div className="text-base font-bold text-[#990000]">
+                        Total: ₹{Number(fo.totalAmount || 0).toFixed(2)}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )
+          ) : isLoading ? (
             <div className="space-y-4">
               {[1, 2, 3].map((n) => (
                 <div

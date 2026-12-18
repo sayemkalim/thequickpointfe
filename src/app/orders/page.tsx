@@ -19,7 +19,6 @@ import {
   Truck,
   Store,
   ShoppingBag,
-  CalendarClock,
 } from "lucide-react";
 import { Order } from "@/types";
 
@@ -28,7 +27,7 @@ export default function OrdersHistoryPage() {
   const { data, isLoading } = useOrderHistory();
   const { data: outlets = [] } = useOutlets();
   const { selectedOutlet } = useOutletStore();
-  const [activeFilter, setActiveFilter] = useState<"all" | "pickup" | "delivery" | "festival" | "completed">("all");
+  const [activeFilter, setActiveFilter] = useState<"all" | "pickup" | "delivery" | "completed">("all");
 
   if (!isAuthenticated) {
     return (
@@ -63,7 +62,6 @@ export default function OrdersHistoryPage() {
 
   const pickupOrders = rawOrders.filter((o) => (o.fulfillmentType || "pickup") === "pickup");
   const deliveryOrders = rawOrders.filter((o) => o.fulfillmentType === "delivery");
-  const festivalOrders = rawOrders.filter((o: any) => Boolean(o.isFestivalBooking));
   const completedOrders = rawOrders.filter(
     (o) =>
       o.pickupStatus === "picked_up" ||
@@ -73,9 +71,6 @@ export default function OrdersHistoryPage() {
 
   const filteredOrders = rawOrders.filter((order: any) => {
     const isPickup = (order.fulfillmentType || "pickup") === "pickup";
-    if (activeFilter === "festival") {
-      return Boolean(order.isFestivalBooking);
-    }
     if (activeFilter === "pickup") {
       return isPickup;
     }
@@ -151,17 +146,6 @@ export default function OrdersHistoryPage() {
             >
               <Truck className="w-3.5 h-3.5" />
               <span>Home Delivery ({deliveryOrders.length})</span>
-            </button>
-            <button
-              onClick={() => setActiveFilter("festival")}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-full border transition-all cursor-pointer ${
-                activeFilter === "festival"
-                  ? "bg-[#990000] text-white border-[#990000] shadow-xs"
-                  : "bg-[#FFFCF5] text-black border-[#E8DCC8] hover:border-[#990000]/50"
-              }`}
-            >
-              <CalendarClock className="w-3.5 h-3.5" />
-              <span>Festival Booking ({festivalOrders.length})</span>
             </button>
             <button
               onClick={() => setActiveFilter("completed")}

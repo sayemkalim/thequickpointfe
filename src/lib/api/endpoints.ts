@@ -760,36 +760,3 @@ export const mobileVanApi = {
     return response.data;
   },
 };
-
-export const festivalBookingApi = {
-  getActive: async (): Promise<
-    ApiResponse<{
-      available: boolean;
-      campaign: any;
-      products: any[];
-      outlets: any[];
-    }>
-  > => {
-    const response = await apiClient.get<ApiResponse<any>>(
-      "/api/dairy/festivals/active"
-    );
-    return response.data;
-  },
-
-  checkout: async (payload: {
-    campaignId?: string;
-    franchiseId: string;
-    pickupDate: string;
-    pickupSlot: string;
-    items: Array<{ productId: string; quantity: number }>;
-    customerName: string;
-    customerPhone: string;
-    customerEmail?: string;
-  }): Promise<ApiResponse<{ order: any; gatewayDetails: any }>> => {
-    const response = await apiClient.post<ApiResponse<any>>(
-      "/api/dairy/festivals/checkout",
-      payload
-    );
-    return response.data;
-  },
-};

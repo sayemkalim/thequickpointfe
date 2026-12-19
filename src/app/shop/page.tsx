@@ -135,7 +135,7 @@ function ShopContent() {
               </nav>
               <h1 className="font-sans font-bold text-2xl sm:text-3xl text-black tracking-tight">
                 {selectedCategory === "all"
-                  ? "All Dairy Products"
+                  ? "All Products"
                   : DAIRY_CATEGORIES.find((c) => c.id === selectedCategory)?.label || "Dairy Collection"}
               </h1>
               <p className="text-xs text-[#1A1A1A] mt-1">

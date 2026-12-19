@@ -418,10 +418,16 @@ function OrderSuccessInner() {
           </div>
 
           <div className="flex justify-between text-[#555555]">
-            <span>{isPickup ? "Store Takeaway Pickup" : "Delivery Fee"}</span>
-            <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-[11px]">
-              FREE
-            </span>
+            <span>{isPickup ? "Store Takeaway Pickup" : "Delivery Fee (PAN India)"}</span>
+            {Number((order as any).shippingCost || 0) > 0 ? (
+              <span className="font-semibold text-[#111111]">
+                {formatPrice(Number((order as any).shippingCost))}
+              </span>
+            ) : (
+              <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-[11px]">
+                FREE
+              </span>
+            )}
           </div>
 
           {orderDiscount > 0 && (

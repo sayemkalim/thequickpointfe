@@ -139,7 +139,7 @@ function ShopContent() {
                   : DAIRY_CATEGORIES.find((c) => c.id === selectedCategory)?.label || "Dairy Collection"}
               </h1>
               <p className="text-xs text-[#1A1A1A] mt-1">
-                Showing <span className="font-bold text-black">{filteredProducts.length}</span> {filteredProducts.length === 1 ? "dairy item" : "dairy items"}
+                Showing <span className="font-bold text-black">{filteredProducts.length}</span> {filteredProducts.length === 1 ? "item" : "items"}
               </p>
             </div>
 

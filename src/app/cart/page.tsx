@@ -23,7 +23,8 @@ import LoginModal from "@/components/auth/LoginModal";
 import CashbackTermsModal from "@/components/reward/CashbackTermsModal";
 import { calculateCouponDiscount } from "@/types/coupon";
 import { CartItem } from "@/types";
-import { outletApi, shippingSettingsApi } from "@/lib/api/endpoints";
+import { outletApi } from "@/lib/api/endpoints";
+import { usePublicShippingCharge } from "@/hooks/usePublicShippingCharge";
 import {
   ShoppingBasket,
   Trash2,
@@ -191,24 +192,7 @@ export default function CartPage() {
 
   const cartSubtotal = mounted ? subtotal() : 0;
   const count = mounted ? totalItems() : 0;
-  const [panIndiaShippingCharge, setPanIndiaShippingCharge] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    shippingSettingsApi
-      .getPublicShipping()
-      .then((res) => {
-        if (!active) return;
-        const charge = Number(res?.data?.panIndiaShippingCharge || 0);
-        setPanIndiaShippingCharge(Number.isFinite(charge) && charge >= 0 ? charge : 0);
-      })
-      .catch(() => {
-        if (active) setPanIndiaShippingCharge(0);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { panIndiaShippingCharge, isShippingLoading } = usePublicShippingCharge();
 
   const deliveryFee = fulfillmentType === "delivery" ? panIndiaShippingCharge : 0;
   const activeDeliveryFee = activeOrderTab === "delivery" ? panIndiaShippingCharge : 0;
@@ -1177,7 +1161,9 @@ export default function CartPage() {
 
                         <div className="flex justify-between text-[#1A1A1A]">
                           <span>{activeOrderTab === "takeaway" ? "Store Pickup" : "PAN India Delivery"}</span>
-                          {activeDeliveryFee > 0 ? (
+                          {activeOrderTab === "delivery" && isShippingLoading ? (
+                            <span className="h-3.5 w-10 rounded bg-[#E8DCC8] animate-pulse" />
+                          ) : activeDeliveryFee > 0 ? (
                             <span className="font-sans font-bold text-xs sm:text-sm text-black">
                               {formatPrice(activeDeliveryFee)}
                             </span>
@@ -1213,7 +1199,9 @@ export default function CartPage() {
 
                         <div className="flex justify-between text-[#1A1A1A]">
                           <span>{fulfillmentType === "delivery" ? "Home Delivery (PAN India)" : "Store Pickup"}</span>
-                          {deliveryFee > 0 ? (
+                          {fulfillmentType === "delivery" && isShippingLoading ? (
+                            <span className="h-3.5 w-10 rounded bg-[#E8DCC8] animate-pulse" />
+                          ) : deliveryFee > 0 ? (
                             <span className="font-sans font-bold text-xs sm:text-sm text-black">
                               {formatPrice(deliveryFee)}
                             </span>

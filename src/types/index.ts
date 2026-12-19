@@ -75,6 +75,7 @@ export interface Product {
   images?: string[];
   is_best_seller?: boolean;
   isDairy?: boolean;
+  isBiharHeritage?: boolean;
   dairyCategory?: "milk" | "curd" | "ghee" | "paneer" | "butter" | "sweets" | "beverages" | "other" | null;
   unit?: string | null;
   pan_delivery?: boolean;

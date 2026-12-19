@@ -69,8 +69,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=milk" className="hover:text-[#990000] transition-colors">
-                  Fresh Cow Milk
+                <Link href="/contact" className="hover:text-[#990000] transition-colors">
+                  Franchise Opportunity
                 </Link>
               </li>
               {/* <li>

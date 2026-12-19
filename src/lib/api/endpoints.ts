@@ -830,3 +830,15 @@ export const festivalBookingApi = {
     return response.data;
   },
 };
+
+
+export const shippingSettingsApi = {
+  getPublicShipping: async (): Promise<
+    ApiResponse<{ panIndiaShippingCharge: number }>
+  > => {
+    const response = await apiClient.get<
+      ApiResponse<{ panIndiaShippingCharge: number }>
+    >("/api/dairy/settings/public/shipping");
+    return response.data;
+  },
+};

@@ -24,6 +24,7 @@ import {
   outletApi,
   addressApi,
   rewardApi,
+  shippingSettingsApi,
   CreateOrderPayload,
 } from "@/lib/api/endpoints";
 import { SavedAddress, RewardSummary } from "@/types";
@@ -347,7 +348,26 @@ export default function CheckoutPage() {
 
   const cartSubtotal = mounted ? subtotal() : 0;
   const count = mounted ? totalItems() : 0;
-  const deliveryFee = 0; // Free delivery
+  const [panIndiaShippingCharge, setPanIndiaShippingCharge] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    shippingSettingsApi
+      .getPublicShipping()
+      .then((res) => {
+        if (!active) return;
+        const charge = Number(res?.data?.panIndiaShippingCharge || 0);
+        setPanIndiaShippingCharge(Number.isFinite(charge) && charge >= 0 ? charge : 0);
+      })
+      .catch(() => {
+        if (active) setPanIndiaShippingCharge(0);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const deliveryFee = fulfillmentType === "delivery" ? panIndiaShippingCharge : 0;
   const couponDiscount = mounted ? calculateCouponDiscount(appliedCoupon, cartSubtotal) : 0;
   const subtotalAfterCoupon = Math.max(0, cartSubtotal - couponDiscount);
 
@@ -624,7 +644,7 @@ export default function CheckoutPage() {
             locality: locality.trim() || street.trim(),
             addressType: addressType || "home",
           },
-          shippingCost: 0,
+          shippingCost: deliveryFee,
           ...couponFields,
           redeemRewardPoints: useRewardPoints && canRedeemRewards,
           rewardPointsToRedeem: useRewardPoints && canRedeemRewards ? maxRedeemablePoints : 0,
@@ -1600,11 +1620,17 @@ export default function CheckoutPage() {
 
                   <div className="flex justify-between items-center text-[#1A1A1A]">
                     <span className="font-normal text-[#333333]">
-                      {fulfillmentType === "delivery" ? "Home Delivery" : "Store Takeaway Pickup"}
+                      {fulfillmentType === "delivery" ? "Home Delivery (PAN India)" : "Store Takeaway Pickup"}
                     </span>
-                    <span className="font-sans font-bold text-xs text-emerald-700 uppercase tracking-wider">
-                      FREE
-                    </span>
+                    {deliveryFee > 0 ? (
+                      <span className="font-sans font-bold text-xs sm:text-sm text-black">
+                        {formatPrice(deliveryFee)}
+                      </span>
+                    ) : (
+                      <span className="font-sans font-bold text-xs text-emerald-700 uppercase tracking-wider">
+                        FREE
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex justify-between items-center text-[#1A1A1A]">

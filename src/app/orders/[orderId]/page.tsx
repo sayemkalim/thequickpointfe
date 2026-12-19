@@ -471,6 +471,15 @@ function OrderDetailsContent({
                     </div>
                   )}
 
+                  {Number(order.shippingCost || 0) > 0 && (
+                    <div className="flex justify-between text-[#1A1A1A]">
+                      <span>Shipping Charge (PAN India)</span>
+                      <span className="font-sans font-semibold text-black">
+                        {formatPrice(Number(order.shippingCost))}
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex justify-between text-[#1A1A1A]">
                     <span>Taxes &amp; Packaging</span>
                     <span className="font-medium text-black">Included</span>

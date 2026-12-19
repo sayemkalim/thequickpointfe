@@ -23,7 +23,7 @@ import LoginModal from "@/components/auth/LoginModal";
 import CashbackTermsModal from "@/components/reward/CashbackTermsModal";
 import { calculateCouponDiscount } from "@/types/coupon";
 import { CartItem } from "@/types";
-import { outletApi } from "@/lib/api/endpoints";
+import { outletApi, shippingSettingsApi } from "@/lib/api/endpoints";
 import {
   ShoppingBasket,
   Trash2,
@@ -191,8 +191,29 @@ export default function CartPage() {
 
   const cartSubtotal = mounted ? subtotal() : 0;
   const count = mounted ? totalItems() : 0;
+  const [panIndiaShippingCharge, setPanIndiaShippingCharge] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    shippingSettingsApi
+      .getPublicShipping()
+      .then((res) => {
+        if (!active) return;
+        const charge = Number(res?.data?.panIndiaShippingCharge || 0);
+        setPanIndiaShippingCharge(Number.isFinite(charge) && charge >= 0 ? charge : 0);
+      })
+      .catch(() => {
+        if (active) setPanIndiaShippingCharge(0);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const deliveryFee = fulfillmentType === "delivery" ? panIndiaShippingCharge : 0;
+  const activeDeliveryFee = activeOrderTab === "delivery" ? panIndiaShippingCharge : 0;
   const couponDiscount = mounted ? calculateCouponDiscount(appliedCoupon, cartSubtotal) : 0;
-  const finalCartTotal = Math.max(0, cartSubtotal - couponDiscount);
+  const finalCartTotal = Math.max(0, cartSubtotal - couponDiscount + deliveryFee);
 
   // Active tab conflict metrics
   const activeConflictSubtotal = activeOrderTab === "takeaway" ? takeawaySubtotal : homeDeliverySubtotal;
@@ -201,7 +222,7 @@ export default function CartPage() {
       ? takeawayAvailableItems.reduce((acc, i) => acc + i.quantity, 0)
       : homeDeliveryOnlyItems.reduce((acc, i) => acc + i.quantity, 0);
   const activeConflictCouponDiscount = mounted ? calculateCouponDiscount(appliedCoupon, activeConflictSubtotal) : 0;
-  const activeConflictTotal = Math.max(0, activeConflictSubtotal - activeConflictCouponDiscount);
+  const activeConflictTotal = Math.max(0, activeConflictSubtotal - activeConflictCouponDiscount + activeDeliveryFee);
 
   // Active checkout metrics based on fulfillment conflict state
   const currentCheckoutSubtotal = isFulfillmentConflict ? activeConflictSubtotal : cartSubtotal;
@@ -1155,10 +1176,16 @@ export default function CartPage() {
                         </div>
 
                         <div className="flex justify-between text-[#1A1A1A]">
-                          <span>{activeOrderTab === "takeaway" ? "Store Pickup" : "Courier Delivery"}</span>
-                          <span className="font-sans font-bold text-xs text-emerald-700 uppercase tracking-wider">
-                            Free
-                          </span>
+                          <span>{activeOrderTab === "takeaway" ? "Store Pickup" : "PAN India Delivery"}</span>
+                          {activeDeliveryFee > 0 ? (
+                            <span className="font-sans font-bold text-xs sm:text-sm text-black">
+                              {formatPrice(activeDeliveryFee)}
+                            </span>
+                          ) : (
+                            <span className="font-sans font-bold text-xs text-emerald-700 uppercase tracking-wider">
+                              Free
+                            </span>
+                          )}
                         </div>
 
                         {/* Note about other tab order */}
@@ -1185,10 +1212,16 @@ export default function CartPage() {
                         </div>
 
                         <div className="flex justify-between text-[#1A1A1A]">
-                          <span>{fulfillmentType === "delivery" ? "Home Delivery" : "Store Pickup"}</span>
-                          <span className="font-sans font-bold text-xs text-emerald-700 uppercase tracking-wider">
-                            Free
-                          </span>
+                          <span>{fulfillmentType === "delivery" ? "Home Delivery (PAN India)" : "Store Pickup"}</span>
+                          {deliveryFee > 0 ? (
+                            <span className="font-sans font-bold text-xs sm:text-sm text-black">
+                              {formatPrice(deliveryFee)}
+                            </span>
+                          ) : (
+                            <span className="font-sans font-bold text-xs text-emerald-700 uppercase tracking-wider">
+                              Free
+                            </span>
+                          )}
                         </div>
                       </>
                     )}
@@ -1299,7 +1332,7 @@ export default function CartPage() {
                           onClick={handleCheckoutHomeDelivery}
                         >
                           <Truck className="w-4 h-4" />
-                          <span>Checkout PAN India Delivery ({formatPrice(homeDeliverySubtotal)})</span>
+                          <span>Checkout PAN India Delivery ({formatPrice(homeDeliverySubtotal + panIndiaShippingCharge)})</span>
                         </Button>
                       )}
 
@@ -1369,7 +1402,9 @@ export default function CartPage() {
                         <span>Doorstep Delivery</span>
                       </div>
                       <p className="text-[11px] leading-relaxed text-[#555555]">
-                        Safely packed and dispatched directly to your address with free shipping.
+                        {deliveryFee > 0
+                          ? `Safely packed and dispatched directly to your address (PAN India shipping: ${formatPrice(deliveryFee)}).`
+                          : "Safely packed and dispatched directly to your address with free shipping."}
                       </p>
                     </div>
                   ) : (

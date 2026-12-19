@@ -15,15 +15,6 @@ import { Product } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FilterX, X, Check, Leaf, Package, Zap, MapPin } from "lucide-react";
 
-// Categorized Filter Chips
-const DAIRY_CATEGORIES = [
-  { id: "all", label: "All Dairy" },
-  { id: "milk", label: "Fresh Milk" },
-  { id: "ghee", label: "A2 Desi Ghee" },
-  { id: "curd", label: "Curd (Dahi)" },
-  { id: "paneer", label: "Malai Paneer" },
-  { id: "sweets", label: "Mithai & Sweets" },
-];
 
 function ShopContent() {
   const searchParams = useSearchParams();
@@ -128,15 +119,13 @@ function ShopContent() {
                   <>
                     <span>/</span>
                     <span className="text-[#990000] capitalize">
-                      {DAIRY_CATEGORIES.find((c) => c.id === selectedCategory)?.label || selectedCategory}
+                      {selectedCategory}
                     </span>
                   </>
                 )}
               </nav>
-              <h1 className="font-sans font-bold text-2xl sm:text-3xl text-black tracking-tight">
-                {selectedCategory === "all"
-                  ? "All Products"
-                  : DAIRY_CATEGORIES.find((c) => c.id === selectedCategory)?.label || "Dairy Collection"}
+              <h1 className="font-sans font-bold text-2xl sm:text-3xl text-black tracking-tight capitalize">
+                {selectedCategory === "all" ? "All Products" : selectedCategory}
               </h1>
               <p className="text-xs text-[#1A1A1A] mt-1">
                 Showing <span className="font-bold text-black">{filteredProducts.length}</span> {filteredProducts.length === 1 ? "item" : "items"}
@@ -175,25 +164,6 @@ function ShopContent() {
             </div>
           </div>
 
-          {/* Category Filter Chips Bar */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {DAIRY_CATEGORIES.map((cat) => {
-              const isActive = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer uppercase tracking-wider ${
-                    isActive
-                      ? "bg-[#990000] text-white shadow-xs"
-                      : "bg-[#fefbf3] border border-[#E8DCC8] text-black hover:border-[#990000] hover:bg-white"
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
 
           {/* Active Outlet Banner when store is selected */}
           {selectedOutlet && (

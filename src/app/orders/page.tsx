@@ -257,9 +257,16 @@ export default function OrdersHistoryPage() {
                           >
                             {fo.fulfillmentType === "delivery" ? "Home Delivery" : "Store Takeaway"}
                           </Badge>
-                          {fo.pickupStatus === "picked_up" && (
-                            <Badge className="bg-emerald-600 text-white text-[10px]">Handed Over</Badge>
-                          )}
+                          {fo.pickupStatus === "picked_up" ? (
+                            <Badge className="bg-emerald-600 text-white text-[10px]">
+                              {fo.fulfillmentType === "delivery" ? "Delivered" : "Handed Over"}
+                            </Badge>
+                          ) : fo.pickupStatus === "out_for_delivery" ? (
+                            <Badge className="bg-blue-600 text-white text-[10px] inline-flex items-center gap-1">
+                              <Truck className="w-3 h-3" />
+                              Out for Delivery
+                            </Badge>
+                          ) : null}
                         </div>
                       </div>
                       <p className="text-xs font-bold text-[#990000] leading-snug">

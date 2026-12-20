@@ -5,14 +5,25 @@ import { useQuery } from "@tanstack/react-query";
 import { shippingSettingsApi } from "@/lib/api/endpoints";
 
 const STORAGE_KEY = "tqp_pan_india_shipping_charge";
+const CASHBACK_KEY = "tqp_first_order_cashback_enabled";
 
-const readCachedCharge = (): number | undefined => {
+interface CachedSettings {
+  panIndiaShippingCharge: number;
+  firstOrderCashbackEnabled: boolean;
+}
+
+const readCachedSettings = (): CachedSettings | undefined => {
   if (typeof window === "undefined") return undefined;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw === null) return undefined;
-    const num = Number(raw);
-    return Number.isFinite(num) && num >= 0 ? num : undefined;
+    const rawCharge = window.localStorage.getItem(STORAGE_KEY);
+    const rawCashback = window.localStorage.getItem(CASHBACK_KEY);
+    if (rawCharge === null && rawCashback === null) return undefined;
+    const num = Number(rawCharge);
+    return {
+      panIndiaShippingCharge:
+        rawCharge !== null && Number.isFinite(num) && num >= 0 ? num : 0,
+      firstOrderCashbackEnabled: rawCashback !== "false",
+    };
   } catch {
     return undefined;
   }
@@ -21,28 +32,33 @@ const readCachedCharge = (): number | undefined => {
 export function usePublicShippingCharge() {
   const { data, isLoading } = useQuery({
     queryKey: ["public-shipping-settings"],
-    queryFn: async () => {
+    queryFn: async (): Promise<CachedSettings> => {
       const res = await shippingSettingsApi.getPublicShipping();
       const charge = Number(res?.data?.panIndiaShippingCharge || 0);
-      return Number.isFinite(charge) && charge >= 0 ? charge : 0;
+      return {
+        panIndiaShippingCharge: Number.isFinite(charge) && charge >= 0 ? charge : 0,
+        firstOrderCashbackEnabled: res?.data?.firstOrderCashbackEnabled !== false,
+      };
     },
-    initialData: () => readCachedCharge(),
+    initialData: () => readCachedSettings(),
     initialDataUpdatedAt: 0,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: true,
   });
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof data !== "number") return;
+    if (typeof window === "undefined" || !data) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, String(data));
+      window.localStorage.setItem(STORAGE_KEY, String(data.panIndiaShippingCharge));
+      window.localStorage.setItem(CASHBACK_KEY, String(data.firstOrderCashbackEnabled));
     } catch {
       // ignore storage errors
     }
   }, [data]);
 
   return {
-    panIndiaShippingCharge: typeof data === "number" ? data : 0,
+    panIndiaShippingCharge: data?.panIndiaShippingCharge ?? 0,
+    firstOrderCashbackEnabled: data?.firstOrderCashbackEnabled ?? true,
     isShippingLoading: isLoading && data === undefined,
   };
 }

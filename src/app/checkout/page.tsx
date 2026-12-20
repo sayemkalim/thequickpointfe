@@ -348,7 +348,11 @@ export default function CheckoutPage() {
 
   const cartSubtotal = mounted ? subtotal() : 0;
   const count = mounted ? totalItems() : 0;
-  const { panIndiaShippingCharge, isShippingLoading } = usePublicShippingCharge();
+  const {
+    panIndiaShippingCharge,
+    firstOrderCashbackEnabled,
+    isShippingLoading,
+  } = usePublicShippingCharge();
 
   const deliveryFee = fulfillmentType === "delivery" ? panIndiaShippingCharge : 0;
   const couponDiscount = mounted ? calculateCouponDiscount(appliedCoupon, cartSubtotal) : 0;
@@ -379,7 +383,8 @@ export default function CheckoutPage() {
   const payableSubtotal = Math.max(0, subtotalAfterCoupon - rewardDiscount);
   const totalAmount = Math.max(0, payableSubtotal + deliveryFee);
 
-  const isEligibleForFirstOrderCashback = isFirstOrder && payableSubtotal >= 200;
+  const isEligibleForFirstOrderCashback =
+    firstOrderCashbackEnabled && isFirstOrder && payableSubtotal >= 200;
   const potentialPointsEarned = isEligibleForFirstOrderCashback
     ? Math.floor(payableSubtotal) // 100% cashback in points
     : payableSubtotal >= 100
@@ -1535,7 +1540,7 @@ export default function CheckoutPage() {
                         <span aria-hidden="true">&rarr;</span>
                       </button>
                     </div>
-                  ) : isFirstOrder && payableSubtotal > 0 && payableSubtotal < 200 ? (
+                  ) : firstOrderCashbackEnabled && isFirstOrder && payableSubtotal > 0 && payableSubtotal < 200 ? (
                     <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-50 to-[#FFFDF9] border border-amber-300 text-amber-950 text-xs space-y-1 shadow-2xs">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 font-bold text-amber-900">
@@ -1563,7 +1568,9 @@ export default function CheckoutPage() {
                     </div>
                   ) : (
                     <p className="text-[10px] text-[#777777] px-0.5">
-                      First order of ₹200+ earns 100% cashback in reward points! Redemption unlocks at 100 points.
+                      {firstOrderCashbackEnabled
+                        ? "First order of ₹200+ earns 100% cashback in reward points! Redemption unlocks at 100 points."
+                        : "Earn 2 reward points per ₹100 spent. Redemption unlocks at 100 points."}
                     </p>
                   )}
                 </div>

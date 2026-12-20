@@ -842,10 +842,10 @@ export const festivalBookingApi = {
 
 export const shippingSettingsApi = {
   getPublicShipping: async (): Promise<
-    ApiResponse<{ panIndiaShippingCharge: number }>
+    ApiResponse<{ panIndiaShippingCharge: number; firstOrderCashbackEnabled?: boolean }>
   > => {
     const response = await apiClient.get<
-      ApiResponse<{ panIndiaShippingCharge: number }>
+      ApiResponse<{ panIndiaShippingCharge: number; firstOrderCashbackEnabled?: boolean }>
     >("/api/dairy/settings/public/shipping");
     return response.data;
   },

@@ -192,7 +192,11 @@ export default function CartPage() {
 
   const cartSubtotal = mounted ? subtotal() : 0;
   const count = mounted ? totalItems() : 0;
-  const { panIndiaShippingCharge, isShippingLoading } = usePublicShippingCharge();
+  const {
+    panIndiaShippingCharge,
+    firstOrderCashbackEnabled,
+    isShippingLoading,
+  } = usePublicShippingCharge();
 
   const deliveryFee = fulfillmentType === "delivery" ? panIndiaShippingCharge : 0;
   const activeDeliveryFee = activeOrderTab === "delivery" ? panIndiaShippingCharge : 0;
@@ -1232,7 +1236,7 @@ export default function CartPage() {
                     </div>
 
                     {/* Instant Potential Reward Points Notice */}
-                    {currentFinalTotal >= 200 ? (
+                    {!firstOrderCashbackEnabled ? null : currentFinalTotal >= 200 ? (
                       <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-50/80 via-[#FFF4B8]/40 to-amber-50/80 border border-amber-300 text-amber-950 text-xs space-y-1.5 shadow-2xs">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 font-bold text-amber-900">

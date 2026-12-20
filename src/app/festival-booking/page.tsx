@@ -7,12 +7,14 @@ import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import LoginModal from "@/components/auth/LoginModal";
 import { festivalBookingApi } from "@/lib/api/endpoints";
+import { fetchLocationByPincode } from "@/lib/pincode";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import {
   CalendarClock,
   Store,
+  Truck,
   Clock,
   Search,
   ChevronDown,
@@ -84,6 +86,12 @@ export default function FestivalBookingPage() {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [fulfillmentType, setFulfillmentType] = useState<"pickup" | "delivery">("pickup");
+  const [flatBuilding, setFlatBuilding] = useState("");
+  const [locationName, setLocationName] = useState("");
+  const [deliveryCity, setDeliveryCity] = useState("");
+  const [deliveryPincode, setDeliveryPincode] = useState("");
+  const [pincodeLoading, setPincodeLoading] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["festival-booking-active"],
@@ -216,6 +224,21 @@ export default function FestivalBookingPage() {
     [selectedItems]
   );
 
+  const allowHomeDelivery = (campaign as any)?.allowHomeDelivery !== false;
+  const configuredDeliveryCharge = Math.max(
+    0,
+    Number((campaign as any)?.homeDeliveryCharge || 0)
+  );
+  const homeDeliveryNote = String(
+    (campaign as any)?.homeDeliveryNote || ""
+  ).trim();
+
+  useEffect(() => {
+    if (!allowHomeDelivery && fulfillmentType === "delivery") {
+      setFulfillmentType("pickup");
+    }
+  }, [allowHomeDelivery, fulfillmentType]);
+
   const totalAmount = useMemo(
     () =>
       selectedItems.reduce(
@@ -225,6 +248,26 @@ export default function FestivalBookingPage() {
     [selectedItems]
   );
 
+  const deliveryCharge =
+    fulfillmentType === "delivery" ? configuredDeliveryCharge : 0;
+  const payableAmount = totalAmount + deliveryCharge;
+
+  const handlePincodeChange = async (raw: string) => {
+    const cleaned = raw.replace(/\D/g, "").slice(0, 6);
+    setDeliveryPincode(cleaned);
+    if (cleaned.length === 6) {
+      setPincodeLoading(true);
+      try {
+        const loc = await fetchLocationByPincode(cleaned);
+        if (loc?.city) {
+          setDeliveryCity(loc.city);
+        }
+      } finally {
+        setPincodeLoading(false);
+      }
+    }
+  };
+
   const handleCheckout = async () => {
     setErrorMsg("");
     if (!isAuthenticated) {
@@ -233,8 +276,21 @@ export default function FestivalBookingPage() {
     }
     if (!campaign) return;
     if (!selectedOutletId) {
-      setErrorMsg("Please select a pickup outlet.");
+      setErrorMsg("Please select an outlet.");
       return;
+    }
+    const cleanPincode = deliveryPincode.replace(/\D/g, "");
+    if (fulfillmentType === "delivery") {
+      if (!flatBuilding.trim() || !locationName.trim() || !deliveryCity.trim()) {
+        setErrorMsg(
+          "Please enter Flat/Building Name, Location Name, and City for Home Delivery."
+        );
+        return;
+      }
+      if (cleanPincode.length !== 6) {
+        setErrorMsg("Please enter a valid 6-digit Pincode for Home Delivery.");
+        return;
+      }
     }
     if (selectedItems.length === 0) {
       setErrorMsg("Please add at least one product.");
@@ -242,12 +298,12 @@ export default function FestivalBookingPage() {
     }
     if (!pickupDate || pickupDate < minPickupDate || pickupDate > maxPickupDate) {
       setErrorMsg(
-        `Please select a pickup date between ${formatIndianDateRange(minPickupDate, maxPickupDate)}.`
+        `Please select a date between ${formatIndianDateRange(minPickupDate, maxPickupDate)}.`
       );
       return;
     }
     if (!pickupSlot) {
-      setErrorMsg("Please select a pickup time slot.");
+      setErrorMsg("Please select a time slot.");
       return;
     }
     const cleanPhone = customerPhone.replace(/\D/g, "");
@@ -256,6 +312,11 @@ export default function FestivalBookingPage() {
       return;
     }
 
+    const composedAddress =
+      fulfillmentType === "delivery"
+        ? `${flatBuilding.trim()}, ${locationName.trim()}, ${deliveryCity.trim()} - ${cleanPincode}`
+        : undefined;
+
     setSubmitting(true);
     try {
       const res = await festivalBookingApi.checkout({
@@ -263,6 +324,17 @@ export default function FestivalBookingPage() {
         franchiseId: selectedOutletId,
         pickupDate,
         pickupSlot,
+        fulfillmentType,
+        deliveryAddress: composedAddress,
+        deliveryDetails:
+          fulfillmentType === "delivery"
+            ? {
+                flatBuilding: flatBuilding.trim(),
+                locationName: locationName.trim(),
+                city: deliveryCity.trim(),
+                pincode: cleanPincode,
+              }
+            : undefined,
         items: selectedItems.map((it) => ({
           festivalProductId: it.product._id,
           quantity: it.quantity,
@@ -386,8 +458,41 @@ export default function FestivalBookingPage() {
             <div className="rounded-2xl bg-[#F6EBD9]/60 border border-[#E8DCC8] p-4 sm:p-5 space-y-3 text-sm">
               <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#E8DCC8]">
                 <div className="flex items-center gap-2 text-[#6B5D4D]">
+                  {confirmedOrder.fulfillmentType === "delivery" ? (
+                    <Truck className="w-4 h-4 text-[#960303] shrink-0" />
+                  ) : (
+                    <Store className="w-4 h-4 text-[#960303] shrink-0" />
+                  )}
+                  <span>Booking Type</span>
+                </div>
+                <div className="text-right font-bold text-[#960303]">
+                  {confirmedOrder.fulfillmentType === "delivery"
+                    ? "Home Delivery"
+                    : "Store Takeaway"}
+                </div>
+              </div>
+
+              {confirmedOrder.fulfillmentType === "delivery" &&
+                confirmedOrder.deliveryAddress && (
+                  <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E8DCC8]">
+                    <div className="flex items-center gap-2 text-[#6B5D4D] shrink-0">
+                      <MapPin className="w-4 h-4 text-[#960303] shrink-0" />
+                      <span>Delivery Address</span>
+                    </div>
+                    <div className="text-right font-medium text-[#29231F] text-xs sm:text-sm">
+                      {confirmedOrder.deliveryAddress}
+                    </div>
+                  </div>
+                )}
+
+              <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#E8DCC8]">
+                <div className="flex items-center gap-2 text-[#6B5D4D]">
                   <CalendarClock className="w-4 h-4 text-[#960303] shrink-0" />
-                  <span>Pickup Schedule</span>
+                  <span>
+                    {confirmedOrder.fulfillmentType === "delivery"
+                      ? "Delivery Schedule"
+                      : "Pickup Schedule"}
+                  </span>
                 </div>
                 <div className="text-right font-bold text-[#29231F]">
                   {formatIndianDate(confirmedOrder.pickupDate)} • {confirmedOrder.pickupSlot}
@@ -438,6 +543,14 @@ export default function FestivalBookingPage() {
                     <span className="font-semibold">₹{Number(it.lineTotal || 0).toFixed(2)}</span>
                   </div>
                 ))}
+                {Number(confirmedOrder.deliveryCharge || 0) > 0 && (
+                  <div className="flex justify-between text-[#5C5042] pt-1">
+                    <span>Home Delivery Charge</span>
+                    <span className="font-semibold">
+                      ₹{Number(confirmedOrder.deliveryCharge).toFixed(2)}
+                    </span>
+                  </div>
+                )}
                 <div className="flex justify-between pt-2 border-t border-[#E8DCC8] font-bold text-[#960303] text-base">
                   <span>Paid Amount</span>
                   <span>₹{Number(confirmedOrder.totalAmount || 0).toFixed(2)}</span>
@@ -688,7 +801,12 @@ export default function FestivalBookingPage() {
                 <div className="bg-[#FFFCF5] rounded-2xl border border-[#E8DCC8] p-5 shadow-sm space-y-5">
                   <div className="flex items-center justify-between border-b border-[#E8DCC8] pb-3">
                     <h2 className="font-bold text-base text-[#29231F] flex items-center gap-2">
-                      <Store className="w-4 h-4 text-[#960303]" /> Pickup Details
+                      {fulfillmentType === "delivery" ? (
+                        <Truck className="w-4 h-4 text-[#960303]" />
+                      ) : (
+                        <Store className="w-4 h-4 text-[#960303]" />
+                      )}
+                      {fulfillmentType === "delivery" ? "Delivery Details" : "Pickup Details"}
                     </h2>
                     <button
                       type="button"
@@ -704,6 +822,146 @@ export default function FestivalBookingPage() {
                       Use My Location
                     </button>
                   </div>
+
+                  {/* Fulfillment Type Toggle: Store Takeaway vs Home Delivery */}
+                  {allowHomeDelivery && (
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-[#5C5042]">
+                        Choose Option *
+                      </label>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setFulfillmentType("pickup")}
+                          className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
+                            fulfillmentType === "pickup"
+                              ? "bg-[#960303] text-white border-[#960303] shadow-xs"
+                              : "bg-white text-[#29231F] border-[#E8DCC8] hover:border-[#960303]/40"
+                          }`}
+                        >
+                          <div
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                              fulfillmentType === "pickup"
+                                ? "bg-white/15 text-white"
+                                : "bg-[#F6EBD9] text-[#960303]"
+                            }`}
+                          >
+                            <Store className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold leading-tight">
+                              Store Takeaway
+                            </div>
+                            <div
+                              className={`text-[10px] mt-0.5 ${
+                                fulfillmentType === "pickup"
+                                  ? "text-[#FFF4B8]"
+                                  : "text-emerald-700 font-semibold"
+                              }`}
+                            >
+                              Free (₹0)
+                            </div>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setFulfillmentType("delivery")}
+                          className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
+                            fulfillmentType === "delivery"
+                              ? "bg-[#960303] text-white border-[#960303] shadow-xs"
+                              : "bg-white text-[#29231F] border-[#E8DCC8] hover:border-[#960303]/40"
+                          }`}
+                        >
+                          <div
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                              fulfillmentType === "delivery"
+                                ? "bg-white/15 text-white"
+                                : "bg-[#F6EBD9] text-[#960303]"
+                            }`}
+                          >
+                            <Truck className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold leading-tight">
+                              Home Delivery
+                            </div>
+                            <div
+                              className={`text-[10px] mt-0.5 ${
+                                fulfillmentType === "delivery"
+                                  ? "text-[#FFF4B8]"
+                                  : "text-[#960303] font-semibold"
+                              }`}
+                            >
+                              {configuredDeliveryCharge > 0
+                                ? `+₹${configuredDeliveryCharge} Charge`
+                                : "Free (₹0)"}
+                            </div>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {allowHomeDelivery &&
+                    fulfillmentType === "delivery" &&
+                    Boolean(homeDeliveryNote) && (
+                      <div className="rounded-xl bg-[#FFF6E5] border border-[#E6D0A7] border-l-4 border-l-[#960303] px-3.5 py-2.5 flex items-start gap-2.5 shadow-2xs">
+                        <div className="w-6 h-6 rounded-full bg-[#960303]/10 text-[#960303] flex items-center justify-center shrink-0 mt-0.5">
+                          <Truck className="w-3.5 h-3.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#960303]">
+                            Home Delivery Applicable Area
+                          </div>
+                          <p className="text-xs font-medium text-[#3B3026] mt-0.5 leading-relaxed">
+                            {homeDeliveryNote}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                  {fulfillmentType === "delivery" && (
+                    <div className="space-y-2.5 pt-1">
+                      <label className="text-xs font-semibold text-[#5C5042] block">
+                        Delivery Address *
+                      </label>
+                      <Input
+                        placeholder="Flat / House / Building Name *"
+                        value={flatBuilding}
+                        onChange={(e) => setFlatBuilding(e.target.value)}
+                        className="bg-white border-[#E8DCC8] rounded-xl"
+                      />
+                      <textarea
+                        rows={2}
+                        placeholder="Location / Street / Area Name *"
+                        value={locationName}
+                        onChange={(e) => setLocationName(e.target.value)}
+                        className="w-full rounded-xl border border-[#E8DCC8] bg-white px-3 py-2 text-sm text-[#29231F] placeholder:text-[#9E8F7E] focus:outline-none focus:ring-1 focus:ring-[#960303]"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="relative">
+                          <Input
+                            placeholder="Pincode (6 digits) *"
+                            maxLength={6}
+                            inputMode="numeric"
+                            value={deliveryPincode}
+                            onChange={(e) => handlePincodeChange(e.target.value)}
+                            className="bg-white border-[#E8DCC8] rounded-xl pr-8"
+                          />
+                          {pincodeLoading && (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#960303] absolute right-2.5 top-1/2 -translate-y-1/2" />
+                          )}
+                        </div>
+                        <Input
+                          placeholder="City *"
+                          value={deliveryCity}
+                          onChange={(e) => setDeliveryCity(e.target.value)}
+                          className="bg-white border-[#E8DCC8] rounded-xl"
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   {/* Searchable Outlet Dropdown */}
                   <div className="relative space-y-2">
@@ -869,16 +1127,28 @@ export default function FestivalBookingPage() {
                   {/* Summary */}
                   <div className="pt-3 border-t border-[#E8DCC8] space-y-2 text-sm">
                     <div className="flex justify-between text-[#6B5D4D]">
-                      <span>Selected Items</span>
-                      <span className="font-semibold text-[#29231F]">{totalItems}</span>
+                      <span>Selected Items ({totalItems})</span>
+                      <span className="font-semibold text-[#29231F]">₹{totalAmount.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between text-base font-bold text-[#29231F]">
+                    {fulfillmentType === "delivery" && (
+                      <div className="flex justify-between text-[#6B5D4D]">
+                        <span>Home Delivery Charge</span>
+                        <span className="font-semibold text-[#960303]">
+                          {deliveryCharge > 0 ? `+₹${deliveryCharge.toFixed(2)}` : "Free (₹0.00)"}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex justify-between text-base font-bold text-[#29231F] pt-1 border-t border-[#E8DCC8]/60">
                       <span>Total Payable</span>
-                      <span className="text-[#960303] text-lg">₹{totalAmount.toFixed(2)}</span>
+                      <span className="text-[#960303] text-lg">₹{payableAmount.toFixed(2)}</span>
                     </div>
                     <div className="flex items-center gap-1.5 text-[11px] text-[#6B5D4D]">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span>100% Prepaid • Pickup OTP generated after payment</span>
+                      <span>
+                        {fulfillmentType === "delivery"
+                          ? "100% Prepaid • Delivery OTP generated after payment"
+                          : "100% Prepaid • Pickup OTP generated after payment"}
+                      </span>
                     </div>
                   </div>
 
@@ -898,9 +1168,11 @@ export default function FestivalBookingPage() {
                         <Loader2 className="w-4 h-4 animate-spin mr-2" /> Processing...
                       </>
                     ) : !isAuthenticated ? (
-                      "Login to Book Advance Pickup"
+                      "Login to Book Advance Order"
                     ) : (
-                      `Pay ₹${totalAmount.toFixed(2)} & Book Pickup`
+                      `Pay ₹${payableAmount.toFixed(2)} & Book ${
+                        fulfillmentType === "delivery" ? "Delivery" : "Pickup"
+                      }`
                     )}
                   </Button>
                 </div>

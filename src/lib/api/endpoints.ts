@@ -800,6 +800,14 @@ export const festivalBookingApi = {
     franchiseId: string;
     pickupDate: string;
     pickupSlot: string;
+    fulfillmentType?: "pickup" | "delivery";
+    deliveryAddress?: string;
+    deliveryDetails?: {
+      flatBuilding: string;
+      locationName: string;
+      city: string;
+      pincode: string;
+    };
     items: Array<{ festivalProductId: string; quantity: number }>;
     customerName: string;
     customerPhone: string;

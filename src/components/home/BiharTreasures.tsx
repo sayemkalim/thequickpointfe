@@ -21,10 +21,12 @@ export default function BiharTreasures({ onOpenOutletModal }: BiharTreasuresProp
     outletId: selectedOutlet?._id || undefined,
   });
 
-  // Strictly real products from API where isDairy === false - last in DB appears first
+  // Strictly real products from API where isDairy === false and not Bihar Heritage - last in DB appears first
   const products: Product[] =
     data?.data && Array.isArray(data.data)
-      ? [...data.data].reverse().filter((p) => p.isDairy === false)
+      ? [...data.data]
+          .reverse()
+          .filter((p) => p.isDairy === false && p.isBiharHeritage !== true)
       : [];
 
   // If no non-dairy products exist in the database, do not show dummy data

@@ -249,10 +249,24 @@ export default function OrdersHistoryPage() {
                           <Badge className="bg-[#990000]/10 text-[#990000] border border-[#990000]/20">
                             {fo.campaignName}
                           </Badge>
+                          <Badge
+                            className={
+                              fo.fulfillmentType === "delivery"
+                                ? "bg-amber-100 text-amber-900 border border-amber-300"
+                                : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                            }
+                          >
+                            {fo.fulfillmentType === "delivery" ? "Home Delivery" : "Store Takeaway"}
+                          </Badge>
                         </div>
                         <p className="text-xs text-[#6B5D4D] mt-1 font-medium">
-                          Pickup: {formatIndianDate(fo.pickupDate)} • {fo.pickupSlot}
+                          {fo.fulfillmentType === "delivery" ? "Delivery" : "Pickup"}: {formatIndianDate(fo.pickupDate)} • {fo.pickupSlot}
                         </p>
+                        {fo.fulfillmentType === "delivery" && fo.deliveryAddress && (
+                          <p className="text-xs text-[#4A3F33] mt-0.5">
+                            <strong>Address:</strong> {fo.deliveryAddress}
+                          </p>
+                        )}
                       </div>
                       {fo.pickupStatus === "picked_up" && (
                         <Badge className="bg-emerald-600 text-white">Handed Over</Badge>
@@ -265,6 +279,12 @@ export default function OrdersHistoryPage() {
                           <span className="font-semibold">₹{Number(it.lineTotal || 0).toFixed(2)}</span>
                         </div>
                       ))}
+                      {Number(fo.deliveryCharge || 0) > 0 && (
+                        <div className="flex justify-between text-xs text-[#5C5042] pt-1">
+                          <span>Home Delivery Charge</span>
+                          <span className="font-semibold">₹{Number(fo.deliveryCharge).toFixed(2)}</span>
+                        </div>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E8DCC8] text-xs">
                       <div className="flex flex-wrap items-center gap-2.5 text-[#6B5D4D]">

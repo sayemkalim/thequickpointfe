@@ -429,10 +429,12 @@ export default function FestivalBookingPage() {
               </button>
             </div>
 
-            {/* Pickup OTP Highlight Card */}
+            {/* Pickup / Delivery OTP Highlight Card */}
             <div className="rounded-2xl bg-gradient-to-br from-[#960303] to-[#6d0202] text-white p-5 text-center space-y-3 shadow-sm">
               <p className="text-xs uppercase tracking-widest text-[#FFF4B8] font-semibold">
-                Your Pickup OTP
+                {confirmedOrder.fulfillmentType === "delivery"
+                  ? "Your Delivery OTP"
+                  : "Your Pickup OTP"}
               </p>
               <div className="flex items-center justify-center gap-3">
                 <span className="text-3xl sm:text-4xl font-extrabold tracking-[0.25em] font-mono">
@@ -456,7 +458,11 @@ export default function FestivalBookingPage() {
               </div>
               <div className="inline-flex items-center gap-2 rounded-xl bg-black/20 px-3.5 py-2 text-xs text-[#FFF4B8]">
                 <Camera className="w-4 h-4 shrink-0" />
-                <span>Please take a screenshot of this OTP and show it at the pickup outlet.</span>
+                <span>
+                  {confirmedOrder.fulfillmentType === "delivery"
+                    ? "Please take a screenshot of this OTP and share it at the time of delivery."
+                    : "Please take a screenshot of this OTP and show it at the pickup outlet."}
+                </span>
               </div>
             </div>
 
@@ -524,15 +530,17 @@ export default function FestivalBookingPage() {
                 )}
               </div>
 
-              <a
-                href={directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#960303] bg-white text-[#960303] hover:bg-[#FFF5F5] py-2.5 text-sm font-bold transition"
-              >
-                <Navigation className="w-4 h-4" />
-                Get Directions to Pickup Outlet
-              </a>
+              {confirmedOrder.fulfillmentType !== "delivery" && (
+                <a
+                  href={directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#960303] bg-white text-[#960303] hover:bg-[#FFF5F5] py-2.5 text-sm font-bold transition"
+                >
+                  <Navigation className="w-4 h-4" />
+                  Get Directions to Pickup Outlet
+                </a>
+              )}
             </div>
 
             {/* Ordered Items */}

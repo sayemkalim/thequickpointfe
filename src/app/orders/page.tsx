@@ -240,57 +240,74 @@ export default function OrdersHistoryPage() {
                 {festivalOrders.map((fo: any) => (
                   <div
                     key={fo._id}
-                    className="bg-[#FFFCF5] rounded-3xl border border-[#E8DCC8] p-5 sm:p-6 space-y-3"
+                    className="bg-[#FFFCF5] rounded-2xl sm:rounded-3xl border border-[#E8DCC8] p-4 sm:p-6 space-y-3"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-black">{fo.bookingNumber}</span>
-                          <Badge className="bg-[#990000]/10 text-[#990000] border border-[#990000]/20">
-                            {fo.campaignName}
-                          </Badge>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-extrabold text-base text-black tracking-tight">
+                          {fo.bookingNumber}
+                        </span>
+                        <div className="flex items-center gap-1.5 shrink-0">
                           <Badge
                             className={
                               fo.fulfillmentType === "delivery"
-                                ? "bg-amber-100 text-amber-900 border border-amber-300"
-                                : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                ? "bg-amber-100 text-amber-900 border border-amber-300 text-[10px]"
+                                : "bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px]"
                             }
                           >
                             {fo.fulfillmentType === "delivery" ? "Home Delivery" : "Store Takeaway"}
                           </Badge>
+                          {fo.pickupStatus === "picked_up" && (
+                            <Badge className="bg-emerald-600 text-white text-[10px]">Handed Over</Badge>
+                          )}
                         </div>
-                        <p className="text-xs text-[#6B5D4D] mt-1 font-medium">
-                          {fo.fulfillmentType === "delivery" ? "Delivery" : "Pickup"}: {formatIndianDate(fo.pickupDate)} • {fo.pickupSlot}
-                        </p>
-                        {fo.fulfillmentType === "delivery" && fo.deliveryAddress && (
-                          <p className="text-xs text-[#4A3F33] mt-0.5">
-                            <strong>Address:</strong> {fo.deliveryAddress}
-                          </p>
-                        )}
                       </div>
-                      {fo.pickupStatus === "picked_up" && (
-                        <Badge className="bg-emerald-600 text-white">Handed Over</Badge>
+                      <p className="text-xs font-bold text-[#990000] leading-snug">
+                        {fo.campaignName}
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl bg-[#F6EBD9]/55 border border-[#E8DCC8] p-3 text-xs space-y-1 text-[#4A3F33]">
+                      <p className="font-medium">
+                        <strong className="text-black">
+                          {fo.fulfillmentType === "delivery" ? "Delivery" : "Pickup"}:
+                        </strong>{" "}
+                        {formatIndianDate(fo.pickupDate)} • {fo.pickupSlot}
+                      </p>
+                      <p>
+                        <strong className="text-black">Outlet:</strong>{" "}
+                        {fo.franchise?.name || fo.outletName}
+                      </p>
+                      {fo.fulfillmentType === "delivery" && fo.deliveryAddress && (
+                        <p className="leading-relaxed">
+                          <strong className="text-black">Address:</strong> {fo.deliveryAddress}
+                        </p>
                       )}
                     </div>
-                    <div className="text-sm text-black space-y-1">
+
+                    <div className="text-xs sm:text-sm text-black space-y-1.5">
                       {(fo.items || []).map((it: any, i: number) => (
-                        <div key={i} className="flex justify-between">
-                          <span>{it.name} {it.unit ? `(${it.unit})` : ""} × {it.quantity}</span>
-                          <span className="font-semibold">₹{Number(it.lineTotal || 0).toFixed(2)}</span>
+                        <div key={i} className="flex justify-between gap-3">
+                          <span className="text-[#29231F]">
+                            {it.name} {it.unit ? `(${it.unit})` : ""} × {it.quantity}
+                          </span>
+                          <span className="font-semibold shrink-0">
+                            ₹{Number(it.lineTotal || 0).toFixed(2)}
+                          </span>
                         </div>
                       ))}
                       {Number(fo.deliveryCharge || 0) > 0 && (
-                        <div className="flex justify-between text-xs text-[#5C5042] pt-1">
+                        <div className="flex justify-between gap-3 text-xs text-[#5C5042] pt-0.5">
                           <span>Home Delivery Charge</span>
-                          <span className="font-semibold">₹{Number(fo.deliveryCharge).toFixed(2)}</span>
+                          <span className="font-semibold shrink-0">
+                            ₹{Number(fo.deliveryCharge).toFixed(2)}
+                          </span>
                         </div>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E8DCC8] text-xs">
-                      <div className="flex flex-wrap items-center gap-2.5 text-[#6B5D4D]">
-                        <span>
-                          <strong>Outlet:</strong> {fo.franchise?.name || fo.outletName}
-                        </span>
+
+                    <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#E8DCC8] text-xs">
+                      <div className="flex flex-wrap items-center gap-2 text-[#6B5D4D]">
                         {fo.pickupOtp && fo.pickupStatus !== "picked_up" && (
                           <button
                             type="button"
@@ -309,17 +326,19 @@ export default function OrdersHistoryPage() {
                             )}
                           </button>
                         )}
-                        <a
-                          href={getFestivalDirectionsUrl(fo)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-full border border-[#990000]/40 text-[#990000] bg-white hover:bg-[#FFF5F5] px-2.5 py-1 font-semibold transition"
-                        >
-                          <Navigation className="w-3 h-3" />
-                          <span>Directions</span>
-                        </a>
+                        {fo.fulfillmentType !== "delivery" && (
+                          <a
+                            href={getFestivalDirectionsUrl(fo)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-full border border-[#990000]/40 text-[#990000] bg-white hover:bg-[#FFF5F5] px-2.5 py-1 font-semibold transition"
+                          >
+                            <Navigation className="w-3 h-3" />
+                            <span>Directions</span>
+                          </a>
+                        )}
                       </div>
-                      <div className="text-base font-bold text-[#990000]">
+                      <div className="text-sm sm:text-base font-extrabold text-[#990000] shrink-0">
                         Total: ₹{Number(fo.totalAmount || 0).toFixed(2)}
                       </div>
                     </div>

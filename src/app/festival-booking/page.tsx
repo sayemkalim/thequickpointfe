@@ -298,12 +298,18 @@ export default function FestivalBookingPage() {
     }
     if (!pickupDate || pickupDate < minPickupDate || pickupDate > maxPickupDate) {
       setErrorMsg(
-        `Please select a date between ${formatIndianDateRange(minPickupDate, maxPickupDate)}.`
+        `Please select a ${
+          fulfillmentType === "delivery" ? "delivery" : "pickup"
+        } date between ${formatIndianDateRange(minPickupDate, maxPickupDate)}.`
       );
       return;
     }
     if (!pickupSlot) {
-      setErrorMsg("Please select a time slot.");
+      setErrorMsg(
+        `Please select a ${
+          fulfillmentType === "delivery" ? "delivery" : "pickup"
+        } time slot.`
+      );
       return;
     }
     const cleanPhone = customerPhone.replace(/\D/g, "");
@@ -966,7 +972,9 @@ export default function FestivalBookingPage() {
                   {/* Searchable Outlet Dropdown */}
                   <div className="relative space-y-2">
                     <label className="text-xs font-semibold text-[#5C5042]">
-                      Select Pickup Outlet *
+                      {fulfillmentType === "delivery"
+                        ? "Select Delivery Outlet *"
+                        : "Select Pickup Outlet *"}
                     </label>
                     <button
                       type="button"
@@ -1055,7 +1063,9 @@ export default function FestivalBookingPage() {
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-semibold text-[#5C5042]">
-                        Pickup Date *
+                        {fulfillmentType === "delivery"
+                          ? "Delivery Date *"
+                          : "Pickup Date *"}
                       </label>
                       {pickupDate && (
                         <span className="text-[11px] font-semibold text-[#960303]">
@@ -1076,7 +1086,10 @@ export default function FestivalBookingPage() {
                   {/* Time Slots as pills */}
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-[#5C5042] flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-[#960303]" /> Pickup Time Slot *
+                      <Clock className="w-3.5 h-3.5 text-[#960303]" />{" "}
+                      {fulfillmentType === "delivery"
+                        ? "Delivery Time Slot *"
+                        : "Pickup Time Slot *"}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       {(campaign.timeSlots || []).map((slot) => {

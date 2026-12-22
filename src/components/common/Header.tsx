@@ -126,10 +126,8 @@ function HeaderContent() {
     }
 
     return [
-      { text: "Pure Farm-Fresh Dairy & A2 Bilona Ghee", link: null },
       { text: "Instant Counter Pickup Across Bihar", link: null },
       { text: "100% Raw & Unadulterated", link: null },
-      { text: "Traditional Wooden Bilona Churn", link: null },
     ];
   }, [marqueeData]);
 

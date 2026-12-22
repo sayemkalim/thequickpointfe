@@ -9,7 +9,7 @@ import Footer from "@/components/common/Footer";
 import LottieAnimation from "@/components/common/LottieAnimation";
 import { useOutlets } from "@/hooks/useDairyData";
 import { useOutletStore } from "@/store/useOutletStore";
-import { orderApi } from "@/lib/api/endpoints";
+import { orderApi, festivalBookingApi } from "@/lib/api/endpoints";
 import { formatPrice, formatDateTime, parseDecimal, getOutletGoogleMapsUrl, resolveOrderOutlet } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import { Badge } from "@/ui/badge";
@@ -51,14 +51,46 @@ function OrderSuccessInner() {
     const fetchOrder = async () => {
       try {
         const res = await orderApi.getOrderById(orderId);
-        if (isMounted) {
-          if (res.success && res.data) {
-            setOrder(res.data);
-          } else {
-            setError(res.message || "Unable to fetch order details.");
+        if (!isMounted) return;
+        if (res.success && res.data) {
+          let finalOrder = res.data;
+          if (finalOrder.paymentStatus === "pending" && finalOrder.paymentMode !== "COD") {
+            try {
+              const verified = await orderApi.verifyOrderPayment({
+                orderId,
+                gateway: "cashfree",
+              });
+              if (verified?.success && verified?.data) {
+                finalOrder = verified.data;
+              }
+            } catch {
+              // Keep fetched order if Cashfree verification is still pending
+            }
           }
+          if (typeof window !== "undefined") {
+            window.localStorage.removeItem("pending_regular_order_id");
+          }
+          setOrder(finalOrder);
+        } else {
+          setError(res.message || "Unable to fetch order details.");
         }
       } catch (err: unknown) {
+        // Fallback: check if this orderId belongs to a FestivalOrder
+        try {
+          const festRes = await festivalBookingApi.verifyPayment({
+            orderId,
+            cashfree_payment_id: "",
+          });
+          if (festRes?.success && festRes?.data?.paymentStatus === "paid") {
+            if (typeof window !== "undefined") {
+              window.localStorage.setItem("pending_festival_order_id", String(orderId));
+            }
+            router.replace("/festival-booking");
+            return;
+          }
+        } catch {
+          // Not a paid festival order either
+        }
         if (isMounted) {
           const e = err as Error;
           setError(e.message || "Failed to load order information.");

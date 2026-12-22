@@ -119,6 +119,34 @@ export default function FestivalBookingPage() {
   const [copiedOtp, setCopiedOtp] = useState(false);
   const [copiedBooking, setCopiedBooking] = useState(false);
 
+  // Auto-verify & show confirmation if user closed/reloaded browser after Cashfree payment
+  useEffect(() => {
+    if (!isAuthenticated || typeof window === "undefined") return;
+    const pendingId = window.localStorage.getItem("pending_festival_order_id");
+    if (!pendingId) return;
+
+    let active = true;
+    festivalBookingApi
+      .verifyPayment({ orderId: pendingId, cashfree_payment_id: "" })
+      .then((res) => {
+        if (!active) return;
+        if (res?.success && res?.data?.paymentStatus === "paid") {
+          window.localStorage.removeItem("pending_festival_order_id");
+          setConfirmedOrder(res.data);
+        }
+      })
+      .catch((err: any) => {
+        const status = err?.response?.status;
+        if (status === 404) {
+          window.localStorage.removeItem("pending_festival_order_id");
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
+
   const handleCopyText = (text: string, type: "otp" | "booking") => {
     if (!text) return;
     navigator.clipboard?.writeText(String(text));
@@ -366,6 +394,10 @@ export default function FestivalBookingPage() {
         .trim();
       const cfMode = rawMode === "sandbox" || rawMode === "test" ? "sandbox" : "production";
 
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("pending_festival_order_id", String(orderId));
+      }
+
       const CashfreeFactory = await loadCashfreeSdk();
       const cashfree = CashfreeFactory({ mode: cfMode });
       const result = await cashfree.checkout({
@@ -391,6 +423,9 @@ export default function FestivalBookingPage() {
           cashfree_payment_id: String(cfPaymentId),
         });
         if (verifyRes?.success && verifyRes?.data) {
+          if (typeof window !== "undefined") {
+            window.localStorage.removeItem("pending_festival_order_id");
+          }
           setConfirmedOrder(verifyRes.data);
           return;
         }

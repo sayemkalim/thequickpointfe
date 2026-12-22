@@ -14,7 +14,10 @@ import {
   LogOut,
   ChevronRight,
   Coins,
+  CalendarClock,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { festivalBookingApi } from "@/lib/api/endpoints";
 import { useAuthStore } from "@/store/useAuthStore";
 import LoginModal from "@/components/auth/LoginModal";
 import ProfileModal from "@/components/profile/ProfileModal";
@@ -58,6 +61,30 @@ function BottomNavContent() {
   const [isAccountSheetOpen, setIsAccountSheetOpen] = useState(false);
   const [isRewardHistoryOpen, setIsRewardHistoryOpen] = useState(false);
 
+  const { data: festivalRes } = useQuery({
+    queryKey: ["festival-booking-active"],
+    queryFn: () => festivalBookingApi.getActive(),
+    staleTime: 60 * 1000,
+  });
+  const isFestivalAvailable = Boolean(festivalRes?.data?.available);
+
+  const navItems = React.useMemo(
+    () =>
+      isFestivalAvailable
+        ? [
+            NAV_ITEMS[0],
+            NAV_ITEMS[1],
+            {
+              label: "Festival",
+              href: "/festival-booking",
+              icon: CalendarClock,
+            },
+            ...NAV_ITEMS.slice(2),
+          ]
+        : NAV_ITEMS,
+    [isFestivalAvailable]
+  );
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -79,8 +106,8 @@ function BottomNavContent() {
         aria-label="Mobile Bottom Navigation"
         className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[#FFFCF5]/95 backdrop-blur-md border-t border-[#E8DCC8] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
       >
-        <div className="max-w-md mx-auto flex items-center justify-around h-16 px-2">
-          {NAV_ITEMS.map((item) => {
+        <div className="max-w-md mx-auto flex items-center justify-around h-16 px-1">
+          {navItems.map((item) => {
             const Icon = item.icon;
             const isActive =
               pathname

@@ -211,6 +211,34 @@ export default function CheckoutPage() {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
+  // Auto-verify & show confirmation if user closed/reloaded browser after Cashfree payment
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const pendingId = window.localStorage.getItem("pending_regular_order_id");
+    if (!pendingId) return;
+
+    let active = true;
+    orderApi
+      .verifyOrderPayment({ orderId: pendingId, gateway: "cashfree" })
+      .then((res) => {
+        if (!active) return;
+        if (res?.success && res?.data) {
+          window.localStorage.removeItem("pending_regular_order_id");
+          clearCart();
+          router.replace(`/order-success?orderId=${pendingId}`);
+        }
+      })
+      .catch((err: any) => {
+        if (err?.response?.status === 404) {
+          window.localStorage.removeItem("pending_regular_order_id");
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [clearCart, router]);
+
   // Reward Points State
   const [rewardSummary, setRewardSummary] = useState<RewardSummary | null>(null);
   const [useRewardPoints, setUseRewardPoints] = useState(false);
@@ -779,6 +807,10 @@ export default function CheckoutPage() {
         const cfMode = rawMode === "sandbox" || rawMode === "test" ? "sandbox" : "production";
         const cleanSessionId = String(paymentSessionId).trim();
 
+        if (typeof window !== "undefined") {
+          window.localStorage.setItem("pending_regular_order_id", String(orderId));
+        }
+
         const CashfreeFactory = await loadCashfreeSdk();
         const cashfree = CashfreeFactory({
           mode: cfMode,
@@ -817,6 +849,9 @@ export default function CheckoutPage() {
                   cashfree_payment_id: String(cfPaymentId),
                   gateway: "cashfree",
                 });
+                if (verifyRes?.success && typeof window !== "undefined") {
+                  window.localStorage.removeItem("pending_regular_order_id");
+                }
 
                 // Step 5 (Order Confirmed): Only upon receiving success: true from verify-payment, clear cart & redirect
                 if (verifyRes && (verifyRes.success || verifyRes.statusCode === 200)) {

@@ -13,6 +13,7 @@ import BiharHeritage from "@/components/home/BiharHeritage";
 import HomePromoBanner from "@/components/home/HomePromoBanner";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
 import HowItWorks from "@/components/home/HowItWorks";
+import TrustCertifications from "@/components/home/TrustCertifications";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
 
 export default function HomePage() {
@@ -32,6 +33,7 @@ export default function HomePage() {
         <HomePromoBanner />
         <WhyChooseUs />
         <HowItWorks />
+        <TrustCertifications />
       </main>
       <Footer />
 

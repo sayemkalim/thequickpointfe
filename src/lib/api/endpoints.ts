@@ -839,6 +839,20 @@ export const festivalBookingApi = {
   },
 };
 
+export const contactApi = {
+  submit: async (payload: {
+    name: string;
+    email: string;
+    subject: string;
+  }): Promise<ApiResponse<any>> => {
+    const response = await apiClient.post<ApiResponse<any>>(
+      "/api/contact-us",
+      payload
+    );
+    return response.data;
+  },
+};
+
 
 export const shippingSettingsApi = {
   getPublicShipping: async (): Promise<

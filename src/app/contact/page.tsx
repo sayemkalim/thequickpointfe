@@ -6,6 +6,7 @@ import Footer from "@/components/common/Footer";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import { useOutlets } from "@/hooks/useDairyData";
+import { contactApi } from "@/lib/api/endpoints";
 import {
   Phone,
   Mail,
@@ -13,11 +14,14 @@ import {
   Send,
   Building2,
   CheckCircle2,
+  Loader2,
 } from "lucide-react";
 
 export default function ContactPage() {
   const { data: outlets } = useOutlets();
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -26,9 +30,51 @@ export default function ContactPage() {
     message: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setErrorMsg("");
+
+    const cleanName = formData.name.trim();
+    const cleanPhone = formData.phone.replace(/\D/g, "");
+    const cleanEmail = formData.email.trim();
+    const cleanMessage = formData.message.trim();
+
+    if (!cleanName || cleanPhone.length < 10 || !cleanMessage) {
+      setErrorMsg("Please enter your name, valid 10-digit mobile number, and message.");
+      return;
+    }
+
+    const composedSubject = `[Mobile: ${cleanPhone}${
+      formData.outlet.trim() ? ` | Branch: ${formData.outlet.trim()}` : ""
+    }] ${cleanMessage}`;
+
+    setSubmitting(true);
+    try {
+      const res = await contactApi.submit({
+        name: cleanName,
+        email: cleanEmail || `${cleanPhone}@customer.thequickpoint.com`,
+        subject: composedSubject,
+      });
+      if (!res?.success) {
+        throw new Error(res?.message || "Failed to send inquiry.");
+      }
+      setSubmitted(true);
+      setFormData({
+        name: "",
+        phone: "",
+        email: "",
+        outlet: "",
+        message: "",
+      });
+    } catch (err: any) {
+      setErrorMsg(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Unable to send message right now. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -243,15 +289,31 @@ export default function ContactPage() {
                       />
                     </div>
 
+                    {errorMsg && (
+                      <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                        {errorMsg}
+                      </p>
+                    )}
+
                     <div className="pt-2">
                       <Button
                         type="submit"
                         variant="primary"
                         size="default"
+                        disabled={submitting}
                         className="rounded-full px-8 py-3.5 text-xs font-medium gap-2 shadow-xs"
                       >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>Send Inquiry</span>
+                        {submitting ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <span>Sending...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-3.5 h-3.5" />
+                            <span>Send Inquiry</span>
+                          </>
+                        )}
                       </Button>
                     </div>
                   </form>

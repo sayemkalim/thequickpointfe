@@ -28,6 +28,8 @@ import {
   ShoppingBag,
   Loader2,
   AlertCircle,
+  Search,
+  ChevronDown,
 } from "lucide-react";
 
 const VanLiveMap = dynamic(
@@ -69,6 +71,8 @@ export default function MobileVanPage() {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [stopName, setStopName] = useState("");
+  const [stopDropdownOpen, setStopDropdownOpen] = useState(false);
+  const [stopSearch, setStopSearch] = useState("");
   const [notes, setNotes] = useState("");
   const [selectedItems, setSelectedItems] = useState<OrderCartItem[]>([]);
   const [customProductName, setCustomProductName] = useState("");
@@ -223,6 +227,10 @@ export default function MobileVanPage() {
     }
     if (selectedItems.length === 0) {
       setSubmitError("Please select at least one product and quantity.");
+      return;
+    }
+    if (route.stops && route.stops.length > 0 && !stopName.trim()) {
+      setSubmitError("Please select your nearest route stop.");
       return;
     }
 
@@ -484,17 +492,24 @@ export default function MobileVanPage() {
                                   <span>Van Halt: {stop.haltPoint}</span>
                                 </p>
                               )}
-                              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#555555] mt-1">
+                              <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#555555] mt-1.5">
                                 <span className="flex items-center gap-1">
                                   <Clock className="w-3 h-3 text-[#990000]" />
                                   Expected: {stop.estimatedTime || "—"}
                                 </span>
                                 {stop.actualArrivalTime && (
-                                  <span className="text-emerald-800 font-semibold">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 py-0.5 font-semibold">
                                     Reached at{" "}
-                                    {new Date(
-                                      stop.actualArrivalTime
-                                    ).toLocaleTimeString([], {
+                                    {new Date(stop.actualArrivalTime).toLocaleTimeString("en-IN", {
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })}
+                                  </span>
+                                )}
+                                {stop.actualDepartureTime && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 px-2 py-0.5 font-semibold">
+                                    Departed at{" "}
+                                    {new Date(stop.actualDepartureTime).toLocaleTimeString("en-IN", {
                                       hour: "2-digit",
                                       minute: "2-digit",
                                     })}
@@ -590,29 +605,94 @@ export default function MobileVanPage() {
                         </div>
                       </div>
 
-                      {/* Optional Stop Selection */}
-                      {route.stops && route.stops.length > 0 && (
-                        <div className="space-y-1">
-                          <label className="text-xs font-bold text-black">
-                            Nearest Route Stop *
-                          </label>
-                          <select
-                              required
-                            value={stopName}
-                            onChange={(e) => setStopName(e.target.value)}
-                            className="w-full h-10 rounded-xl border border-[#E8DCC8] bg-white px-3 text-xs text-black focus:outline-none focus:border-[#990000]"
-                          >
-                            <option value="">Select nearest stop on route...</option>
-                            {route.stops.map((s, idx) => (
-                              <option key={s._id || idx} value={s.name}>
-                                {s.name}
-                                {s.haltPoint ? ` — ${s.haltPoint}` : ""} (
-                                {s.estimatedTime || "Scheduled"})
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
+                      {/* Searchable Stop Selection */}
+                      {route.stops && route.stops.length > 0 && (() => {
+                        const q = stopSearch.trim().toLowerCase();
+                        const filteredStops = q
+                          ? route.stops.filter(
+                              (s) =>
+                                String(s.name || "").toLowerCase().includes(q) ||
+                                String(s.haltPoint || "").toLowerCase().includes(q) ||
+                                String(s.estimatedTime || "").toLowerCase().includes(q)
+                            )
+                          : route.stops;
+                        const activeStopObj = route.stops.find((s) => s.name === stopName);
+
+                        return (
+                          <div className="relative space-y-1.5">
+                            <label className="text-xs font-bold text-black">
+                              Nearest Route Stop *
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => setStopDropdownOpen((o) => !o)}
+                              className="w-full h-10 rounded-xl border border-[#E8DCC8] hover:border-[#990000]/50 bg-white px-3 text-xs text-black flex items-center justify-between gap-2 text-left transition cursor-pointer"
+                            >
+                              <span
+                                className={`truncate ${
+                                  activeStopObj ? "font-semibold text-black" : "text-[#6B5D4D]"
+                                }`}
+                              >
+                                {activeStopObj
+                                  ? `${activeStopObj.name}${
+                                      activeStopObj.haltPoint ? ` — ${activeStopObj.haltPoint}` : ""
+                                    } (${activeStopObj.estimatedTime || "Scheduled"})`
+                                  : "Select nearest stop on route..."}
+                              </span>
+                              <ChevronDown
+                                className={`w-4 h-4 text-[#6B5D4D] shrink-0 transition-transform ${
+                                  stopDropdownOpen ? "rotate-180" : ""
+                                }`}
+                              />
+                            </button>
+
+                            {stopDropdownOpen && (
+                              <div className="absolute z-30 left-0 right-0 mt-1 bg-white border border-[#E8DCC8] rounded-xl shadow-xl p-2 space-y-1.5 max-h-60 overflow-y-auto">
+                                <div className="relative">
+                                  <Search className="w-3.5 h-3.5 text-[#6B5D4D] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                                  <Input
+                                    placeholder="Search stop, halt point, time..."
+                                    value={stopSearch}
+                                    onChange={(e) => setStopSearch(e.target.value)}
+                                    className="h-8 pl-8 text-xs bg-[#FFFCF5] border-[#E8DCC8]"
+                                  />
+                                </div>
+                                {filteredStops.length === 0 ? (
+                                  <p className="text-[11px] text-[#6B5D4D] text-center py-3">
+                                    No matching stops found.
+                                  </p>
+                                ) : (
+                                  filteredStops.map((s, idx) => {
+                                    const active = stopName === s.name;
+                                    return (
+                                      <button
+                                        key={s._id || idx}
+                                        type="button"
+                                        onClick={() => {
+                                          setStopName(s.name);
+                                          setStopDropdownOpen(false);
+                                          setStopSearch("");
+                                        }}
+                                        className={`w-full text-left px-2.5 py-2 rounded-lg text-xs transition cursor-pointer ${
+                                          active
+                                            ? "bg-[#990000]/10 text-[#990000] font-semibold border border-[#990000]/20"
+                                            : "hover:bg-[#F6EBD9]/60 text-black"
+                                        }`}
+                                      >
+                                        <div className="font-semibold">{s.name}</div>
+                                        <div className="text-[11px] text-[#6B5D4D] mt-0.5">
+                                          {s.haltPoint ? `${s.haltPoint} • ` : ""}
+                                          {s.estimatedTime || "Scheduled"}
+                                        </div>
+                                      </button>
+                                    );
+                                  })
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {/* Product & Quantity Selector */}
                       <div className="space-y-2">
@@ -621,7 +701,7 @@ export default function MobileVanPage() {
                         </label>
 
                         {products.length > 0 ? (
-                          <div className="max-h-56 overflow-y-auto space-y-2 pr-1">
+                          <div className="max-h-72 overflow-y-auto space-y-2.5 pr-1">
                             {products.map((product) => {
                               const pId = String(
                                 product._id || product.slug || product.name
@@ -636,36 +716,55 @@ export default function MobileVanPage() {
                                   product.variants?.[0]?.price ||
                                   0
                               );
+                              const prodImage =
+                                (product as any).banner_image ||
+                                (product as any).images?.[0] ||
+                                (product as any).image ||
+                                "";
 
                               return (
                                 <div
                                   key={pId}
-                                  className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+                                  className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${
                                     qty > 0
                                       ? "bg-[#FFF4B8]/40 border-[#990000]/50"
                                       : "bg-white border-[#E8DCC8]"
                                   }`}
                                 >
-                                  <div className="min-w-0">
-                                    <p className="text-xs font-bold text-black truncate">
-                                      {product.name}
-                                    </p>
-                                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                                      {price > 0 ? (
-                                        <span className="font-bold text-[#990000]">
-                                          {formatPrice(price)}
-                                        </span>
-                                      ) : null}
-                                      {product.unit || product.weight ? (
-                                        <span className="text-[#666666]">
-                                          • {product.unit || product.weight}
-                                        </span>
-                                      ) : null}
-                                      {qty > 0 && price > 0 ? (
-                                        <span className="font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded">
-                                          = {formatPrice(price * qty)}
-                                        </span>
-                                      ) : null}
+                                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#FAF5ED] border border-[#E8DCC8] shrink-0 overflow-hidden flex items-center justify-center">
+                                      {prodImage ? (
+                                        <img
+                                          src={prodImage}
+                                          alt={product.name}
+                                          className="w-full h-full object-cover"
+                                        />
+                                      ) : (
+                                        <ShoppingBag className="w-5 h-5 text-[#990000]/50" />
+                                      )}
+                                    </div>
+
+                                    <div className="min-w-0 flex-1">
+                                      <p className="text-sm sm:text-[15px] font-bold text-black leading-snug">
+                                        {product.name}
+                                      </p>
+                                      <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm mt-0.5">
+                                        {price > 0 ? (
+                                          <span className="font-bold text-[#990000]">
+                                            {formatPrice(price)}
+                                          </span>
+                                        ) : null}
+                                        {product.unit || product.weight ? (
+                                          <span className="text-[#666666]">
+                                            • {product.unit || product.weight}
+                                          </span>
+                                        ) : null}
+                                        {qty > 0 && price > 0 ? (
+                                          <span className="font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded text-xs">
+                                            = {formatPrice(price * qty)}
+                                          </span>
+                                        ) : null}
+                                      </div>
                                     </div>
                                   </div>
 
@@ -675,11 +774,11 @@ export default function MobileVanPage() {
                                       onClick={() =>
                                         handleProductQtyChange(product, -1)
                                       }
-                                      className="w-7 h-7 rounded-full border border-[#E8DCC8] bg-white flex items-center justify-center text-black hover:border-[#990000] cursor-pointer"
+                                      className="w-8 h-8 rounded-full border border-[#E8DCC8] bg-white flex items-center justify-center text-black hover:border-[#990000] cursor-pointer"
                                     >
                                       <Minus className="w-3.5 h-3.5" />
                                     </button>
-                                    <span className="w-6 text-center text-xs font-bold">
+                                    <span className="w-7 text-center text-sm font-extrabold">
                                       {qty}
                                     </span>
                                     <button
@@ -687,7 +786,7 @@ export default function MobileVanPage() {
                                       onClick={() =>
                                         handleProductQtyChange(product, 1)
                                       }
-                                      className="w-7 h-7 rounded-full bg-[#990000] text-white flex items-center justify-center hover:bg-[#800000] cursor-pointer"
+                                      className="w-8 h-8 rounded-full bg-[#990000] text-white flex items-center justify-center hover:bg-[#800000] cursor-pointer"
                                     >
                                       <Plus className="w-3.5 h-3.5" />
                                     </button>

@@ -698,6 +698,7 @@ export interface MobileVanStop {
   haltPoint?: string;
   estimatedTime?: string;
   actualArrivalTime?: string | null;
+  actualDepartureTime?: string | null;
   status: "upcoming" | "arrived" | "departed";
   notes?: string;
 }

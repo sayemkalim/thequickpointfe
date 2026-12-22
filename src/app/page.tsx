@@ -32,8 +32,8 @@ export default function HomePage() {
         <BiharHeritage onOpenOutletModal={() => setIsOutletModalOpen(true)} />
         <HomePromoBanner />
         <WhyChooseUs />
-        <HowItWorks />
         <TrustCertifications />
+        <HowItWorks />
       </main>
       <Footer />
 

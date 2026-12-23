@@ -15,6 +15,7 @@ import WhyChooseUs from "@/components/home/WhyChooseUs";
 import HowItWorks from "@/components/home/HowItWorks";
 import TrustCertifications from "@/components/home/TrustCertifications";
 import OutletSelectorModal from "@/components/outlet/OutletSelectorModal";
+import AppDownloadModal from "@/components/home/AppDownloadModal";
 
 export default function HomePage() {
   const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
@@ -41,6 +42,7 @@ export default function HomePage() {
         isOpen={isOutletModalOpen}
         onClose={() => setIsOutletModalOpen(false)}
       />
+      <AppDownloadModal />
     </div>
   );
 }
